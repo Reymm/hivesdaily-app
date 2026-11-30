@@ -1,0 +1,40 @@
+# AERD preview build
+- [x] Add first-open seven-country picker and Settings switching; five supplied bundles connected, US/Canada original paths preserved, only res-11 dataset URL fixed. All seven switches verified with saved check-in/treatment and unchanged records; minor opt-ins blocked without verified parental consent; 139 tests pass, preview build OK, no page errors; not published. Parental verification is not offered.
+- [x] Update research consent to v2, first saved check-in eligibility, independent popup invite choice and 30-day reminder; 117 tests pass and phone preview paths verified; not published.
+- [x] Add research consent schema, one-time Home ask/reminder, insert-only consent sync, and privacy alignment; 112 tests pass, real automatic-account inserts/offline retry/deletion checked, phone/desktop verified; not published, no log pipeline.
+- [x] Fix keyboard spacing and scrolling across shared tracking popups; simulated keyboard editing/save/reopen checks pass for check-in, reaction, mood, peak flow and flare; narrow-phone and desktop fit verified; 60 tests pass. Actual iOS/Android keyboard verification awaits updated phone apps.
+- [x] Finish owner-supplied food photo matching: checked all 87 library items on a phone-sized browser; 75 unique supplied photos load, 12 unmatched dishes remain empty; 55 tests pass. Request publishing and list missing dishes.
+- [x] Complete Jobs 1–3: all original records indexed by ID, 40 recipes/28 snacks/138 foods/12 education/17 resources displayed; public-only resource links and phone flows verified. Job 1 wording retained; November 2026 app-search wording now added to Home/About.
+- [x] Integrate 40 linked publisher recipes, 28 snack ideas, 63 grouped food references, 9 qualified education topics and 16 resources; retain original recipes/snacks and test searches, downloads and phone/desktop flows.
+- [x] Display supplied named nutrient values on exact recorded serving sizes; preserve nulls without estimation. Source-estimated totals in food-135/136 remain in data but their numbers are withheld with explanation.
+- [x] Apply claims audit corrections 1–15 and verify displayed wording on desktop and phone; item 16’s claim was absent from Home and About, so those were unchanged. Original claims in 9, 10 and 13 were also absent; requested clarifications were added to the existing cards.
+- [x] Add four practical recipes and six omega-3 snack ideas with ingredients, methods and downloads.
+- [x] Fix clipped setup; all tabs and forms checked at 393×706, 320×706 and 1280×1800, with no horizontal overflow or runtime errors.
+- [x] Broaden citations to original research, specialist centers and NIH nutrition references.
+- [x] Private local profiles, setup, two-profile switching and backups.
+- [x] Home, daily tracking, reactions, charts and doctor report.
+- [x] Treatments, injection calendar/sites, avoid list and wallet card.
+- [x] Food checker, meal plans, alcohol tracking and sourced learning.
+- [x] Guarded offline implementation, app icons and mobile/desktop browser checks.
+- [x] Verify offline reopening in published app — stripClientPrefix fix published; live offline reload test renders the full home page with no connection.
+- [x] AERDaily pass: rename + logo, privacy policy, contact, delete-all, optional account sync (Google/Apple/email) with delete account, peak flow, flares, mood + Low mood page, shot reactions + spacing trends, budesonide card, reminder times with phone alerts while app open.
+- [x] Alerts when the app is fully closed — on-phone reminders in the iOS/Android apps (no push service); web gets Add to calendar. Weekly/3-week/monthly/12-week schedules added.
+- [x] Feature suggestions open a prepared email to help@aerdaily.com; no inbox service needed.
+- [x] Add setup gender and persistent skip; male profiles hide cycles, female profiles get a period logger, others can opt in through Settings.
+- [x] Tappable injection body sites, last site/date at top, treatment-card reminder switches and times.
+- [x] Native file exports use the phone share sheet; browser downloads stay unchanged; iOS privacy declaration included. All 43 tests and phone/browser flows pass. Supporter/payments untouched.
+- [x] Publishing requested for aerdaily.com; real-device notification/share-sheet checks still require the next iOS/Android builds.
+- [x] Follow dataset community access rules: private Society group has no direct link/count; unverified diet group has search text only; public Pinterest board uses exact title and source URL.
+- [x] About page (Matt story) and Chip in section word for word; publish.
+- [x] AERDaily Supporter screen at /supporter with the owner's wording word for word and one "Become a supporter" button; purchase left unwired for store packaging, linked from About and Settings, no feature locked.
+- [x] Automatic backup for everyone (anonymous account after setup), status line, email linking, delete keeps backup off, 12 wording changes, remove visitor statistics + turn visit counting off, publish.
+- [x] Web-only "Help AERDaily grow" one-time gift via Stripe (CAD, pick your amount); hidden in phone apps.
+- Wire supporter tiers to RevenueCat in phone apps (done)
+- [x] Home supporter card button now reads "Become a supporter" with no price (three tiers + one-time gift live on the supporter screen); daily line card confirmed on Home under the greeting. Publish requested.
+- [x] About page: "weeks at a time" line, three-tier supporter mention, both leftover support blocks removed; Low mood gains "What to say when people ask". Publish requested.
+
+- [x] Isolate daily quote data and remove the Home quote box; phone/desktop navigation and preview checks pass.
+- [x] Redesign both share cards using the unchanged full header logo; new image serves successfully and all nine pages reference it; 92 tests pass; not published.
+- [x] Make the Learn topic row visibly scrollable with working arrows; verified scrolling and About selection at 320px, 393px and desktop; 92 tests pass; not published.
+
+- [x] Connect the unchanged Canadian French dictionary to displayed text, profile language, Settings and Canada setup; saved-record preservation and reopening verified in phone/desktop preview; 124 tests pass, no page errors; not published. Strings missing an exact dictionary pair remain English.

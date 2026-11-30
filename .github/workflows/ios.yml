@@ -1,0 +1,220 @@
+name: iOS (wrapper IPA)
+
+# Manual only: iOS builds cost macOS runner minutes and produce a
+# TestFlight-bound IPA, so they run when deliberately dispatched.
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Use wrapper vite config (CI only)
+        run: cp wrapper/vite.config.ts vite.config.ts
+
+      - name: Build static web app
+        run: bun run build
+
+      - name: Check image assets are in the build
+        run: node scripts/check-assets.mjs .output/public
+
+      # Wrapper only: verify the prerendered entry point exists and
+      # patch its viewport for the bottom safe area. Build output only.
+      - name: Apply wrapper boot patches
+        run: node scripts/wrapper-boot.mjs
+
+      - name: Add iOS platform (if absent)
+        run: |
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+
+      - name: Sync web app into iOS project
+        run: npx cap sync ios
+
+      # The generated template ships a placeholder icon; replace its single
+      # 1024x1024 AppIcon with the BroncDaily icon from assets/icon.png.
+      - name: Apply BroncDaily app icon
+        run: |
+          cp assets/icon.png "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
+          ls -la ios/App/App/Assets.xcassets/AppIcon.appiconset/
+
+      # Signing settings must live on the App target ONLY. Passing
+      # PROVISIONING_PROFILE_SPECIFIER (etc.) on the xcodebuild command
+      # line applies them to every target in the workspace, and the
+      # CocoaPods framework targets fail the archive with "does not
+      # support provisioning profiles". This script sets them on the App
+      # target's Release configuration in the generated project instead.
+      - name: Scope manual signing to the App target
+        run: python3 scripts/configure-signing.py
+
+      # The template regenerates the project every run with build
+      # number 1, and App Store Connect rejects a second upload with
+      # the same number — set CURRENT_PROJECT_VERSION from the workflow
+      # run number (increases every run). The same script writes
+      # ITSAppUsesNonExemptEncryption=false into Info.plist so uploads
+      # are never held on the export-compliance question.
+      - name: Set build number and encryption declaration
+        run: python3 scripts/configure-ios-build.py $(( ${{ github.run_number }} + 100 ))
+
+      - name: Import distribution certificate
+        env:
+          IOS_P12_B64: ${{ secrets.IOS_P12_B64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+        run: |
+          CERT_PATH="$RUNNER_TEMP/distribution.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/aerdaily-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
+          echo "$IOS_P12_B64" | base64 --decode > "$CERT_PATH"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$IOS_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          rm "$CERT_PATH"
+
+      - name: Install provisioning profile
+        env:
+          IOS_PROFILE_B64: ${{ secrets.IOS_PROFILE_B64 }}
+        run: |
+          PROFILE_PATH="$RUNNER_TEMP/aerdaily.mobileprovision"
+          echo "$IOS_PROFILE_B64" | base64 --decode > "$PROFILE_PATH"
+          PROFILE_UUID=$(security cms -D -i "$PROFILE_PATH" | plutil -extract UUID raw -)
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          echo "Installed profile UUID: $PROFILE_UUID"
+          rm "$PROFILE_PATH"
+
+      # No signing settings on the command line: they are set on the App
+      # target by the "Scope manual signing" step above.
+      - name: Archive
+        run: |
+          xcodebuild archive \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/AERDaily.xcarchive"
+
+      - name: Export IPA
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<'PLISTEOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>teamID</key>
+            <string>JB29F6U3F3</string>
+            <key>stripSwiftSymbols</key>
+            <true/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.broncdaily.app</key>
+              <string>BroncDaily App Store</string>
+            </dict>
+          </dict>
+          </plist>
+          PLISTEOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/AERDaily.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export"
+          ls -la "$RUNNER_TEMP/export"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: broncdaily-ios
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
+
+  # --- Simulator gate -------------------------------------------------
+  # The App Store (archive) build runs on macos-latest, whose Xcode
+  # version is not pinned and moves over time. This job runs the same
+  # build on a pinned Xcode (macos-15) against an iOS Simulator, so a
+  # broken build is caught in CI before any signing/archive work.
+  # Simulator builds need no certificate or profile and never touch
+  # the App Store signing path.
+  build-ios-simulator:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Use wrapper vite config (CI only)
+        run: cp wrapper/vite.config.ts vite.config.ts
+
+      - name: Build static web app
+        run: bun run build
+
+      - name: Check image assets are in the build
+        run: node scripts/check-assets.mjs .output/public
+
+      # Wrapper only: verify the prerendered entry point exists and
+      # patch its viewport for the bottom safe area. Build output only.
+      - name: Apply wrapper boot patches
+        run: node scripts/wrapper-boot.mjs
+
+      - name: Add iOS platform (if absent)
+        run: |
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+
+      - name: Sync web app into iOS project
+        run: npx cap sync ios
+
+      - name: Select an iOS Simulator destination
+        run: |
+          xcrun simctl list devices available
+          python3 - <<'PY'
+          import json, subprocess, sys
+          out = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"])
+          data = json.loads(out)
+          phones = [dict(d, runtime=rt) for rt, devs in data.get("devices", data).items() if "iOS" in rt for d in devs if d.get("name", "").startswith("iPhone") and d.get("isAvailable", True)]
+          if not phones:
+              sys.exit("No available iOS Simulator found")
+          dest = phones[0]
+          print(f"Using simulator: {dest['name']} ({dest['udid']}) runtime {dest['runtime'] if 'runtime' in dest else ''}")
+          with open("/tmp/sim_dest.txt", "w") as f:
+              f.write(dest["udid"])
+          PY
+
+      - name: Build for Simulator
+        run: |
+          SIM_UDID=$(cat /tmp/sim_dest.txt)
+          xcodebuild build \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload Simulator build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-log
+          path: ${{ runner.temp }}/DerivedData/Logs/Build/
+          if-no-files-found: ignore

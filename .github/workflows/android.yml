@@ -1,0 +1,287 @@
+name: Android (wrapper AAB)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # Capacitor's Android library compiles at source release 21;
+          # JDK 17 fails with "invalid source release: 21".
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # Default list includes the legacy 'tools' package, which no
+          # longer exists in current cmdline-tools and fails sdkmanager.
+          packages: "platform-tools platforms;android-35 platforms;android-36 build-tools;35.0.0 build-tools;36.0.0"
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Use wrapper vite config (CI only)
+        run: cp wrapper/vite.config.ts vite.config.ts
+
+      - name: Build static web app
+        run: bun run build
+
+      - name: Check image assets are in the build
+        run: node scripts/check-assets.mjs .output/public
+
+      # Wrapper only: verify the prerendered entry point exists and
+      # patch its viewport for the bottom safe area. Build output only.
+      - name: Apply wrapper boot patches
+        run: node scripts/wrapper-boot.mjs
+
+      - name: Add Android platform (if absent)
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Sync web app into Android project
+        run: npx cap sync android
+      - name: Apply AERDaily app icon
+        run: |
+          for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do
+            cp assets/icon.png "$dir/ic_launcher.png"
+            cp assets/icon.png "$dir/ic_launcher_round.png"
+            cp assets/icon.png "$dir/ic_launcher_foreground.png"
+          done
+          ls -la android/app/src/main/res/mipmap-xxxhdpi/
+      - name: Stamp version code from run number
+        run: |
+          set -euo pipefail
+          GRADLE_FILE="android/app/build.gradle"
+          if [ ! -f "$GRADLE_FILE" ]; then
+            echo "::error::Android build.gradle not found at $GRADLE_FILE"
+            exit 1
+          fi
+          if ! grep -Eq 'versionCode[[:space:]]+[0-9]+' "$GRADLE_FILE"; then
+            echo "::error::Could not find versionCode setting in $GRADLE_FILE"
+            exit 1
+          fi
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" "$GRADLE_FILE"
+          grep -E 'versionCode|versionName' "$GRADLE_FILE"
+          if ! grep -Eq "versionCode[[:space:]]+${GITHUB_RUN_NUMBER}([^0-9]|$)" "$GRADLE_FILE"; then
+            echo "::error::Failed to stamp versionCode ${GITHUB_RUN_NUMBER} in $GRADLE_FILE"
+            exit 1
+          fi
+
+      - name: Add BILLING permission to AndroidManifest
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib
+          manifest = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          permission = '<uses-permission android:name="com.android.vending.BILLING" />'
+          if "com.android.vending.BILLING" not in text:
+              text = text.replace("</manifest>", "    " + permission + chr(10) + "</manifest>")
+              manifest.write_text(text)
+          print(manifest.read_text())
+          assert "com.android.vending.BILLING" in manifest.read_text()
+          PYEOF
+
+      - name: Patch Android SDK levels (min 24, compile/target 36)
+        run: |
+          set -euo pipefail
+          patch_sdk() {
+            local key="$1" value="$2"
+            local patched=0
+            if [ -f android/variables.gradle ] && grep -Eq "^[[:space:]]*${key}[[:space:]]*=" android/variables.gradle; then
+              sed -i -E "s/^([[:space:]]*${key}[[:space:]]*=[[:space:]]*)[0-9]+/\1${value}/" android/variables.gradle
+              patched=1
+            fi
+            if [ "$patched" -eq 0 ] && [ -f android/app/build.gradle ] && grep -Eq "${key}[[:space:]]+[0-9]+|${key}[[:space:]]*=[[:space:]]*[0-9]+" android/app/build.gradle; then
+              sed -i -E "s/(${key}[[:space:]]+)[0-9]+/\1${value}/g; s/(${key}[[:space:]]*=[[:space:]]*)[0-9]+/\1${value}/g" android/app/build.gradle
+              patched=1
+            fi
+            if [ "$patched" -eq 0 ]; then
+              echo "::error::Could not find ${key} in android/variables.gradle or android/app/build.gradle"
+              exit 1
+            fi
+            if ! grep -Eq "${key}[[:space:]]*=?[[:space:]]*${value}([^0-9]|$)" android/variables.gradle android/app/build.gradle 2>/dev/null; then
+              echo "::error::Failed to verify ${key} = ${value} after patch"
+              grep -n "${key}" android/variables.gradle android/app/build.gradle || true
+              exit 1
+            fi
+            echo "Verified ${key} = ${value}"
+            grep -n "${key}" android/variables.gradle android/app/build.gradle || true
+          }
+          patch_sdk minSdkVersion 24
+          patch_sdk compileSdkVersion 36
+          patch_sdk targetSdkVersion 36
+          echo "Patched Android SDK levels: minSdkVersion=24 compileSdkVersion=36 targetSdkVersion=36"
+
+      - name: Patch Play Billing Library to 8.0.0
+        run: |
+          set -euo pipefail
+          # Inspection note: a local `cap add android` in the Codespace (2026-11-22) generated android/ with compileSdk/targetSdk 35 and NO billing reference at all: `grep -RIn -i billing android/` found nothing, no com.android.billingclient:billing dependency in any .gradle file, and no com.google.android.play.billingclient.version meta-data in AndroidManifest.xml. package.json also has no billing plugin. The only billing reference in the AAB is the BILLING permission added above, so Play flags it under the Billing Library AIDL rule (< 8.0.0). Fix in CI only: add/upgrade the library to 8.0.0 and update any manifest version meta-data.
+          if grep -RIn "com.android.billingclient:billing" android --include='*.gradle' --include='*.gradle.kts' 2>/dev/null; then
+            echo "Found existing billingclient dependency; upgrading it to 8.0.0"
+            grep -RIl "com.android.billingclient:billing" android --include='*.gradle' --include='*.gradle.kts' | while read -r f; do
+              sed -i -E "s#(com\.android\.billingclient:billing:)[0-9][0-9A-Za-z.-]*#\18.0.0#g" "$f"
+            done
+          else
+            echo "No billingclient dependency found; adding com.android.billingclient:billing:8.0.0 to android/app/build.gradle"
+            test -f android/app/build.gradle || { echo "::error::android/app/build.gradle not found"; exit 1; }
+            printf "\ndependencies {\n    implementation 'com.android.billingclient:billing:8.0.0'\n}\n" >> android/app/build.gradle
+          fi
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && grep -q "com.google.android.play.billingclient.version" "$MANIFEST"; then
+            echo "Found billingclient version meta-data in manifest; updating it to 8.0.0"
+            sed -i '/com.google.android.play.billingclient.version/s/android:value="[^"]*"/android:value="8.0.0"/' "$MANIFEST"
+            grep -n "billingclient.version" "$MANIFEST" || true
+          else
+            echo "No billingclient version meta-data in the source manifest; the 8.0.0 library supplies it in the merged AAB manifest (asserted in the Verify step below)"
+          fi
+          if ! grep -RIn "com.android.billingclient:billing:8.0.0" android --include='*.gradle' --include='*.gradle.kts'; then
+            echo "::error::Failed to verify Play Billing Library 8.0.0 in gradle files"
+            exit 1
+          fi
+          echo "Verified Play Billing Library: com.android.billingclient:billing:8.0.0"
+          grep -RIn "com.android.billingclient:billing" android --include='*.gradle' --include='*.gradle.kts' || true
+          grep -n "BILLING" "$MANIFEST" || { echo "::error::BILLING permission missing from manifest"; exit 1; }
+          echo "Verified BILLING permission retained"
+
+      - name: Configure Android release signing
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib, re
+          p = pathlib.Path("android/app/build.gradle")
+          s = p.read_text()
+          if "keystore.properties" not in s:
+              s = s.replace(
+                  "apply plugin: 'com.android.application'",
+                  "apply plugin: 'com.android.application'" + chr(10) + chr(10) +
+                  "def keystorePropsFile = rootProject.file('keystore.properties')" + chr(10) +
+                  "def keystoreProps = new Properties()" + chr(10) +
+                  "if (keystorePropsFile.exists()) {" + chr(10) +
+                  "    keystoreProps.load(new FileInputStream(keystorePropsFile))" + chr(10) +
+                  "}",
+                  1)
+              signing = chr(10) + "    signingConfigs {" + chr(10) + "        release {" + chr(10) + "            if (keystorePropsFile.exists()) {" + chr(10) + "                storeFile file(keystoreProps['storeFile'])" + chr(10) + "                storePassword keystoreProps['storePassword']" + chr(10) + "                keyAlias keystoreProps['keyAlias']" + chr(10) + "                keyPassword keystoreProps['keyPassword']" + chr(10) + "            }" + chr(10) + "        }" + chr(10) + "    }" + chr(10)
+              s = s.replace("android {", "android {" + signing, 1)
+              m = re.search(r"buildTypes \{.*?        release \{", s, re.S)
+              assert m, "buildTypes release block not found"
+              s = s[:m.end()] + chr(10) + "            signingConfig signingConfigs.release" + s[m.end():]
+              p.write_text(s)
+          assert "signingConfigs" in p.read_text()
+          assert "signingConfig signingConfigs.release" in p.read_text()
+          print("Android release signing configured")
+          PYEOF
+
+      - name: Decode upload keystore
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_B64" | base64 --decode > android/app/aerdaily-upload.jks
+          ls -la android/app/aerdaily-upload.jks
+
+      - name: Write keystore.properties
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cat > android/keystore.properties <<EOF
+          storeFile=aerdaily-upload.jks
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+
+      - name: Build release AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Verify BILLING permission, minSdk 24, targetSdk 36 and Billing 8.0.0 in AAB
+        run: |
+          AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -n 1)
+          echo "Verifying BILLING permission in $AAB"
+          unzip -p "$AAB" base/manifest/AndroidManifest.xml > /tmp/AndroidManifest.xml
+          python3 - <<'PYEOF'
+          import pathlib
+          import re
+          import shutil
+          import subprocess
+          import sys
+          data = pathlib.Path("/tmp/AndroidManifest.xml").read_bytes()
+          ok = b"com.android.vending.BILLING" in data or "com.android.vending.BILLING".encode("utf-16le") in data
+          print("BILLING permission found in AAB manifest:", ok)
+          if not ok:
+              sys.exit(1)
+          min_sdk = None
+          target_sdk = None
+          billing_version = None
+          idx = data.find(b"minSdkVersion")
+          if idx != -1:
+              window = data[idx: idx + 1000]
+              pos = window.find(b"\x3a\x02\x30")
+              if pos != -1 and pos + 3 < len(window):
+                  min_sdk = window[pos + 3]
+              else:
+                  m = re.search(br"\x1a\x02(\d\d)", window)
+                  if m:
+                      min_sdk = int(m.group(1).decode())
+          idx_t = data.find(b"targetSdkVersion")
+          if idx_t != -1:
+              window_t = data[idx_t: idx_t+1000]
+              pos_t = window_t.find(b"\x3a\x02\x30")
+              if pos_t != -1 and pos_t+3 < len(window_t):
+                  target_sdk = window_t[pos_t+3]
+              else:
+                  m_t = re.search(br"\x1a\x02(\d\d)", window_t)
+                  if m_t:
+                      target_sdk = int(m_t.group(1).decode())
+          _billing_name = "com.google.android.play.billingclient.version"
+          _billing_name_present = (_billing_name.encode() in data) or (_billing_name.encode("utf-16le") in data)
+          _vers = []
+          for _tx in (data.decode("utf-8", errors="ignore"), data.decode("utf-16le", errors="ignore")):
+              _vers += [(int(a), int(b), int(c)) for a, b, c in re.findall(r"(?<![\d.])(\d+)\.(\d+)\.(\d+)(?![\d.])", _tx)]
+          _vers_ge8 = [v for v in _vers if v >= (8, 0, 0)]
+          if _billing_name_present and _vers_ge8:
+              billing_version = ".".join(str(x) for x in max(_vers_ge8))
+          if min_sdk is None or target_sdk is None or billing_version is None:
+              aapt2 = shutil.which("aapt2") or shutil.which("aapt")
+              if aapt2:
+                  out = subprocess.run([aapt2, "dump", "xmltree", "/tmp/AndroidManifest.xml", "AndroidManifest.xml"], capture_output=True, text=True)
+                  m = re.search(r"minSdkVersion[^\n]*=(\d+)", out.stdout + out.stderr)
+                  if m:
+                      min_sdk = int(m.group(1))
+              m2 = re.search(r"targetSdkVersion[^\n]*=(\d+)", out.stdout + out.stderr)
+              if m2:
+                  target_sdk = int(m2.group(1))
+              mb = re.search(r"com\.google\.android\.play\.billingclient\.version.*?android:value=\"(\d+\.\d+\.\d+)\"", out.stdout + out.stderr, re.S)
+              if mb:
+                  billing_version = mb.group(1)
+          print(f"minSdkVersion in AAB manifest: {min_sdk}")
+          print(f"targetSdkVersion in AAB manifest: {target_sdk}")
+          print(f"Play Billing Library version from AAB manifest meta-data: {billing_version}")
+          ok = min_sdk is not None and min_sdk >= 24 and target_sdk is not None and target_sdk >= 36 and billing_version is not None and tuple(int(x) for x in billing_version.split(".")) >= (8, 0, 0)
+          print("AAB manifest checks passed (BILLING found, minSdk >= 24, targetSdk >= 36, Billing >= 8.0.0):", ok)
+          sys.exit(0 if ok else 1)
+          PYEOF
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aerdaily-android
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

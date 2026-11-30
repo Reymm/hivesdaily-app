@@ -1,0 +1,130 @@
+{
+ "education": [
+  {
+   "id": "edu-01",
+   "title_plain": "What bronchiectasis is, and the vicious cycle",
+   "summary_patient_friendly": "Bronchiectasis means the airways in the lungs have become widened and damaged for good. Healthy airways clear mucus on their own. Damaged airways cannot, so mucus sits in the lungs, germs grow in it, and infection follows infection. Each infection damages the airways a little more. Doctors call that loop the vicious cycle, and breaking it is the whole point of daily care. BroncDaily is built for bronchiectasis that is not caused by cystic fibrosis.",
+   "evidence_type": "guideline summary",
+   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "publication_or_update_date": null,
+   "source_name": "British Thoracic Society — guideline for bronchiectasis in adults",
+   "source_url": "https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults"
+  },
+  {
+   "id": "edu-02",
+   "title_plain": "Airway clearance, the cornerstone",
+   "summary_patient_friendly": "Everyone with bronchiectasis should be taught a clearance method by a respiratory physiotherapist. Common methods are the active cycle of breathing, autogenic drainage, postural drainage, handheld oscillating devices such as Acapella and Flutter, and exercise. Sessions usually run 15 to 30 minutes, 2 or 3 times a day. Clearance is the treatment people most often skip on bad days, and it matters most then.",
+   "evidence_type": "guideline summary",
+   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "publication_or_update_date": null,
+   "source_name": "BMJ Best Practice summary of BTS guidance",
+   "source_url": "https://bestpractice.bmj.com/topics/en-us/1007"
+  },
+  {
+   "id": "edu-03",
+   "title_plain": "Sputum colour, what it tells you",
+   "summary_patient_friendly": "Colour is one of the most useful signs you can watch at home. Researchers use a colour scale that runs from clear to dark green, with blood as its own flag. Darker sputum can mean more infection in the airways. A change from your usual colour, along with more sputum or more cough, is worth noting. Coughing up blood needs urgent care.",
+   "evidence_type": "study",
+   "limitations": "A small study at one specialist centre that built a symptom diary. Used here only as background for why colour is tracked.",
+   "publication_or_update_date": "2020-01",
+   "source_name": "Artaraz et al. — BEST symptom diary paper, Respiratory Research (2020)",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6958700/"
+  },
+  {
+   "id": "edu-04",
+   "title_plain": "Flare ups: spotting one, the course, and when hospital is right",
+   "summary_patient_friendly": "A flare up means more cough, more sputum, a change in sputum colour, or more breathlessness, sometimes with fever or coughing up blood. The international definition is three or more symptoms worse for at least 48 hours, needing a change in treatment. A flare up usually means a course of antibiotics, often 14 days, chosen from your past sputum results. A bad flare up means hospital. Follow your personal action plan and contact your care team if you do not have one.",
+   "evidence_type": "guideline summary",
+   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "publication_or_update_date": null,
+   "source_name": "British Thoracic Society — guideline for bronchiectasis in adults",
+   "source_url": "https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults"
+  },
+  {
+   "id": "edu-05",
+   "title_plain": "Brinsupri: what it is, how it works, and the trial results",
+   "summary_patient_friendly": "Brinsupri (brensocatib) is a pill taken once a day. It is the first medicine approved to treat bronchiectasis itself rather than only its infections. It blocks an enzyme called DPP1, which turns down the airway inflammation that drives the damage. In the ASPEN trial, people on Brinsupri had about 21 percent fewer flare ups a year at 10 mg and about 19 percent fewer at 25 mg than people on placebo, and their first flare up came later. It sits on top of standard care and does not replace it. More medicines like it are in trials. Approval differs by country: see the facts for your country.",
+   "evidence_type": "regulatory approval",
+   "limitations": "Trial averages, not a promise for any one person. Approval and funding differ by country.",
+   "publication_or_update_date": "2025-08",
+   "source_name": "Insmed — Brinsupri FDA approval, Aug 12, 2025",
+   "source_url": "https://www.drugs.com/newdrugs/fda-approves-brinsupri-brensocatib-non-cystic-fibrosis-bronchiectasis-6592.html"
+  },
+  {
+   "id": "edu-06",
+   "title_plain": "Long term antibiotics, and why the checks come first",
+   "summary_patient_friendly": "For people with frequent flare ups, commonly three or more a year, a low dose macrolide such as azithromycin or erythromycin can be taken long term to cut flare ups. Before starting, doctors rule out NTM infection and check the heart tracing and hearing, because macrolides can affect both.",
+   "evidence_type": "guideline summary",
+   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "publication_or_update_date": null,
+   "source_name": "British Thoracic Society — guideline for bronchiectasis in adults",
+   "source_url": "https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults"
+  },
+  {
+   "id": "edu-07",
+   "title_plain": "Nebulised saline and inhaled antibiotics",
+   "summary_patient_friendly": "Nebulised saline, normal or hypertonic at 3 to 7 percent, thins mucus when clearance alone is not enough, often after a bronchodilator. For people with Pseudomonas living in their lungs long term and frequent flare ups, specialists may prescribe a nebulised antibiotic such as colistin, gentamicin, tobramycin or aztreonam, often in on and off cycles. These are specialist led and never self started.",
+   "evidence_type": "guideline summary",
+   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "publication_or_update_date": null,
+   "source_name": "British Thoracic Society — guideline for bronchiectasis in adults",
+   "source_url": "https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults"
+  },
+  {
+   "id": "edu-08",
+   "title_plain": "Vaccines as part of standard care",
+   "summary_patient_friendly": "Yearly flu, pneumococcal and COVID vaccines are part of standard care for bronchiectasis. Schedules differ between countries, so ask your GP or care team which vaccines are due for you.",
+   "evidence_type": "guideline summary",
+   "limitations": "Vaccine schedules differ by country and are not listed here until checked per country.",
+   "publication_or_update_date": null,
+   "source_name": "BMJ Best Practice — bronchiectasis management approach",
+   "source_url": "https://bestpractice.bmj.com/topics/en-us/1007"
+  },
+  {
+   "id": "edu-09",
+   "title_plain": "Tiredness, sleep and broken nights",
+   "summary_patient_friendly": "Tiredness that does not match how the day looked is common, and fatigue is one of the symptoms the research diaries track for a reason. Coughing at night can break sleep. Tracking your energy each day helps you and your team see patterns, including when tiredness is an early sign of a flare up.",
+   "evidence_type": "study",
+   "limitations": "Background for why energy is tracked; not a treatment for tiredness.",
+   "publication_or_update_date": "2020-01",
+   "source_name": "Artaraz et al. — BEST symptom diary paper, Respiratory Research (2020)",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6958700/"
+  },
+  {
+   "id": "edu-10",
+   "title_plain": "Explaining bronchiectasis to people who have never heard of it",
+   "summary_patient_friendly": "Try something like this: My airways are damaged, so mucus gets stuck and infections take hold easily. I clear my chest every day to keep it that way. It is not contagious and it is not a smoker’s cough. Some days I cough a lot or need to rest, and that is part of managing it. The Bronchiectasis and NTM Association has more ways to explain it.",
+   "evidence_type": "patient organisation",
+   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "publication_or_update_date": null,
+   "source_name": "Bronchiectasis and NTM Association",
+   "source_url": "https://www.bronchandntm.org"
+  },
+  {
+   "id": "edu-11",
+   "title_plain": "Sinus trouble alongside bronchiectasis",
+   "summary_patient_friendly": "Chronic sinus trouble is common alongside bronchiectasis, but it is a companion condition, not bronchiectasis itself. If your nose or sinuses bother you, ask your care team. They can check it and suggest what fits you.",
+   "evidence_type": "guideline summary",
+   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "publication_or_update_date": null,
+   "source_name": "BMJ Best Practice — bronchiectasis management approach",
+   "source_url": "https://bestpractice.bmj.com/topics/en-us/1007"
+  }
+ ],
+ "community_resources": [
+  {
+   "id": "res-01",
+   "name": "Bronchiectasis and NTM Association",
+   "access": "public",
+   "url_or_null": "https://www.bronchandntm.org",
+   "what_it_is": "The main US patient organisation, a unit of the COPD Foundation. Runs a research registry, a care center network and the Care Central app with tracker and action plan sheets."
+  },
+  {
+   "id": "res-02",
+   "name": "World Bronchiectasis Day",
+   "access": "public",
+   "url_or_null": "https://worldbronchiectasisday.org",
+   "what_it_is": "July 1 each year, run by the Bronchiectasis and NTM Association with global partners."
+  }
+ ]
+}
