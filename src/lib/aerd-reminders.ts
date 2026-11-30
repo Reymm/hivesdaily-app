@@ -1,4 +1,4 @@
-import { addDays, today, type ClearancePlan, type Treatment } from './aerd-store';
+import { addDays, today, type Treatment } from './aerd-store';
 import { scheduledOn, shortName } from './aerd-treatments';
 import type { LocalNotificationSchema } from '@capacitor/local-notifications';
 import { translate, translateTemplate, type ReadingLanguage } from './aerd-language';
@@ -8,14 +8,9 @@ export const DOSES_AHEAD = 12;
 
 export type PlannedReminder = { id: number; title: string; at?: Date; daily?: { hour: number; minute: number } };
 
-export function reminderText(t: Pick<Treatment, 'name' | 'days'> & { kind?: string }, language: ReadingLanguage = 'en-CA') {
-  return translateTemplate(['Time for your ', ''], [t.kind === 'Clearance' ? translate(t.name, language) : shortName(t.name)], language);
-}
-
-/** Clearance plan reminders, one per session time, run through the same reminder code as treatments. */
-export function clearanceReminders(plan: ClearancePlan | undefined): Treatment[] {
-  if (!plan?.reminder || plan.timesPerDay <= 0) return [];
-  return plan.times.slice(0, plan.timesPerDay).filter(Boolean).map((time, i) => ({ id: `clearance-${i}`, name: 'airway clearance', kind: 'Clearance', days: 1, next: '', dose: '', reminder: true, time, started: '', notes: [], history: [] }));
+/** Reminder title: the medicine name stays exactly as written (before any bracket); only the frame is translated. */
+export function reminderText(t: Pick<Treatment, 'name' | 'days'>, language: ReadingLanguage = 'en-CA') {
+  return translateTemplate(['Time for your ', ''], [shortName(t.name)], language);
 }
 
 function hashId(s: string) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 100000; }

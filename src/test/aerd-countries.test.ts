@@ -12,16 +12,19 @@ describe('country facts and safety rules', () => {
   it('US and Canada keep their original research behaviour (no age gate)', () => {
     for (const country of ['US','CA'] as const) expect(countryResearchAllowed({country})).toBe(true);
   });
-  it('Brinsupri status lines follow the content pack per country', () => {
-    expect(countryFacts('US')?.brinsupri).toContain('Aug 12, 2025');
-    expect(countryFacts('US')?.brinsupri).toContain('10 mg or 25 mg');
-    expect(countryFacts('CA')?.brinsupri).toBe('Brinsupri is not approved in Canada yet. The rest of HivesDaily works the same here, because daily care is the core of it.');
-    expect(countryFacts('GB')?.brinsupri).toContain('not routinely funded on the NHS');
-    expect(countryFacts('GB')?.brinsupri).toContain('TA1188');
-    expect(countryFacts('IE')?.brinsupri).toContain('Nov 18, 2025');
-    expect(countryFacts('IE')?.brinsupri).toContain('two or more flare ups');
-    for (const c of ['AU','NZ'] as const) expect(countryFacts(c)?.brinsupri).toMatch(/^Brinsupri is not approved in .* yet\./);
-    for (const c of COUNTRIES) expect(countryFacts(c.code)?.brinsupri).not.toMatch(/\$|£|€|price/i);
+  it('Xolair, Dupixent and Rhapsido status lines follow the content pack per country', () => {
+    for (const c of COUNTRIES) {
+      expect(countryFacts(c.code)?.xolair).toMatch(/^Approved for chronic hives here\./);
+      expect(countryFacts(c.code)?.rhapsido).toMatch(/United States|FDA/);
+      for (const k of ['xolair','dupixent','rhapsido'] as const) expect(countryFacts(c.code)?.[k]).not.toMatch(/\$|£|€|price/i);
+    }
+    expect(countryFacts('US')?.dupixent).toContain('April 2025');
+    expect(countryFacts('US')?.rhapsido).toContain('Sep 30, 2025');
+    for (const c of ['CA','GB','IE','AU','NZ'] as const) expect(countryFacts(c)?.dupixent).toBe('Ask your specialist. Approval of Dupixent for chronic hives differs by country.');
+    expect(countryFacts('NZ')?.rhapsido).toContain('We could not confirm an approval in New Zealand yet');
+  });
+  it('doctor routes point to a hives specialist, never a lung specialist', () => {
+    for (const c of COUNTRIES) { expect(countryFacts(c.code)?.doctor).toMatch(/dermatolog/); expect(countryFacts(c.code)?.doctor).not.toMatch(/respir|pulmon|lung|bronch/i); }
   });
   it('emergency and crisis numbers per country', () => {
     expect(countryFacts('US')?.emergency).toBe('911.');
@@ -32,14 +35,14 @@ describe('country facts and safety rules', () => {
     expect(countryFacts('AU')?.emergency).toBe('000. 112 also works from a mobile.');
     expect(countryFacts('NZ')?.crisis).toContain('call or text 1737, free, 24 hours');
   });
-  it('local medicine names apply to US display text only', () => {
-    expect(countryText('Bronchodilator such as salbutamol', 'US')).toBe('Bronchodilator such as albuterol');
-    expect(countryText('Bronchodilator such as salbutamol', 'GB')).toBe('Bronchodilator such as salbutamol');
+  it('local medicine names are a note only and never rewrite display text', () => {
+    expect(countryFacts('US')?.names).toBe('Ciclosporin is spelled cyclosporine in the US.');
+    expect(countryText('Ciclosporin (cyclosporine)', 'US')).toBe('Ciclosporin (cyclosporine)');
   });
   it('country switching changes only the country preference and round-trips old backups', () => {
     const p = blankProfile();
     p.checks.push({ id:'first',date:'2026-11-29',values:[1,2,1,3,4,3,2,1],swelling:['Lips'],taken:['med'],pills:{},triggers:['Heat'],note:'Unchanged words' });
-    p.treatments.push({id:'med',name:'Brinsupri (brensocatib)',kind:'Pill',days:1,next:'2026-11-29',started:'2026-11-29',dose:'25 mg',reminder:true,time:'10:30',notes:[],history:[]});
+    p.treatments.push({id:'med',name:'Cetirizine',kind:'Pill',days:1,next:'2026-11-29',started:'2026-11-29',dose:'25 mg',reminder:true,time:'10:30',notes:[],history:[]});
     const store: Store = {version:1,active:p.id,profiles:[p],research:{share:true,invite:false,shareFirstOn:'2026-11-28',inviteFirstOn:''}};
     for (const c of COUNTRIES) {
       const next = parseBackup(JSON.stringify({...store,profiles:[countryProfile(p,c.code)]}));

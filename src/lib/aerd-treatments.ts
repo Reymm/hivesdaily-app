@@ -135,13 +135,11 @@ export function treatmentSummaries(p: Profile, cutoff: string, on = today()) {
  });
 }
 
-/** A new treatment from a preset: its usual schedule, set weekdays and a cycle starting on the start date. */
+/** A new treatment from a preset: its kind, usual interval and times a day. Hives presets carry no weekdays or cycles. */
 export function presetTreatment(name: string, on = today()): Treatment {
  const preset: Preset | undefined = PRESETS.find(t => t.name === name);
  return { id: id(), name, kind: preset?.kind ?? 'Custom', started: on, days: preset?.days ?? 1, next: on, dose: '', reminder: false, time: '09:00',
   ...(preset && 'perDay' in preset ? { perDay: preset.perDay } : {}),
-  ...(preset && 'weekdays' in preset ? { weekdays: [...preset.weekdays] } : {}),
-  ...(preset && 'cycle' in preset ? { cycle: { ...preset.cycle, start: on } } : {}),
   notes: [], history: [] };
 }
 
