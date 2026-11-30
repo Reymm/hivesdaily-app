@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contentById, researchEducation, researchResources, resourceLink } from '@/lib/aerd-research';
-import { MYTHS, SOURCES } from '@/lib/aerd-data';
+import { EAT_CARDS, MYTHS, SOURCES } from '@/lib/aerd-data';
 
 describe('HivesDaily Learn library', () => {
   it('carries the fourteen chronic hives topics from the content pack, in order', () => {
@@ -46,5 +46,18 @@ describe('HivesDaily Learn library', () => {
   });
   it('uses no hyphens in Learn copy', () => {
     for (const r of researchEducation) for (const f of [r.title_plain, r.summary_patient_friendly]) expect(f).not.toMatch(/[A-Za-z]-[A-Za-z]/);
+  });
+});
+
+describe('HivesDaily Eat and drink (shrunk)', () => {
+  it('has exactly the four pack cards, each with a named source', () => {
+    expect(EAT_CARDS.map(c => c.title)).toEqual(['Alcohol and hives', 'Painkillers and hives', 'The low histamine diet, honestly', 'Keeping a simple food and symptom note']);
+    for (const c of EAT_CARDS) expect(Object.values(SOURCES)).toContain(c.source?.url);
+  });
+  it('never stamps a painkiller or food as safe, and points at the check in trigger chips', () => {
+    const text = JSON.stringify(EAT_CARDS);
+    expect(text).toMatch(/ask a pharmacist/i);
+    expect(text).not.toMatch(/is safe|are safe|safe to take|recipe/i);
+    expect(EAT_CARDS[3]?.body.join(' ')).toMatch(/tick the possible triggers/);
   });
 });
