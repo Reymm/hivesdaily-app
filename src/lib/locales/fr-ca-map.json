@@ -1147,5 +1147,16 @@
  "The phone did not answer in time.": "Le téléphone n’a pas répondu à temps.",
  "Use log only treatments have no reminder.": "Les traitements notés seulement n’ont pas de rappel.",
  "Waiting for your permission to send notifications.": "En attente de ta permission pour envoyer des notifications.",
- "Web browser": "Navigateur Web"
+ "Web browser": "Navigateur Web",
+ "A backup already exists for your account.": "Une sauvegarde existe déjà pour ton compte.",
+ "A backup was found for your account. Open Settings to restore it.": "Une sauvegarde a été trouvée pour ton compte. Ouvre Réglages pour la restaurer.",
+ "Keep this phone’s data": "Garder les données de ce téléphone",
+ "Last backup failed.": "La dernière sauvegarde a échoué.",
+ "Not backed up yet: your account already has a backup. Choose what to keep below.": "Pas encore sauvegardé : ton compte a déjà une sauvegarde. Choisis ce que tu gardes ci-dessous.",
+ "Open Settings": "Ouvrir Réglages",
+ "Paused until you choose what to keep below.": "En pause jusqu’à ce que tu choisisses quoi garder ci-dessous.",
+ "Replace your online backup with what is on this phone?": "Remplacer ta sauvegarde en ligne par ce qui est sur ce téléphone?",
+ "This phone and your backup both have logs, so nothing was backed up over. Choose which to keep.": "Ce téléphone et ta sauvegarde ont tous deux des données, alors rien n’a été remplacé. Choisis lesquelles garder.",
+ "This phone has nothing logged yet, so it was not backed up over your saved logs. Restore them to this phone.": "Rien n’est encore noté sur ce téléphone, alors il n’a pas remplacé tes données sauvegardées. Restaure-les sur ce téléphone.",
+ "Tried {v1}. Your logs are still on this phone. HivesDaily tries again when you are online, or use Back up now.": "Tentative le {v1}. Tes données sont toujours sur ce téléphone. HivesDaily réessaie quand tu es en ligne, ou utilise Sauvegarder maintenant."
 }
