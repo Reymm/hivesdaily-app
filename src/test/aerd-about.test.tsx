@@ -11,13 +11,13 @@ import { STORAGE_KEY, blankProfile } from '@/lib/aerd-store';
 import { LearnPage } from '@/components/aerd/pages';
 
 const ABOUT_TEXT = [
-  'HivesDaily is a daily companion for people living with bronchiectasis that is not caused by cystic fibrosis. Track your sputum, your cough, and your clearance routine. Spot flare ups early. See your patterns.',
-  'My name is Matt. I do not live with bronchiectasis. I live with a different lung condition, and I know what daily management takes. I built HivesDaily with the bronchiectasis community, and every suggestion gets read. Good days and bad days are both normal here, and it is okay to not be okay.',
+  'HivesDaily is a daily companion for people living with chronic hives (chronic spontaneous urticaria). Log your hives, itch and swelling in under a minute, see your weekly hive score, and keep your treatments together. See your patterns.',
+  'Built with the chronic hives community. HivesDaily is part of the Helping Groups family of apps, and it was built by listening to people who live with chronic hives every day. Every suggestion gets read. Good days and bad days are both normal here, and it is okay to not be okay.',
   'HivesDaily is always free.',
 ];
 
 const SUPPORTER_NOTE =
-  'I fund HivesDaily myself through Helping Groups, and I will keep building it either way. If you share it with someone who needs it, that is support enough.';
+  'HivesDaily is funded through Helping Groups, and it will keep being built either way. If you share it with someone who needs it, that is support enough.';
 
 function withRouter(children: ReactNode) {
   const router = createRouter({
@@ -58,11 +58,11 @@ describe('About page', () => {
     expect(paragraphs).toContain(SUPPORTER_NOTE);
   });
 
-  it('carries no personal story, family photo or claim that Matt lives with this condition', () => {
+  it('carries no personal names, founder story or family photo', () => {
     const { container } = openAbout();
     expect(container.querySelector('img.about-photo')).toBeNull();
     expect(container.innerHTML).not.toContain('family-photo');
-    expect(container.textContent).not.toMatch(/diagnosed with|Kayla|electrician|Dupixent/);
+    expect(container.textContent).not.toMatch(/diagnosed with|Kayla|electrician|Matt|My name|bronch|lung/i);
   });
 
   it('puts the HivesDaily lockup at the top, above the About text', () => {
@@ -78,7 +78,9 @@ describe('About page', () => {
     expect(screen.getByRole('link', { name: 'aerdaily.com' })).toHaveAttribute('href', 'https://aerdaily.com');
     expect(screen.getByRole('link', { name: 'nerdaily.com' })).toHaveAttribute('href', 'https://nerdaily.com');
     expect(screen.getByRole('link', { name: 'ereadaily.com' })).toHaveAttribute('href', 'https://ereadaily.com');
+    expect(container.textContent).toMatch(/BroncDailyComing soon/);
     expect(container.textContent).toMatch(/Nasal Polyps DailyComing soon/);
+    expect(Array.from(container.querySelectorAll('li strong')).map(e => e.textContent)).toEqual(['AERDaily', 'N ERD', 'EREA', 'BroncDaily', 'Nasal Polyps Daily', 'HivesDaily']);
     expect(container.textContent).toMatch(/HivesDailyThis app/);
     expect(screen.getByText('Questions or ideas, write any time.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'help@hivesdaily.com' })).toHaveAttribute('href', 'mailto:help@hivesdaily.com');
