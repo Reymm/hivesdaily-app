@@ -1194,5 +1194,7 @@
  "Chart window": "Période du graphique",
  "If you are thinking about harming yourself, you are not alone. Contact your local emergency number or a local crisis line any time.": "Si tu penses à te faire du mal, tu n’es pas seul. Communique en tout temps avec ton numéro d’urgence local ou une ligne d’écoute locale.",
  "Other country": "Autre pays",
- "Next due: ": "Prochaine dose : "
+ "Next due: ": "Prochaine dose : ",
+ "Deleting your account from the phone app is not available yet. Nothing was deleted. Email us and we will delete it for you.": "La suppression de ton compte à partir de l’application n’est pas encore offerte. Rien n’a été supprimé. Écris-nous par courriel et nous le supprimerons pour toi.",
+ "Your online backup was deleted, but your account could not be removed. Nothing on this phone was changed. Try again.": "Ta sauvegarde en ligne a été supprimée, mais ton compte n’a pas pu être retiré. Rien n’a changé sur ce téléphone. Réessaie."
 }

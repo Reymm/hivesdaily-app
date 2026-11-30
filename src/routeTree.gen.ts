@@ -18,6 +18,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as SupporterRouteImport } from './routes/supporter'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as ApiPublicDeleteAccountRouteImport } from './routes/api/public/delete-account'
 import { Route as ApiPublicFoodLookupRouteImport } from './routes/api/public/food-lookup'
 import { Route as ApiPublicMedLookupRouteImport } from './routes/api/public/med-lookup'
 
@@ -66,6 +67,11 @@ const TrackRoute = TrackRouteImport.update({
   path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDeleteAccountRoute = ApiPublicDeleteAccountRouteImport.update({
+  id: '/api/public/delete-account',
+  path: '/api/public/delete-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFoodLookupRoute = ApiPublicFoodLookupRouteImport.update({
   id: '/api/public/food-lookup',
   path: '/api/public/food-lookup',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
   '/track': typeof TrackRoute
+  '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
   '/api/public/food-lookup': typeof ApiPublicFoodLookupRoute
   '/api/public/med-lookup': typeof ApiPublicMedLookupRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
   '/track': typeof TrackRoute
+  '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
   '/api/public/food-lookup': typeof ApiPublicFoodLookupRoute
   '/api/public/med-lookup': typeof ApiPublicMedLookupRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
   '/track': typeof TrackRoute
+  '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
   '/api/public/food-lookup': typeof ApiPublicFoodLookupRoute
   '/api/public/med-lookup': typeof ApiPublicMedLookupRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/supporter'
     | '/track'
+    | '/api/public/delete-account'
     | '/api/public/food-lookup'
     | '/api/public/med-lookup'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/supporter'
     | '/track'
+    | '/api/public/delete-account'
     | '/api/public/food-lookup'
     | '/api/public/med-lookup'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/supporter'
     | '/track'
+    | '/api/public/delete-account'
     | '/api/public/food-lookup'
     | '/api/public/med-lookup'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   SupporterRoute: typeof SupporterRoute
   TrackRoute: typeof TrackRoute
+  ApiPublicDeleteAccountRoute: typeof ApiPublicDeleteAccountRoute
   ApiPublicFoodLookupRoute: typeof ApiPublicFoodLookupRoute
   ApiPublicMedLookupRoute: typeof ApiPublicMedLookupRoute
 }
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/delete-account': {
+      id: '/api/public/delete-account'
+      path: '/api/public/delete-account'
+      fullPath: '/api/public/delete-account'
+      preLoaderRoute: typeof ApiPublicDeleteAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/food-lookup': {
       id: '/api/public/food-lookup'
       path: '/api/public/food-lookup'
@@ -265,19 +285,10 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   SupporterRoute: SupporterRoute,
   TrackRoute: TrackRoute,
+  ApiPublicDeleteAccountRoute: ApiPublicDeleteAccountRoute,
   ApiPublicFoodLookupRoute: ApiPublicFoodLookupRoute,
   ApiPublicMedLookupRoute: ApiPublicMedLookupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
