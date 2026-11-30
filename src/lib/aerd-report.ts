@@ -52,13 +52,13 @@ export async function doctorReport(p: Profile) {
  const line = (text: string, size = 10) => { pdf.setFontSize(size); const lines: string[] = pdf.splitTextToSize(translate(text, locale), 174); for (const l of lines) { if (y > 278) { pdf.addPage(); y = 18; } pdf.text(l, 18, y); y += size * .48; } y += 3; };
  const r = reportSummary(p);
  line('HivesDaily | Doctor summary', 20); line(`${p.name || 'Local profile'} | ${today()} | Last 90 days`); line(`Diagnosed: ${p.year || 'Not recorded'} | Specialist: ${p.specialist || 'Not recorded'}`);
- line('Weekly hive scores (UAS7)', 13); line(`${r.checks.length} check ins in the last 90 days. Each week adds up the daily hives (0 to 3) and itch (0 to 3) answers, 0 to 42. A week with missing days is marked partial.`);
+ line('Weekly hive scores (UAS7), last 12 weeks', 13); line(`${r.checks.length} check ins in the last 90 days. Each week adds up the daily hives (0 to 3) and itch (0 to 3) answers, 0 to 42. A week with missing days is marked partial.`);
  line(r.weeks.map(w => w.text).join('; ') || 'None recorded');
- line('Daily averages', 13); line(`Hive activity: ${one(r.activity)} of 6. Sleep disturbed by itch: ${one(r.sleep)} of 3. Antihistamine doses a day: ${one(r.antihistamine)}.`);
- line('Swelling (angioedema)', 13); line(`${r.swellingDays} days with swelling in the last 90 days${r.swellingSites ? ` (${r.swellingSites})` : ''}. Throat or tongue: ${r.throatDays} days.`);
- line('Possible triggers ticked', 13); line(r.triggers || 'None recorded');
- line('Monthly control checks', 13); line(r.controls.join('; ') || 'None recorded'); line('Four questions in our own words, each 0 to 4, higher means better controlled.', 8);
- line('Flare ups', 13); line(`${r.flareCount} logged flare ups in the last 12 months.`); if (r.flares.length) line(r.flares.join('; '));
+ line('Daily averages, last 90 days', 13); line(`Hive activity: ${one(r.activity)} of 6. Sleep disturbed by itch: ${one(r.sleep)} of 3. Antihistamine doses a day: ${one(r.antihistamine)}.`);
+ line('Swelling (angioedema), last 90 days', 13); line(`${r.swellingDays} days with swelling in the last 90 days${r.swellingSites ? ` (${r.swellingSites})` : ''}. Throat or tongue: ${r.throatDays} days.`);
+ line('Possible triggers ticked, last 90 days', 13); line(r.triggers || 'None recorded');
+ line('Monthly control checks, last 12 months', 13); line(r.controls.join('; ') || 'None recorded'); line('Four questions in our own words, each 0 to 4, higher means better controlled.', 8);
+ line('Flare ups, last 12 months', 13); line(`${r.flareCount} logged flare ups in the last 12 months.`); if (r.flares.length) line(`Logged in the last 90 days: ${r.flares.join('; ')}`);
  line('Treatments', 13); if (!r.treatments.length) line('None recorded');
  for (const t of r.treatments) { line(t.name, 11); line(`Schedule: ${t.schedule}`); if (t.cycle) line(t.cycle); line(`Logs, last 90 days: ${t.doses.join('; ') || 'None recorded'}`); line(`Side effect notes, last 90 days: ${t.notes.join('; ') || 'None recorded'}`); }
  line(DISCLAIMER, 8); await exportFile(pdf.output('blob'), 'HivesDaily-doctor-report.pdf', 'application/pdf');

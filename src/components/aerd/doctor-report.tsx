@@ -14,19 +14,19 @@ export function DoctorReportView({ profile: p }: { profile: Profile }) {const {t
       <Button onClick={() => void doctorReport(p)}><Download />{readText("Save / Share PDF")}</Button>
       <div className="surface"><h3 className="text-lg">{p.name || 'My profile'}</h3><p className="text-sm text-muted-foreground">{readText("Last 90 days · ")}{readText(today())}</p><p className="text-sm mt-2">{readText("Diagnosed: ")}{readText(p.year || 'Not recorded')}<br />{readText("Specialist: ")}{p.specialist || 'Not recorded'}</p></div>
       <div className="grid grid-cols-2 gap-3">
-        {stat(r.current.partial ? 'Weekly hive score so far (partial)' : 'Weekly hive score (UAS7) /42', r.current.days ? String(r.current.score) : '—')}
-        {stat('Check ins, 90 days', String(r.checks.length))}
-        {stat('Swelling days, 90 days', String(r.swellingDays))}
-        {stat('Throat or tongue swelling days', String(r.throatDays))}
-        {stat('Avg hive activity /6', one(r.activity))}
-        {stat('Avg sleep disturbed by itch /3', one(r.sleep))}
+        {stat(r.current.partial ? 'Weekly hive score so far (partial), last 7 days' : 'Weekly hive score (UAS7) /42, last 7 days', r.current.days ? String(r.current.score) : '—')}
+        {stat('Check ins, last 90 days', String(r.checks.length))}
+        {stat('Swelling days, last 90 days', String(r.swellingDays))}
+        {stat('Throat or tongue swelling days, last 90 days', String(r.throatDays))}
+        {stat('Avg hive activity /6, last 90 days', one(r.activity))}
+        {stat('Avg sleep disturbed by itch /3, last 90 days', one(r.sleep))}
       </div>
-      <Section title={readText("Weekly hive scores (UAS7)")} empty={!r.weeks.length}>{r.weeks.map(w => <p key={w.from} className="text-sm py-1 border-b border-border last:border-0">{readText(w.text)}</p>)}</Section>
-      <Section title={readText("Possible triggers ticked")} empty={!r.triggers}><p className="text-sm">{readText(r.triggers)}</p></Section>
-      <Section title={readText("Swelling sites")} empty={!r.swellingSites}><p className="text-sm">{readText(r.swellingSites)}</p></Section>
-      <Section title={readText("Monthly control checks")} empty={!r.controls.length}>{r.controls.map(c => <p key={c} className="text-sm">{readText(c)}</p>)}</Section>
-      <Section title={readText("Flare ups")} empty={!r.flares.length}>{r.flares.map(f => <Row key={f} main={f.split(':')[0]!} sub={f.slice(f.indexOf(':') + 2)} />)}</Section>
-      <Section title={readText("Treatments")} empty={!r.treatments.length}>{r.treatments.map((t) => <div key={t.id} className="py-2 border-b border-border last:border-0 min-w-0"><p className="text-sm font-semibold break-words">{readText(t.name)}</p><p className="text-xs text-muted-foreground break-words">{readText(t.schedule)}</p>{t.cycle && <p className="text-xs mt-1">{readText(t.cycle)}</p>}<p className="text-xs mt-1 break-words"><strong>{readText("Logs: ")}</strong>{readText(t.doses.join('; ') || 'None recorded')}</p><p className="text-xs mt-1 break-words"><strong>{readText("Side effect notes: ")}</strong>{readText(t.notes.join('; ') || 'None recorded')}</p></div>)}</Section>
+      <Section title={readText("Weekly hive scores (UAS7), last 12 weeks")} empty={!r.weeks.length}>{r.weeks.map(w => <p key={w.from} className="text-sm py-1 border-b border-border last:border-0">{readText(w.text)}</p>)}</Section>
+      <Section title={readText("Possible triggers ticked, last 90 days")} empty={!r.triggers}><p className="text-sm">{readText(r.triggers)}</p></Section>
+      <Section title={readText("Swelling sites, last 90 days")} empty={!r.swellingSites}><p className="text-sm">{readText(r.swellingSites)}</p></Section>
+      <Section title={readText("Monthly control checks, last 12 months")} empty={!r.controls.length}>{r.controls.map(c => <p key={c} className="text-sm">{readText(c)}</p>)}</Section>
+      <Section title={readText("Flare ups, last 90 days")} empty={!r.flares.length}>{r.flares.map(f => <Row key={f} main={f.split(':')[0]!} sub={f.slice(f.indexOf(':') + 2)} />)}</Section>
+      <Section title={readText("Treatments")} empty={!r.treatments.length}>{r.treatments.map((t) => <div key={t.id} className="py-2 border-b border-border last:border-0 min-w-0"><p className="text-sm font-semibold break-words">{readText(t.name)}</p><p className="text-xs text-muted-foreground break-words">{readText(t.schedule)}</p>{t.cycle && <p className="text-xs mt-1">{readText(t.cycle)}</p>}<p className="text-xs mt-1 break-words"><strong>{readText("Logs, last 90 days: ")}</strong>{readText(t.doses.join('; ') || 'None recorded')}</p><p className="text-xs mt-1 break-words"><strong>{readText("Side effect notes, last 90 days: ")}</strong>{readText(t.notes.join('; ') || 'None recorded')}</p></div>)}</Section>
       <p className="text-xs text-muted-foreground">{readText("Your own logs, in our own words. The weekly hive score adds up your daily hives and itch answers; it is not a diagnosis.")}</p>
       <p className="text-xs text-muted-foreground">{readText(DISCLAIMER)}</p>
     </div>
