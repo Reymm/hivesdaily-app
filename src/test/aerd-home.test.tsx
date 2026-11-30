@@ -1,4 +1,4 @@
-// Home keeps its shape with the HivesDaily swaps: headline, no nourishment card, flare up slot.
+// Home keeps its shape with the HivesDaily swaps: headline, no nourishment card, weekly hive score card.
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -17,29 +17,28 @@ function openHome(p = blankProfile()) {
   return render(wrap(<AerdProvider><HomePage /></AerdProvider>));
 }
 afterEach(() => localStorage.removeItem(STORAGE_KEY));
-const ck = (date: string, w: number[], clearance = 0): Check => ({ id: date, date, values: [...w, 0, clearance, 0, 2, 0], pills: {}, triggers: [], note: '' });
+const ck = (date: string, hives: number, itch: number): Check => ({ id: date, date, values: [hives, itch, 0, 0, 1, 2, 0, 4], swelling: [], taken: [], pills: {}, triggers: [], note: '' });
 
 describe('HivesDaily Home', () => {
   it('shows the headline and no nourishment, omega or food checker content', () => {
     const { container } = openHome();
     expect(screen.getByText('Your Daily Chronic Hives Companion.')).toBeInTheDocument();
     expect(container.querySelector('img.meal-photo')).toBeNull();
-    expect(container.textContent).not.toMatch(/omega|salmon|nourishment|Can I eat|Can I take|NSAID|aspirin/i);
+    expect(container.textContent).not.toMatch(/omega|salmon|nourishment|Can I eat|Can I take|aspirin|sputum|bronchiectasis/i);
   });
-  it('shows the quiet lungs today card when no flare up is flagged', () => {
-    const p = blankProfile(); p.checks = [ck(today(), [1, 4, 1, 1, 1], 2)];
+  it('shows the weekly hive score card as partial until 7 days exist', () => {
+    const p = blankProfile(); p.checks = [0, 1, 2].map(n => ck(addDays(today(), -n), 2, 1));
     openHome(p);
-    expect(screen.getByRole('heading', { name: 'Your lungs today' })).toBeInTheDocument();
-    expect(screen.getByText(/Last sputum colour: Green\. Clearance: done\./)).toBeInTheDocument();
-    expect(screen.getByText('A flare up usually builds over two days. Your daily check in is what spots it.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your weekly hive score (UAS7)' })).toBeInTheDocument();
+    expect(screen.getByText('Partial week: 3 of 7 days logged so far')).toBeInTheDocument();
+    expect(screen.getByText(/same score hives specialists use/)).toBeInTheDocument();
   });
-  it('shows the flare up card word for word with the country emergency number when the watch flags', () => {
-    const p = { ...blankProfile(), country: 'GB' as const };
-    p.checks = [...[6, 5, 4, 3].map(n => ck(addDays(today(), -n), [1, 1, 1, 1, 1])), ck(addDays(today(), -1), [3, 4, 3, 1, 1]), ck(today(), [3, 4, 3, 1, 1])];
+  it('shows the full week score with its band in plain words', () => {
+    const p = blankProfile(); p.checks = [0, 1, 2, 3, 4, 5, 6].map(n => ck(addDays(today(), -n), 2, 1));
     openHome(p);
-    expect(screen.getByRole('heading', { name: 'Possible flare up' })).toBeInTheDocument();
-    expect(screen.getByText('Three or more of your symptoms have been worse for two days. That pattern can mean a chest infection starting. Follow your personal action plan, and contact your care team if you do not have one or you are getting worse.')).toBeInTheDocument();
-    expect(screen.getByText(/Coughing up blood, severe breathlessness, or chest pain needs urgent care today\..*Emergency: 999\./)).toBeInTheDocument();
+    expect(screen.getByText('This week: moderate')).toBeInTheDocument();
+    expect(screen.getAllByText('21').length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Your monthly control check' })).toBeInTheDocument();
   });
 });
 

@@ -143,3 +143,12 @@ export function presetTreatment(name: string, on = today()): Treatment {
   ...(preset && 'cycle' in preset ? { cycle: { ...preset.cycle, start: on } } : {}),
   notes: [], history: [] };
 }
+
+/** Record a dose on a date; a simple interval schedule (for example every 4 weeks) moves its next date on. Shared by Log treatment and the daily check in. */
+export function logDose(t: Treatment, date: string): Treatment {
+ if (t.history.some(h => h.date === date)) return t;
+ const after = { ...t, history: [...t.history, { id: id(), date, site: '', effects: [] }] };
+ const simple = t.days > 1 && !t.weekdays?.length && !t.cycle;
+ return simple && date >= t.next ? { ...after, next: nextScheduled(t, addDays(date, 1)) ?? t.next } : after;
+}
+

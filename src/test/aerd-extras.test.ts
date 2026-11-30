@@ -7,6 +7,8 @@ describe('HivesDaily trackers', () => {
     const s = parseBackup(JSON.stringify(old));
     expect(s.profiles[0]?.flares).toEqual([]);
     expect(s.profiles[0]?.reactions).toEqual([]);
+    expect(s.profiles[0]?.controls).toEqual([]);
+    expect(s.profiles[0]?.epinephrine).toBe(false);
     expect(s.profiles[0]?.allergies).toBe('');
     expect(s.profiles[0]?.clearance).toMatchObject({ timesPerDay: 2, reminder: false });
     expect(s.profiles[0]?.treatments[0]?.time).toBe('09:00');

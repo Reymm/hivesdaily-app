@@ -1,4 +1,6 @@
-export const DISCLAIMER = 'This app is education and tracking only. It is not medical advice. Never start, stop, or change a medication without your doctor. If you are struggling to breathe, coughing up blood, or have chest pain, call emergency services.';
+export const DISCLAIMER = 'This app is education and tracking only. It is not medical advice. Never start, stop, or change a medication without your doctor. If your throat or tongue swells, or you have trouble breathing or swallowing, call emergency services.';
+/** The urgent care line shown under forms. */
+export const URGENT_LINE = 'Swelling of the throat or tongue, or trouble breathing or swallowing, needs emergency care now.';
 
 /** Inside headline, APP COPY. */
 export const HEADLINE = 'Your Daily Chronic Hives Companion.';
@@ -31,37 +33,50 @@ export const SOURCE_TITLES: Record<string, string> = {
 };
 
 /** One daily check in field. Stored as the picked option index, in this order. */
-export type CheckField = { key: string; label: string; options: readonly string[]; watch?: boolean; symptom?: boolean };
+export type CheckField = { key: string; label: string; options: readonly string[]; help?: string };
 /**
- * Stored check shape: `values` holds 10 numbers.
- * 0 sputum amount, 1 sputum colour, 2 cough, 3 breathlessness, 4 energy, 5 cold or flu signs
- * (fields 1 to 6), 6 clearance sessions and 7 clearance method (field 7, two entries),
- * 8 daily pill status for the lead daily pill (field 8), 9 antibiotics (field 9).
- * Field 10, the flare up watch, is computed from stored answers and never asked.
+ * Stored check shape: `values` holds 8 numbers.
+ * 0 hives (0 to 3), 1 itch (0 to 3), 2 swelling (0 no, 1 yes), 3 itch disturbed sleep (0 to 3),
+ * 4 antihistamine doses taken (0 to 4, 4 means 4 or more), 5 mood (0 very low to 4 very good),
+ * 6 energy (0 not tired to 4 too tired), 7 today overall (index 0 to 9 for 1 to 10).
+ * Hives plus itch is the daily hive activity score (0 to 6) that the weekly UAS7 adds up.
  */
 export const CHECK_FIELDS: readonly CheckField[] = [
- { key: 'amount', label: 'Sputum amount today', options: ['None', 'Less than a teaspoon', 'Teaspoon to egg cup', 'Egg cup to cup', 'More than a cup'], watch: true, symptom: true },
- { key: 'colour', label: 'Sputum colour today', options: ['None', 'Clear or white', 'Pale yellow', 'Yellow', 'Green', 'Dark green', 'Blood stained'], watch: true, symptom: true },
- { key: 'cough', label: 'Cough today', options: ['None', 'Mild', 'Moderate', 'Severe', 'Very severe'], watch: true, symptom: true },
- { key: 'breath', label: 'Breathlessness today', options: ['None', 'Only on hills or hurrying', 'Walk slower than others', 'Stop after a few minutes', 'Too breathless to wash or dress'], watch: true, symptom: true },
- { key: 'energy', label: 'Energy today', options: ['Not tired', 'A little tired', 'Tired but managing', 'Tiredness stops some things', 'Too tired for usual activities'], watch: true, symptom: true },
- { key: 'cold', label: 'Cold or flu signs today', options: ['None', 'Sore throat or runny nose', 'Fever', 'Feel like an infection is coming'], symptom: true },
- { key: 'clearance', label: 'Airway clearance done today', options: ['Not yet', 'Once', 'Twice', 'Three or more'] },
- { key: 'method', label: 'Clearance method', options: ['Breathing exercises', 'Device', 'Nebuliser first', 'Exercise', 'Other'] },
- { key: 'pill', label: 'Daily pill taken today', options: ['Taken', 'Missed', 'Not on it'] },
- { key: 'antibiotics', label: 'Antibiotics today', options: ['None', 'Daily prevention dose', 'Flare up course day'] },
+ { key: 'hives', label: 'Hives (wheals) today', options: ['None', 'Mild: fewer than 20 hives', 'Moderate: 20 to 50 hives', 'Intense: more than 50 hives, or large areas joined together'] },
+ { key: 'itch', label: 'Itch today', options: ['None', 'Mild: there, but easy to ignore', 'Moderate: hard to ignore, still able to do things', 'Intense: hard to bear, disrupts sleep and the day'] },
+ { key: 'swelling', label: 'Swelling (angioedema) today', options: ['No', 'Yes'] },
+ { key: 'sleep', label: 'How much did itch disturb your sleep last night?', options: ['Not at all', 'A little', 'Quite a bit', 'A lot'] },
+ { key: 'antihistamine', label: 'Antihistamine doses taken today', options: ['0', '1', '2', '3', '4 or more'], help: 'Many people are prescribed up to four times the standard antihistamine dose. Log what you took, as prescribed.' },
+ { key: 'mood', label: 'Mood today', options: ['Very low', 'Low', 'Okay', 'Good', 'Very good'] },
+ { key: 'energy', label: 'Energy today', options: ['Not tired', 'A little tired', 'Tired but managing', 'Tiredness stops some things', 'Too tired for usual activities'] },
+ { key: 'overall', label: 'How was today overall?', options: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], help: '1 is the worst day, 10 is the best.' },
 ];
 export const CHECK_VALUE_COUNT = CHECK_FIELDS.length;
-export const IDX = { amount: 0, colour: 1, cough: 2, breath: 3, energy: 4, cold: 5, clearance: 6, method: 7, pill: 8, antibiotics: 9 } as const;
-/** Indexes of the five symptoms the flare up watch compares against your usual level. */
-export const WATCH_FIELDS = [0, 1, 2, 3, 4] as const;
-/** Indexes of the six symptom fields used for the personal symptom score. */
-export const SYMPTOM_FIELDS = [0, 1, 2, 3, 4, 5] as const;
-export const PILL_OPTIONS = CHECK_FIELDS[IDX.pill]!.options;
-export const CLEARANCE_METHODS = CHECK_FIELDS[IDX.method]!.options;
-export const blankCheckValues = () => [0, 0, 0, 0, 0, 0, 0, 0, 2, 0];
+export const IDX = { hives: 0, itch: 1, swelling: 2, sleep: 3, antihistamine: 4, mood: 5, energy: 6, overall: 7 } as const;
+export const blankCheckValues = () => [0, 0, 0, 0, 0, 2, 0, 4];
+/** Where the swelling was. Throat or tongue swelling shows the emergency line on the spot. */
+export const SWELLING_SITES = ['Lips', 'Eyelids', 'Tongue', 'Throat', 'Hands', 'Feet', 'Other'] as const;
+export const EMERGENCY_SITES: readonly string[] = ['Tongue', 'Throat'];
 
-export const TRIGGERS = ['Cold or flu going around', 'Missed clearance', 'Missed medication', 'Cold or dry air', 'Smoke or dust', 'Tired or run down', 'Unknown'];
+export const TRIGGERS = ['Stress', 'Heat', 'Sweating or exercise', 'Pressure on the skin', 'Tight clothing', 'Alcohol', 'Painkillers (NSAIDs)', 'Infection or illness', 'Not sure'];
+
+/** Weekly hive score (UAS7) bands, in plain words. */
+export const UAS7_BANDS: readonly { min: number; max: number; label: string }[] = [
+ { min: 0, max: 0, label: 'no hives activity' },
+ { min: 1, max: 6, label: 'well controlled' },
+ { min: 7, max: 15, label: 'mild' },
+ { min: 16, max: 27, label: 'moderate' },
+ { min: 28, max: 42, label: 'severe' },
+];
+export const UAS7_EXPLAINER = 'Each day, your hives (0 to 3) and itch (0 to 3) are added up, and the last 7 days make your weekly score, from 0 to 42. It is the same score hives specialists use.';
+
+/** Your monthly control check: four questions in our own words, each 0 to 4, higher means better controlled. Total 0 to 16. */
+export const CONTROL_QUESTIONS: readonly { q: string; options: readonly string[] }[] = [
+ { q: 'Over the last 4 weeks, how much have your hives bothered you?', options: ['Very much', 'A lot', 'Somewhat', 'A little', 'Not at all'] },
+ { q: 'Over the last 4 weeks, how much have your hives got in the way of your life (work, sleep, time with others)?', options: ['Very much', 'A lot', 'Somewhat', 'A little', 'Not at all'] },
+ { q: 'Over the last 4 weeks, how well has your treatment kept your hives in check?', options: ['Not at all', 'A little', 'Somewhat', 'Well', 'Very well'] },
+ { q: 'Overall, how well controlled have your hives been over the last 4 weeks?', options: ['Not at all', 'A little', 'Somewhat', 'Well', 'Completely'] },
+];
 
 export const PRESET_NOTE = 'Schedules are tracking presets, not prescriptions. Confirm each pill, routine and cycle with your own care team, and change it in Meds to match your prescription.';
 export const PRESETS = [

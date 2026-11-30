@@ -5,7 +5,7 @@ import dictionary from '@/lib/locales/fr-ca-map.json';
 import { formatDate, formatNumber, translate, translateTemplate } from '@/lib/aerd-language';
 import { blankProfile, parseBackup, type Store } from '@/lib/aerd-store';
 import { planReminders, clearanceReminders, reminderText } from '@/lib/aerd-reminders';
-import { CHECK_FIELDS, DAILY_LINES_SOURCE, DISCLAIMER, EAT_CARDS, HEADLINE, MYTHS, PRESETS, PRESET_NOTE, SOURCE_TITLES, TRIGGERS } from './fr-sources';
+import { CHECK_FIELDS, CONTROL_QUESTIONS, DAILY_LINES_SOURCE, DISCLAIMER, EAT_CARDS, HEADLINE, MYTHS, PRESETS, PRESET_NOTE, SOURCE_TITLES, SWELLING_SITES, TRIGGERS, UAS7_BANDS, UAS7_EXPLAINER, URGENT_LINE } from './fr-sources';
 import { COUNTRIES, COUNTRY_FACTS } from '@/lib/aerd-countries';
 import { TREATMENT_INFO } from '@/lib/aerd-treatments';
 import { researchEducation, researchResources } from '@/lib/aerd-research';
@@ -25,13 +25,13 @@ describe('Canadian French reading language', () => {
     expect(fr('Unlisted source 123')).toBe('Unlisted source 123');
   });
   it('translates every piece of app content: check in, triggers, presets notes, myths, Eat and drink, treatments, Learn, news, daily lines, countries', () => {
-    const all: string[] = [HEADLINE, DISCLAIMER, PRESET_NOTE, ...TRIGGERS, ...CHECK_FIELDS.flatMap(f => [f.label, ...f.options]), ...PRESETS.map(p => p.note),
+    const all: string[] = [HEADLINE, DISCLAIMER, URGENT_LINE, UAS7_EXPLAINER, PRESET_NOTE, ...TRIGGERS, ...SWELLING_SITES, ...UAS7_BANDS.map(b => b.label), ...CONTROL_QUESTIONS.flatMap(q => [q.q, ...q.options]), ...CHECK_FIELDS.flatMap(f => [f.label, ...f.options, ...(f.help ? [f.help] : [])]), ...PRESETS.map(p => p.note),
       ...MYTHS.flatMap(m => [m[0], m[1], m[2], m[3]]), ...EAT_CARDS.flatMap(c => [c.title, ...c.body, ...(c.source ? [c.source.label] : [])]), ...Object.values(SOURCE_TITLES),
       ...Object.values(TREATMENT_INFO).flatMap(i => [i.brand, i.summary, ...(i.giving ? [i.giving] : []), ...(i.missed ? [i.missed] : []), ...i.warnings, ...(i.notes ?? []), i.source.label]),
       ...researchEducation.flatMap(r => [r.title_plain, r.summary_patient_friendly, r.evidence_type, r.limitations, r.source_name]), ...researchResources.flatMap(r => [r.what_it_is]),
       ...NEWS.flatMap(n => [n.title, n.summary, n.tag]), ...DAILY_LINES_SOURCE, ...COUNTRIES.map(c => c.name),
       ...Object.values(COUNTRY_FACTS).flatMap(f => [f.brinsupri, f.doctor, f.care, ...(f.names ? [f.names] : []), ...(f.consent && f.consent.length > 4 ? [f.consent] : [])])];
-    const same = new Set(['Brinsupri (brensocatib)', 'Bronchiectasis and NTM Association', 'Canada']);
+    const same = new Set(['Brinsupri (brensocatib)', 'Bronchiectasis and NTM Association', 'Canada', 'Stress', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
     const missing = all.filter(s => fr(s) === s && !same.has(s));
     expect(missing).toEqual([]);
   });
@@ -83,7 +83,7 @@ describe('Canadian French reading language', () => {
   });
   it('remembers French with the profile without touching any other saved data', () => {
     const p = blankProfile();
-    p.checks.push({ id: 'first', date: '2026-11-28', values: [1,2,3,4,4,3,2,1,0,2], pills: {}, triggers: ['Smoke or dust'], note: 'My own words stay unchanged.' });
+    p.checks.push({ id: 'first', date: '2026-11-28', values: [1,2,1,3,4,3,2,1], swelling: ['Lips'], taken: [], pills: {}, triggers: ['Heat'], note: 'My own words stay unchanged.' });
     p.treatments.push({ id: 'drug', name: 'Brinsupri (brensocatib)', kind: 'Pill', days: 1, next: '2026-11-28', started: '2026-11-28', dose: 'As prescribed', reminder: true, time: '09:00', notes: [], history: [] });
     const original: Store = { version: 1, active: p.id, profiles: [p] };
     const french = parseBackup(JSON.stringify({ ...original, profiles: [{ ...p, readingLanguage: 'fr-CA' }] }));

@@ -38,7 +38,7 @@ describe('country facts and safety rules', () => {
   });
   it('country switching changes only the country preference and round-trips old backups', () => {
     const p = blankProfile();
-    p.checks.push({ id:'first',date:'2026-11-29',values:[1,2,3,4,4,3,2,1,0,2],pills:{med:0},triggers:['Smoke or dust'],note:'Unchanged words' });
+    p.checks.push({ id:'first',date:'2026-11-29',values:[1,2,1,3,4,3,2,1],swelling:['Lips'],taken:['med'],pills:{},triggers:['Heat'],note:'Unchanged words' });
     p.treatments.push({id:'med',name:'Brinsupri (brensocatib)',kind:'Pill',days:1,next:'2026-11-29',started:'2026-11-29',dose:'25 mg',reminder:true,time:'10:30',notes:[],history:[]});
     const store: Store = {version:1,active:p.id,profiles:[p],research:{share:true,invite:false,shareFirstOn:'2026-11-28',inviteFirstOn:''}};
     for (const c of COUNTRIES) {
@@ -61,7 +61,7 @@ describe('country facts and safety rules', () => {
   for (const country of ['AU','NZ'] as const) it(`${country} blocks all under-18 opt-ins without verified parental consent`, () => {
     for (const age of ['under13','13to14','15','16to17'] as const) {
       const p = {...blankProfile(),country,researchAgeBand:age};
-      p.checks.push({id:'first',date:'2026-11-29',values:[1,1,1,1,1,0,1,0,2,0],pills:{},triggers:[],note:''});
+      p.checks.push({id:'first',date:'2026-11-29',values:[1,1,0,1,1,2,1,4],swelling:[],taken:[],pills:{},triggers:[],note:''});
       const s:Store={version:1,active:p.id,profiles:[p]};
       expect(countryResearchAllowed(p)).toBe(false);
       expect(changeResearch(s,'share',true)).toBe(s);

@@ -4,7 +4,7 @@ import { appendConsent, answerPopup, changeResearch, deliverConsent, markConsent
 import { RESEARCH_WORDING_VERSION } from '@/lib/aerd-consent-schema';
 
 function fixture(count=5,first='2026-11-21'):Store {
- const p=blankProfile();p.checks=Array.from({length:count},(_,i)=>({id:String(i),date:i===0?first:`2026-11-${22+i}`,values:[1,1,1,1,1,0,1,0,2,0],pills:{},triggers:[],note:''}));
+ const p=blankProfile();p.checks=Array.from({length:count},(_,i)=>({id:String(i),date:i===0?first:`2026-11-${22+i}`,values:[1,1,0,1,1,2,1,4],swelling:[],taken:[],pills:{},triggers:[],note:''}));
  return {version:1,active:p.id,profiles:[p]};
 }
 function eligible(s:Store,day='2026-11-28',setup=false){const p=s.profiles[0];if(!p)throw new Error('Missing profile');const stamped=s.consentMeta?.cardBaselineDates===undefined?stampCardBaseline(s,p):s;return popupEligible(stamped,p,day,setup);}
