@@ -56,5 +56,5 @@ use the editor.
 - Keep per-treatment content (sites, warm up, missed dose, warnings, adjunct rules) and schedule rules (due list, Fasenra switch, aspirin gap, burst count) in src/lib/aerd-treatments.ts, matched by treatment name, so no screen ever shows one drug's guidance to people on another.
 
 - Keep daily quote data and date selection in src/lib/aerd-daily.ts, not exported from screen components, so React refresh boundaries stay component-only.
-- Keep Learn topic scrolling in TopicNavigation with overflow-aware arrows, so hidden topics are discoverable without changing the topic content.
+- Keep Learn topics in TopicNavigation as wrapping pills (PillRow); no pill strip anywhere scrolls sideways, so every topic is visible without changing the topic content.
 - Keep consent schemas/version in aerd-consent-schema and transitions/eligibility in aerd-consent; reevaluate Home eligibility after saved check-ins and commit the popup's independent invite choice before its answer event so event snapshots match Settings; deliver immutable events with INSERT-only primary-key dedupe alongside backup triggers, retaining the local record and never sending health logs to consent_events.

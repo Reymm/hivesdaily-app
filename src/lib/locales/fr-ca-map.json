@@ -1190,5 +1190,9 @@
  "Daily averages, last 90 days": "Moyennes quotidiennes, 90 derniers jours",
  "Swelling (angioedema), last 90 days": "Enflure (angio-œdème), 90 derniers jours",
  "Logged in the last 90 days: {v1}": "Notées dans les 90 derniers jours : {v1}",
- "Last {v1} days by date · {v2} check ins. Days without a check in are gaps, not zeros.": "{v1} derniers jours par date · {v2} bilans. Les jours sans bilan sont des trous, pas des zéros."
+ "Last {v1} days by date · {v2} check ins. Days without a check in are gaps, not zeros.": "{v1} derniers jours par date · {v2} bilans. Les jours sans bilan sont des trous, pas des zéros.",
+ "Chart window": "Période du graphique",
+ "If you are thinking about harming yourself, you are not alone. Contact your local emergency number or a local crisis line any time.": "Si tu penses à te faire du mal, tu n’es pas seul. Communique en tout temps avec ton numéro d’urgence local ou une ligne d’écoute locale.",
+ "Other country": "Autre pays",
+ "Next due: ": "Prochaine dose : "
 }

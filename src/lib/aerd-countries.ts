@@ -9,6 +9,8 @@ export const COUNTRIES = [
 ] as const;
 export type CountryCode = typeof COUNTRIES[number]['code'];
 export type CountryPreference = CountryCode | '' | 'other';
+/** A country someone can pick: one of the six, or a neutral "Other country" that shows no country's numbers. */
+export type CountryPick = CountryCode | 'other';
 export type CountryFacts = {
  emergency: string; crisis: string; poison?: string;
  /** Xolair, Dupixent and Rhapsido status for chronic hives in this country. */
@@ -107,7 +109,7 @@ export function countryText(text: string, _country: CountryPreference | undefine
  return text;
 }
 
-export function countryProfile<T extends { country?: CountryPreference | undefined }>(profile: T, country: CountryCode): T {
+export function countryProfile<T extends { country?: CountryPreference | undefined }>(profile: T, country: CountryPick): T {
  return { ...profile, country };
 }
 

@@ -197,18 +197,18 @@ button { touch-action: manipulation; }
 .icon-bubble.coral { background:var(--coral-soft); color:var(--coral); }
 .metric { padding:16px; background:var(--muted); border-radius:12px; }
 .metric strong { font-family:var(--font-display); font-size:24px; }
-.source { font-size:11px; line-height:1.5; color:var(--muted-foreground); margin-top:12px; display:block; }
-.disclaimer { display:flex; align-items:flex-start; gap:12px; padding:18px 20px; border-radius:12px; background:var(--coral-soft); font-size:12px; line-height:1.65; color:var(--foreground); }
+.source { font-size:12px; line-height:1.5; color:var(--muted-foreground); margin-top:12px; display:block; }
+.disclaimer { display:flex; align-items:flex-start; gap:12px; padding:18px 20px; border-radius:12px; background:var(--coral-soft); font-size:13px; line-height:1.65; color:var(--foreground); }
 .disclaimer svg { color:var(--coral); flex-shrink:0; margin-top:3px; }
 .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:30; border-top:1px solid var(--border); background:var(--card); padding-bottom:env(safe-area-inset-bottom); }
 .nav-inner { max-width:700px; margin:auto; display:grid; grid-template-columns:repeat(5,1fr); height:82px; }
-.nav-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; color:var(--muted-foreground); font-size:12px; font-weight:700; position:relative; }
+.nav-item { min-height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; color:var(--muted-foreground); font-size:12px; font-weight:700; position:relative; }
 .nav-item svg { width:22px; height:22px; }
 .nav-item.active { color:var(--primary); }
 .nav-item.active::before { content:''; position:absolute; top:0; width:35px; height:3px; background:var(--primary); border-radius:0 0 3px 3px; }
-.tab-row { display:flex; gap:8px; flex-wrap:nowrap; overflow-x:auto; margin-bottom:22px; padding:2px 2px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-.tab-row::-webkit-scrollbar { display:none; }
-.tab-row > button { flex-shrink:0; white-space:nowrap; border-radius:999px; border:1px solid var(--border); background:var(--card); }
+/* Pill rows wrap onto more lines; nothing scrolls sideways. */
+.tab-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; padding:2px; min-width:0; }
+.tab-row > button { max-width:100%; white-space:normal; text-align:center; height:auto; min-height:44px; border-radius:999px; border:1px solid var(--border); background:var(--card); }
 .tab-row > button.bg-teal-soft { border-color:transparent; background:var(--teal-soft); }
 .form-field { display:grid; gap:7px; margin-bottom:18px; }
 .form-field label { font-weight:700; font-size:14px; }
@@ -306,3 +306,12 @@ article h3, article p, section h2, .surface h2, .surface h3, .surface p, .modal-
 .pill.tone-high, .tone-high.pill { background:#fde0dc; color:#a32a1c; }
 .tone-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
 .tone-dot.tone-low { background:#2f9e5a; } .tone-dot.tone-mid { background:#e0a800; } .tone-dot.tone-high { background:#d9442f; }
+
+/* Tap targets: every control on the main screens is at least 44px. Exceptions: body map dots and links inside a sentence. */
+:is(main, .modal-body, .app-header) :is(button, select, summary, [role="radio"]):not([role="switch"]) { min-height:44px; }
+:is(main, .modal-body) label:has(> button[role="switch"]), :is(main, .modal-body) label:has(> input[type="checkbox"]), :is(main, .modal-body) label:has(> input[type="radio"]) { min-height:44px; }
+details > summary { display:list-item; padding-block:10px; }
+a.source { display:flex; align-items:center; min-height:44px; margin-top:4px; }
+a.tap { display:inline-flex; align-items:center; min-height:44px; }
+/* Fine print: disclaimer boxes 12 to 14px, source lines 11 to 13px, other fine print 12 to 13px. */
+.fine-print { font-size:12px; line-height:1.5; }

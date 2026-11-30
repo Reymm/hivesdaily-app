@@ -33,23 +33,31 @@ export function InfoBlock({ info, heading = true }: { info: TreatmentInfo; headi
 }
 
 /** Tailored notes on a treatment card in Meds: cycle day, side effect notes, and the plain information card. */
+/** Card block 1 extra: where a cycle treatment is today, in grey under the schedule. */
+export function TreatmentCycleNote({ t }: { t: Treatment }) {const {text:readText}=useReadingLanguage();
+  const pos = cyclePosition(t);
+  if (!t.cycle) return null;
+  return <>
+    {pos && <p className="text-sm font-bold text-primary mt-1" role="status">{readText(pos.phase === 'on' ? `On cycle: day ${pos.day} of ${pos.length}` : `Off cycle: day ${pos.day} of ${pos.length}`)}</p>}
+    <p className="text-xs text-muted-foreground mt-1">{readText("Cycle preset, not a prescription. Follow the cycle on your own prescription and patient leaflet.")}</p>
+  </>;
+}
+
+/** Card block 4: About this treatment, then the person's own side effect notes. */
 export function TreatmentCardNotes({ t }: { t: Treatment }) {const {text:readText}=useReadingLanguage();
   const { update } = useAerd();
   const info = infoFor(t.name);
-  const pos = cyclePosition(t);
   const [note, setNote] = useState('');
-  return <div className="mt-3 space-y-2">
-    {pos && <p className="text-sm font-bold text-primary" role="status">{readText(pos.phase === 'on' ? `On cycle: day ${pos.day} of ${pos.length}` : `Off cycle: day ${pos.day} of ${pos.length}`)}</p>}
-    {t.cycle && <p className="text-xs text-muted-foreground">{readText("Cycle preset, not a prescription. Follow the cycle on your own prescription and patient leaflet.")}</p>}
+  return <div className="mt-4 border-t border-border pt-4 space-y-3" data-testid="card-about">
+    {info && <details className="text-sm"><summary className="cursor-pointer font-bold text-primary">{readText("About ")}{readText(info.brand)}</summary><div className="mt-3"><InfoBlock info={info} heading={false} /></div></details>}
     <details className="text-sm"><summary className="cursor-pointer font-bold text-primary">{readText("Side effect notes (")}{readText(t.notes.length)}{readText(")")}</summary>
       <form className="mt-3 flex gap-2" onSubmit={e => { e.preventDefault(); const text = note.trim(); if (!text) return; update(p => ({ ...p, treatments: p.treatments.map(m => m.id === t.id ? { ...m, notes: [...m.notes, { id: id(), date: today(), text }] } : m) })); setNote(''); toast.success(readText('Note saved.')); }}>
         <input className="field" aria-label={readText(`Side effect note for ${t.name}`)} value={note} onChange={e => setNote(e.target.value)} placeholder={readText("What did you notice today?")} />
-        <Button type="submit" variant="soft" size="icon" aria-label={readText("Save note")}><Check /></Button>
+        <Button type="submit" variant="soft" size="icon" className="size-11 shrink-0" aria-label={readText("Save note")}><Check /></Button>
       </form>
       <ul className="mt-2 space-y-1">{[...t.notes].sort((a, b) => b.date.localeCompare(a.date)).map(n => <li key={n.id}><span className="text-muted-foreground">{readText(n.date)}</span> {n.text}</li>)}</ul>
-      <p className="text-xs text-muted-foreground mt-2">{readText("For your own record. Tell your prescriber about side effects; never stop or change a medicine on your own.")}</p>
+      <p className="fine-print text-muted-foreground mt-2">{readText("For your own record. Tell your prescriber about side effects; never stop or change a medicine on your own.")}</p>
     </details>
-    {info && <details className="text-sm"><summary className="cursor-pointer font-bold text-primary">{readText("About ")}{readText(info.brand)}</summary><div className="mt-3"><InfoBlock info={info} heading={false} /></div></details>}
   </div>;
 }
 
