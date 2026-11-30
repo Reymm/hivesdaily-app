@@ -37,7 +37,7 @@ describe('Canadian French reading language', () => {
   });
   it('translates every literal string the screens pass to readText', () => {
     const dir = join(process.cwd(), 'src/components/aerd');
-    const keep = new Set(['BroncDaily', 'Matt', 'App Store', 'Google Play', 'English', '$', '/100', '/10', '“', '”', '· ', '(', ')', '.', '↗', ':', 'Langue de lecture', 'Canadian French — Français canadien', 'Suggestion', 'Date', 'Notifications', '2d', 'Brinsupri (brensocatib)', 'Bronchiectasis and NTM Association', 'World Bronchiectasis Day']);
+    const keep = new Set(['HivesDaily', 'Matt', 'App Store', 'Google Play', 'English', '$', '/100', '/10', '“', '”', '· ', '(', ')', '.', '↗', ':', 'Langue de lecture', 'Canadian French — Français canadien', 'Suggestion', 'Date', 'Notifications', '2d', 'Brinsupri (brensocatib)', 'Bronchiectasis and NTM Association', 'World Bronchiectasis Day']);
     const missing: string[] = [];
     for (const f of readdirSync(dir)) {
       const src = readFileSync(join(dir, f), 'utf8');
@@ -52,7 +52,7 @@ describe('Canadian French reading language', () => {
   it('keeps every slot in each pattern key, and fills slots with the original data', () => {
     for (const [en, f] of Object.entries(FR)) expect([...f.matchAll(/\{v\d+\}/g)].map(x => x[0]).sort(), en).toEqual([...en.matchAll(/\{v\d+\}/g)].map(x => x[0]).sort());
     expect(fr('Course day 4')).toBe('Jour 4 du traitement');
-    expect(fr('Send your suggestion or correction to help@broncdaily.com.')).toBe('Envoie ta suggestion ou ta correction à help@broncdaily.com.');
+    expect(fr('Send your suggestion or correction to help@hivesdaily.com.')).toBe('Envoie ta suggestion ou ta correction à help@hivesdaily.com.');
     expect(fr('Brinsupri (brensocatib) taken today')).toBe('Brinsupri (brensocatib) pris aujourd’hui');
     expect(fr('Last sputum colour: Green. Clearance: not yet.')).toBe('Dernière couleur des expectorations : Vertes. Dégagement : pas encore.');
     expect(fr('Last sputum colour: Blood stained. Clearance: done.')).toBe('Dernière couleur des expectorations : Teintées de sang. Dégagement : fait.');
@@ -65,16 +65,16 @@ describe('Canadian French reading language', () => {
       expect(t.replace(/\d+ h\b/g, '').match(/\d+/g), en).toEqual(en.replace(/\d+\s*[ap]m\b/g, '').match(/\d+/g));
       for (const name of en.match(/\b(Samaritans|Shout|Pieta|Lifeline|Healthdirect|Healthline|Need to Talk|NHS 111|Poison Help|988 Suicide(?: and)? Crisis (?:Lifeline|Helpline)|National Poisons (?:Information )?Centre|Poisons Information)\b/g) ?? []) expect(t, en).toContain(name);
     }
-    expect(fr(COUNTRY_FACTS.CA.brinsupri)).toBe('Brinsupri n’est pas encore approuvé au Canada. Le reste de BroncDaily fonctionne de la même façon ici, parce que les soins quotidiens en sont le cœur.');
+    expect(fr(COUNTRY_FACTS.CA.brinsupri)).toBe('Brinsupri n’est pas encore approuvé au Canada. Le reste de HivesDaily fonctionne de la même façon ici, parce que les soins quotidiens en sont le cœur.');
     expect(fr(COUNTRY_FACTS.GB.brinsupri)).toContain('TA1188');
   });
   it('keeps drug names exact wherever they appear', () => {
     for (const [en, f] of Object.entries(FR)) for (const d of DRUGS) if (en.toLowerCase().includes(d.toLowerCase())) expect(f.toLowerCase(), `${d} in ${en}`).toContain(d.toLowerCase());
   });
   it('never translates or changes the research wording version', () => {
-    expect(RESEARCH_WORDING_VERSION).toBe('research-v1-bronc-2026-11-29');
-    expect(fr(`Research wording version: ${RESEARCH_WORDING_VERSION}.`)).toBe('Version du texte sur la recherche : research-v1-bronc-2026-11-29.');
-    expect(Object.values(FR).join(' ')).not.toMatch(/research-v[0-9]-(?!bronc-2026-11-29)/);
+    expect(RESEARCH_WORDING_VERSION).toBe('research-v1-hives-2026-11-29');
+    expect(fr(`Research wording version: ${RESEARCH_WORDING_VERSION}.`)).toBe('Version du texte sur la recherche : research-v1-hives-2026-11-29.');
+    expect(Object.values(FR).join(' ')).not.toMatch(/research-v[0-9]-(?!hives-2026-11-29)/);
   });
   it('defaults older profiles to English without requiring new fields', () => {
     const p = blankProfile();

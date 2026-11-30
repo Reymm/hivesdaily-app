@@ -1,4 +1,4 @@
-/** BroncDaily v1 countries, in picker order. English only. Facts and sources: docs/broncdaily-country-facts-nov29.md */
+/** HivesDaily v1 countries, in picker order. English only. Facts and sources: docs/hivesdaily-country-facts-nov29.md */
 export const COUNTRIES = [
  { code: 'US', name: 'United States', flag: '🇺🇸' },
  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
@@ -22,7 +22,7 @@ export type CountryFacts = {
  links: readonly { label: string; url: string }[];
 };
 
-const NOT_APPROVED = (country: string) => `Brinsupri is not approved in ${country} yet. The rest of BroncDaily works the same here, because daily care is the core of it.`;
+const NOT_APPROVED = (country: string) => `Brinsupri is not approved in ${country} yet. The rest of HivesDaily works the same here, because daily care is the core of it.`;
 const CAREFUL_CARE = 'Ask your GP or your respiratory team about a referral to a respiratory physiotherapist to learn a clearance method, and about how sputum samples are sent for culture where you live.';
 
 export const COUNTRY_FACTS: Record<CountryCode, CountryFacts> = {

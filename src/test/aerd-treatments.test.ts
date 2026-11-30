@@ -5,7 +5,7 @@ import { cyclePosition, dailyPills, dueList, infoFor, nextScheduled, ownInfo, pr
 
 const tr = (o: Partial<Treatment>): Treatment => ({ id: o.name ?? 'x', name: 'X', kind: 'Pill', days: 14, next: '2026-11-27', dose: '', reminder: false, time: '09:00', started: '', notes: [], history: [], ...o });
 
-describe('BroncDaily treatment shelf', () => {
+describe('HivesDaily treatment shelf', () => {
   it('presets are the content pack shelf: pills, nebuliser and inhaler, no injections', () => {
     expect(PRESETS.map(p => p.name)).toEqual(['Brinsupri (brensocatib)', 'Azithromycin (long term)', 'Nebulised saline', 'Bronchodilator inhaler', 'Inhaled antibiotic']);
     expect(PRESETS.some(p => /Injection|Clinic IV/.test(p.kind))).toBe(false);

@@ -1,5 +1,5 @@
 // RevenueCat supporter purchases. Native apps only; every function is a quiet no-op on the web.
-// Product IDs for later wiring: com.broncdaily.app.supporter.monthly / com.broncdaily.app.supporter.tier499 / com.broncdaily.app.supporter.tier999. Empty for v1: purchases safely inert.
+// Product IDs for later wiring: com.hivesdaily.app.supporter.monthly / com.hivesdaily.app.supporter.tier499 / com.hivesdaily.app.supporter.tier999. Empty for v1: purchases safely inert.
 export const RC_KEYS = { ios: '', android: '' } as const;
 export const TIER_PACKAGES: Record<string, string> = { '1.99': '', '4.99': '', '9.99': '' };
 export const ENTITLEMENT = 'supporter';

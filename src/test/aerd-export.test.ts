@@ -8,7 +8,7 @@ beforeEach(() => { vi.clearAllMocks(); mocks.write.mockResolvedValue({uri:'file:
 describe('export destination', () => {
   it('opens the native share sheet with a file URI, never a browser download', async () => {
     mocks.native.mockReturnValue(true);
-    await exportFile('{"version":1}','BroncDaily-backup.json','application/json');
+    await exportFile('{"version":1}','HivesDaily-backup.json','application/json');
     expect(mocks.write).toHaveBeenCalledWith(expect.objectContaining({directory:'CACHE',data:btoa('{"version":1}')}));
     expect(mocks.share).toHaveBeenCalledWith({files:['file://cache/export']});
     expect(mocks.remove).not.toHaveBeenCalled();
@@ -18,7 +18,7 @@ describe('export destination', () => {
     URL.createObjectURL = vi.fn().mockReturnValue('blob:export');
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(() => {});
-    await exportFile('profile,data','BroncDaily-data.csv','text/csv');
+    await exportFile('profile,data','HivesDaily-data.csv','text/csv');
     expect(click).toHaveBeenCalledOnce();
     expect(mocks.share).not.toHaveBeenCalled();
     click.mockRestore();

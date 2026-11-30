@@ -42,7 +42,7 @@ export function answerPopup(store:Store,yes:boolean,invite=Boolean(store.researc
  const next=yes?changeResearch(withInvite,'share',true,'popup',new Date().toISOString(),true):appendConsent(withInvite,'popup_declined','popup');
  return {...next,consentMeta:{...meta,popupOutcome:yes?'accepted':'declined',wordingVersion:RESEARCH_WORDING_VERSION}};
 }
-export function consentRows(events:ConsentEvent[],userId:string){return events.map(e=>({id:e.id,user_id:userId,event_type:e.type,occurred_at:e.at,app:'BroncDaily',app_version:e.appVersion,wording_version:e.wordingVersion,country:e.country,language:e.language,share_after:e.shareAfter,invite_after:e.inviteAfter,surface:e.surface}));}
+export function consentRows(events:ConsentEvent[],userId:string){return events.map(e=>({id:e.id,user_id:userId,event_type:e.type,occurred_at:e.at,app:'HivesDaily',app_version:e.appVersion,wording_version:e.wordingVersion,country:e.country,language:e.language,share_after:e.shareAfter,invite_after:e.inviteAfter,surface:e.surface}));}
 /** INSERT only. A primary-key conflict acknowledges an earlier successful delivery, without reading or editing it. */
 export async function deliverConsent(events:ConsentEvent[],userId:string,insert:(row:ReturnType<typeof consentRows>[number])=>PromiseLike<{error:{code?:string}|null}>) {
  let delivered=0;

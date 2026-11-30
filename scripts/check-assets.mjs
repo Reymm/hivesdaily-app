@@ -14,7 +14,7 @@
  * What it checks, against the build output directory:
  *   1. No source file imports a '.asset.json' stub ever again.
  *   2. Every '/...' image path written in the source exists in the output.
- *   3. The packaged BroncDaily images are present by name (the lockup the
+ *   3. The packaged HivesDaily images are present by name (the lockup the
  *      in-app logo uses, and the share card).
  *   4. Any '/__l5e/assets-v1/...' address still referenced by the built
  *      files has a real file sitting at that address in the output.
@@ -64,8 +64,8 @@ for (const p of referenced) {
   if (!existsSync(join(outDir, p))) failures.push(`referenced in source but missing from build output: ${p}`);
 }
 
-// 3. The BroncDaily packaged images, by name, whatever the source says.
-for (const p of ['/broncdaily-logo-full.png', '/broncdaily-share-card-1200x630.png']) {
+// 3. The HivesDaily packaged images, by name, whatever the source says.
+for (const p of ['/hivesdaily-logo-full.png', '/hivesdaily-share-card-1200x630.png', '/icon-192.png', '/icon-512.png']) {
   if (!existsSync(join(outDir, p))) failures.push(`required photo missing from build output: ${p}`);
 }
 

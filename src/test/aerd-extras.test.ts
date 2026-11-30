@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseBackup } from '@/lib/aerd-store';
 
-describe('BroncDaily trackers', () => {
+describe('HivesDaily trackers', () => {
   it('imports an older backup without the newer logs', () => {
     const old = { version: 1, active: 'p1', profiles: [{ id: 'p1', name: 'M', year: '', contact: '', specialist: '', triggers: [], treatments: [{ id: 't', name: 'Brinsupri (brensocatib)', kind: 'Pill', days: 1, next: '2026-11-30', dose: '', reminder: true, history: [] }], checks: [] }] };
     const s = parseBackup(JSON.stringify(old));

@@ -70,15 +70,15 @@ export function ClearanceReminder() {const {text:readText}=useReadingLanguage();
         if (granted) { setDenied(false); return; }
         const state = await nativePermissionState();
         if (state === 'denied') setDenied(true);
-        else toast.error(readText('Reminders did not answer. Try again, or check BroncDaily under Notifications in your phone Settings.'));
+        else toast.error(readText('Reminders did not answer. Try again, or check HivesDaily under Notifications in your phone Settings.'));
       }
-    } catch { toast.error(readText('Reminders did not answer. Try again, or check BroncDaily under Notifications in your phone Settings.')); }
+    } catch { toast.error(readText('Reminders did not answer. Try again, or check HivesDaily under Notifications in your phone Settings.')); }
   }
   const times = Array.from({ length: plan.timesPerDay }, (_, i) => plan.times[i] ?? (i === 0 ? '08:00' : i === 1 ? '20:00' : '14:00'));
   return <div className="mt-4 border-t border-border pt-4">
     <label className="flex items-center gap-3 text-sm font-bold"><Switch aria-label={readText("Reminder for airway clearance")} checked={plan.reminder} disabled={plan.timesPerDay <= 0} onCheckedChange={on => void toggle(on)} />{readText("Clearance reminders")}</label>
     <div className="flex flex-wrap gap-3 mt-3">{times.map((time, i) => <label key={i} className="flex items-center gap-2 text-sm">{readText(`Session ${i + 1}`)}<input aria-label={readText(`Clearance reminder time ${i + 1}`)} type="time" className="field w-32" value={time} onChange={e => { const v = e.target.value; if (v) update(p => { const next = [...times]; next[i] = v; return { ...p, clearance: { ...p.clearance, times: next } }; }); }} /></label>)}</div>
-    {plan.reminder && denied && <p className="text-sm mt-3">{readText("Reminder set, but notifications are off for BroncDaily in your phone Settings")}</p>}
+    {plan.reminder && denied && <p className="text-sm mt-3">{readText("Reminder set, but notifications are off for HivesDaily in your phone Settings")}</p>}
   </div>;
 }
 

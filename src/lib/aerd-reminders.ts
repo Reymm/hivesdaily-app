@@ -3,7 +3,7 @@ import { scheduledOn, shortName } from './aerd-treatments';
 import type { LocalNotificationSchema } from '@capacitor/local-notifications';
 import { translate, translateTemplate, type ReadingLanguage } from './aerd-language';
 
-export const PERMISSION_LINE = 'BroncDaily will remind you on this phone when a dose or a clearance session is due.';
+export const PERMISSION_LINE = 'HivesDaily will remind you on this phone when a dose or a clearance session is due.';
 export const DOSES_AHEAD = 12;
 
 export type PlannedReminder = { id: number; title: string; at?: Date; daily?: { hour: number; minute: number } };
@@ -81,7 +81,7 @@ export async function sendTestReminder(): Promise<boolean> {
   const LN = await withTimeout(native()); if (!LN) return false;
   if ((await withTimeout(LN.checkPermissions())).display !== 'granted') return false;
   const at = new Date(Date.now() + 60_000);
-  await withTimeout(LN.schedule({ notifications: [{ id: 999001, title: 'BroncDaily', body: 'This is your test reminder.', schedule: { at, allowWhileIdle: true } }] }));
+  await withTimeout(LN.schedule({ notifications: [{ id: 999001, title: 'HivesDaily', body: 'This is your test reminder.', schedule: { at, allowWhileIdle: true } }] }));
   return true;
  } catch { return false; }
 }
@@ -96,8 +96,8 @@ export async function syncNativeReminders(treatments: Treatment[], language: Rea
   if (!plan.length) return;
   const notifications: LocalNotificationSchema[] = [];
   for (const p of plan) {
-    if (p.daily) notifications.push({id:p.id,title:'BroncDaily',body:p.title,schedule:{on:p.daily,allowWhileIdle:true}});
-    else if (p.at) notifications.push({id:p.id,title:'BroncDaily',body:p.title,schedule:{at:p.at,allowWhileIdle:true}});
+    if (p.daily) notifications.push({id:p.id,title:'HivesDaily',body:p.title,schedule:{on:p.daily,allowWhileIdle:true}});
+    else if (p.at) notifications.push({id:p.id,title:'HivesDaily',body:p.title,schedule:{at:p.at,allowWhileIdle:true}});
   }
   await LN.schedule({ notifications });
 }
@@ -108,5 +108,5 @@ export function calendarFile(t: Treatment, language: ReadingLanguage = 'en-CA') 
   const tm = `${String(hour).padStart(2, '0')}${String(minute).padStart(2, '0')}00`;
   const byDay = t.weekdays?.length ? `;BYDAY=${t.weekdays.map(d => ['SU','MO','TU','WE','TH','FR','SA'][d]).join(',')}` : '';
   const rule = t.days > 0 ? (byDay ? `\r\nRRULE:FREQ=WEEKLY${byDay}` : `\r\nRRULE:FREQ=DAILY;INTERVAL=${t.days}`) : '';
-  return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BroncDaily//EN\r\nBEGIN:VEVENT\r\nUID:${t.id}@broncdaily\r\nDTSTAMP:${d}T000000Z\r\nDTSTART:${d}T${tm}\r\nDURATION:PT15M${rule}\r\nSUMMARY:${reminderText(t, language)}\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:${reminderText(t, language)}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+  return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//HivesDaily//EN\r\nBEGIN:VEVENT\r\nUID:${t.id}@hivesdaily\r\nDTSTAMP:${d}T000000Z\r\nDTSTART:${d}T${tm}\r\nDURATION:PT15M${rule}\r\nSUMMARY:${reminderText(t, language)}\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:${reminderText(t, language)}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;
 }

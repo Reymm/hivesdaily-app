@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.broncdaily.app',
-  appName: 'BroncDaily',
+  appId: 'com.hivesdaily.app',
+  appName: 'HivesDaily',
   webDir: '.output/public',
   // White shown behind/around the webview (launch flash, overscroll),
   // matching the app's background.

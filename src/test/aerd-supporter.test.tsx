@@ -33,13 +33,13 @@ function expectLegalLinks() {
   expect(privacy).toHaveAttribute('href', '/privacy');
 }
 
-describe('BroncDaily Supporter screen', () => {
-  it('shows the BroncDaily supporter wording word for word', () => {
+describe('HivesDaily Supporter screen', () => {
+  it('shows the HivesDaily supporter wording word for word', () => {
     withRouter(<SupporterScreen />);
-    expect(screen.getByRole('heading', { name: 'BroncDaily Supporter' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'HivesDaily Supporter' })).toBeInTheDocument();
     for (const line of [
-      'BroncDaily is free, and it will stay free. It was built with the bronchiectasis community, for people who manage airway clearance, nebulisers, and flare ups every day and had no daily app of their own.',
-      'If the app helps you, you will be able to support it for $1.99, $4.99 or $9.99 a month. Support keeps BroncDaily running and growing, and it helps build the next free app for the next group that has been overlooked.',
+      'HivesDaily is free, and it will stay free. It was built with the bronchiectasis community, for people who manage airway clearance, nebulisers, and flare ups every day and had no daily app of their own.',
+      'If the app helps you, you will be able to support it for $1.99, $4.99 or $9.99 a month. Support keeps HivesDaily running and growing, and it helps build the next free app for the next group that has been overlooked.',
       'And if you never pay a cent, nothing changes. The app is yours either way.',
     ]) expect(screen.getByText(line)).toBeInTheDocument();
     expect(screen.getByText(/Thank you\./).closest('p')).toHaveTextContent('Matt');
@@ -55,9 +55,9 @@ describe('BroncDaily Supporter screen', () => {
   it('shows the three tiers and gives the opens soon line instead of a purchase', () => {
     const { container } = withRouter(<SupporterScreen />);
     expect(screen.getAllByRole('radio')).toHaveLength(3);
-    expect([...container.querySelectorAll('[data-product-id]')].map(e => e.getAttribute('data-product-id'))).toEqual(['com.broncdaily.app.supporter.monthly', 'com.broncdaily.app.supporter.tier499', 'com.broncdaily.app.supporter.tier999']);
+    expect([...container.querySelectorAll('[data-product-id]')].map(e => e.getAttribute('data-product-id'))).toEqual(['com.hivesdaily.app.supporter.monthly', 'com.hivesdaily.app.supporter.tier499', 'com.hivesdaily.app.supporter.tier999']);
     fireEvent.click(screen.getByRole('button', { name: 'Become a supporter' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Supporter sign ups open soon. Every feature in BroncDaily is free either way.');
+    expect(screen.getByRole('status')).toHaveTextContent('Supporter sign ups open soon. Every feature in HivesDaily is free either way.');
   });
 
   it('takes no payment and names no checkout', () => {
@@ -69,7 +69,7 @@ describe('BroncDaily Supporter screen', () => {
 
   it('shows the web subscription small print with the placeholder address and legal links', () => {
     withRouter(<SupporterScreen />);
-    expect(screen.getByText('Supporter is an optional monthly subscription. It renews automatically each month until you cancel. Payment is charged to the card you pay with. You can cancel anytime by emailing help@broncdaily.com.')).toBeInTheDocument();
+    expect(screen.getByText('Supporter is an optional monthly subscription. It renews automatically each month until you cancel. Payment is charged to the card you pay with. You can cancel anytime by emailing help@hivesdaily.com.')).toBeInTheDocument();
     expect(screen.queryByText(/App Store account settings/)).toBeNull();
     expectLegalLinks();
   });

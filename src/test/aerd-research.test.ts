@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contentById, researchEducation, researchResources, resourceLink } from '@/lib/aerd-research';
 import { MYTHS, SOURCES } from '@/lib/aerd-data';
 
-describe('BroncDaily Learn library', () => {
+describe('HivesDaily Learn library', () => {
   it('carries the eleven bronchiectasis topics from the clone pack', () => {
     expect(researchEducation.map(r => r.title_plain)).toEqual([
       'What bronchiectasis is, and the vicious cycle',

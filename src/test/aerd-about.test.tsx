@@ -1,4 +1,4 @@
-// The BroncDaily About draft (clone pack Part 4.10): guard the words, the lockup at the top, and the family of apps section.
+// The HivesDaily About draft (clone pack Part 4.10): guard the words, the lockup at the top, and the family of apps section.
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -11,13 +11,13 @@ import { STORAGE_KEY, blankProfile } from '@/lib/aerd-store';
 import { LearnPage } from '@/components/aerd/pages';
 
 const ABOUT_TEXT = [
-  'BroncDaily is a daily companion for people living with bronchiectasis that is not caused by cystic fibrosis. Track your sputum, your cough, and your clearance routine. Spot flare ups early. See your patterns.',
-  'My name is Matt. I do not live with bronchiectasis. I live with a different lung condition, and I know what daily management takes. I built BroncDaily with the bronchiectasis community, and every suggestion gets read. Good days and bad days are both normal here, and it is okay to not be okay.',
-  'BroncDaily is always free.',
+  'HivesDaily is a daily companion for people living with bronchiectasis that is not caused by cystic fibrosis. Track your sputum, your cough, and your clearance routine. Spot flare ups early. See your patterns.',
+  'My name is Matt. I do not live with bronchiectasis. I live with a different lung condition, and I know what daily management takes. I built HivesDaily with the bronchiectasis community, and every suggestion gets read. Good days and bad days are both normal here, and it is okay to not be okay.',
+  'HivesDaily is always free.',
 ];
 
 const SUPPORTER_NOTE =
-  'I fund BroncDaily myself through Helping Groups, and I will keep building it either way. If you share it with someone who needs it, that is support enough.';
+  'I fund HivesDaily myself through Helping Groups, and I will keep building it either way. If you share it with someone who needs it, that is support enough.';
 
 function withRouter(children: ReactNode) {
   const router = createRouter({
@@ -65,23 +65,23 @@ describe('About page', () => {
     expect(container.textContent).not.toMatch(/diagnosed with|Kayla|electrician|Dupixent/);
   });
 
-  it('puts the BroncDaily lockup at the top, above the About text', () => {
+  it('puts the HivesDaily lockup at the top, above the About text', () => {
     const { container } = openAbout();
     const order = Array.from(container.querySelectorAll('img, h2'));
     expect(order[0]?.tagName).toBe('IMG');
-    expect(order[0]).toHaveAttribute('src', '/broncdaily-logo-full.png');
+    expect(order[0]).toHaveAttribute('src', '/hivesdaily-logo-full.png');
   });
 
-  it('lists the family of apps, with BroncDaily as this app, and closes with the support address', () => {
+  it('lists the family of apps, with HivesDaily as this app, and closes with the support address', () => {
     const { container } = openAbout();
     expect(screen.getByRole('heading', { name: 'Part of a family of apps' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'aerdaily.com' })).toHaveAttribute('href', 'https://aerdaily.com');
     expect(screen.getByRole('link', { name: 'nerdaily.com' })).toHaveAttribute('href', 'https://nerdaily.com');
     expect(screen.getByRole('link', { name: 'ereadaily.com' })).toHaveAttribute('href', 'https://ereadaily.com');
     expect(container.textContent).toMatch(/Nasal Polyps DailyComing soon/);
-    expect(container.textContent).toMatch(/BroncDailyThis app/);
+    expect(container.textContent).toMatch(/HivesDailyThis app/);
     expect(screen.getByText('Questions or ideas, write any time.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'help@broncdaily.com' })).toHaveAttribute('href', 'mailto:help@broncdaily.com');
+    expect(screen.getByRole('link', { name: 'help@hivesdaily.com' })).toHaveAttribute('href', 'mailto:help@hivesdaily.com');
     expect(container.textContent).not.toMatch(/matt@aerdaily|help@aerdaily/);
   });
 });

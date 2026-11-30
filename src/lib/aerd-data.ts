@@ -1,12 +1,12 @@
 export const DISCLAIMER = 'This app is education and tracking only. It is not medical advice. Never start, stop, or change a medication without your doctor. If you are struggling to breathe, coughing up blood, or have chest pain, call emergency services.';
 
 /** Inside headline, APP COPY. */
-export const HEADLINE = 'Your Daily Bronchiectasis Companion';
+export const HEADLINE = 'Your Daily Chronic Hives Companion.';
 
-// PLACEHOLDER: broncdaily.com is not bought and this mailbox does not exist yet. Replace before any store submission.
-export const SUPPORT_EMAIL = 'help@broncdaily.com';
+// PLACEHOLDER: hivesdaily.com is available but NOT bought and this mailbox does not exist yet. Replace before any store submission.
+export const SUPPORT_EMAIL = 'help@hivesdaily.com';
 
-/** Sources named in the BroncDaily content pack (Nov 29, 2026). */
+/** Sources named in the HivesDaily content pack (Nov 29, 2026). */
 export const SOURCES = {
  association: 'https://www.bronchandntm.org',
  worldDay: 'https://worldbronchiectasisday.org',

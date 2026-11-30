@@ -1,4 +1,4 @@
-// Home keeps its shape with the BroncDaily swaps: headline, no nourishment card, flare up slot.
+// Home keeps its shape with the HivesDaily swaps: headline, no nourishment card, flare up slot.
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -19,10 +19,10 @@ function openHome(p = blankProfile()) {
 afterEach(() => localStorage.removeItem(STORAGE_KEY));
 const ck = (date: string, w: number[], clearance = 0): Check => ({ id: date, date, values: [...w, 0, clearance, 0, 2, 0], pills: {}, triggers: [], note: '' });
 
-describe('BroncDaily Home', () => {
+describe('HivesDaily Home', () => {
   it('shows the headline and no nourishment, omega or food checker content', () => {
     const { container } = openHome();
-    expect(screen.getByText('Your Daily Bronchiectasis Companion')).toBeInTheDocument();
+    expect(screen.getByText('Your Daily Chronic Hives Companion.')).toBeInTheDocument();
     expect(container.querySelector('img.meal-photo')).toBeNull();
     expect(container.textContent).not.toMatch(/omega|salmon|nourishment|Can I eat|Can I take|NSAID|aspirin/i);
   });
@@ -44,13 +44,13 @@ describe('BroncDaily Home', () => {
 });
 
 describe('in app logo', () => {
-  it('uses the real BroncDaily lockup file, never the app icon', () => {
+  it('uses the real HivesDaily lockup file, never the app icon', () => {
     const p = blankProfile();
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, active: p.id, profiles: [p] }));
     const router = createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ['/'] }), context: { queryClient: new QueryClient() } });
     const { container } = render(<RouterContextProvider router={router}><AerdProvider><AppShell><div /></AppShell></AerdProvider></RouterContextProvider>);
     const logo = container.querySelector('img.brand-logo');
-    expect(logo).toHaveAttribute('src', '/broncdaily-logo-full.png');
+    expect(logo).toHaveAttribute('src', '/hivesdaily-logo-full.png');
     expect(container.innerHTML).not.toContain('icon-512');
   });
 });

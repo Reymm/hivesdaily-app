@@ -27,7 +27,7 @@ describe('language choices (Canadian French)', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Reading language' }), { target: { value: 'fr-CA' } });
     expect(screen.getByRole('combobox', { name: 'Langue de lecture' })).toHaveValue('fr-CA');
     expect(document.documentElement.lang).toBe('fr-CA');
-    expect(screen.getByText('Ton compagnon quotidien pour la bronchectasie')).toBeInTheDocument();
+    expect(screen.getByText('Ton compagnon quotidien pour l’urticaire chronique.')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Country' }), { target: { value: 'US' } });
     expect(screen.queryByRole('combobox', { name: 'Langue de lecture' })).toBeNull();
     expect(document.documentElement.lang).toBe('en-CA');
@@ -54,7 +54,7 @@ describe('language choices (Canadian French)', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, active: profile.id, profiles: [profile] }));
     mount(true);
     expect(screen.getByRole('heading', { name: 'Tes réglages' })).toBeInTheDocument();
-    expect(screen.getByText('Brinsupri n’est pas encore approuvé au Canada. Le reste de BroncDaily fonctionne de la même façon ici, parce que les soins quotidiens en sont le cœur.')).toBeInTheDocument();
+    expect(screen.getByText('Brinsupri n’est pas encore approuvé au Canada. Le reste de HivesDaily fonctionne de la même façon ici, parce que les soins quotidiens en sont le cœur.')).toBeInTheDocument();
     expect(screen.getAllByText('911.').length).toBeGreaterThan(0);
     expect(screen.getAllByText('988 Suicide Crisis Helpline : appelle ou texte le 988, gratuit, 24 heures.').length).toBeGreaterThan(0);
   });

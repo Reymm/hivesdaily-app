@@ -1,7 +1,7 @@
 import { addDays, daysUntil, id, today, type Profile, type Treatment } from './aerd-store';
 import { PRESETS, SOURCES, type Preset } from './aerd-data';
 
-/** Plain language treatment information from the BroncDaily content pack, Section 2. Education only. */
+/** Plain language treatment information from the HivesDaily content pack, Section 2. Education only. */
 export type TreatmentInfo = {
  key: string; brand: string; daily: boolean;
  summary: string; giving?: string;

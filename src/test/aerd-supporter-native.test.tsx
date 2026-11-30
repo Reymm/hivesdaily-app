@@ -50,7 +50,7 @@ describe('Supporter screen inside the phone apps', () => {
     );
 
     // The web-only wording must not appear in the phone apps.
-    expect(screen.queryByText(/emailing help@broncdaily\.com\./)).toBeNull();
+    expect(screen.queryByText(/emailing help@hivesdaily\.com\./)).toBeNull();
     expect(screen.queryByText(/the card you pay with/)).toBeNull();
 
     const terms = screen.getAllByRole('link', { name: 'Terms of Use' })[0];
@@ -62,7 +62,7 @@ describe('Supporter screen inside the phone apps', () => {
     withRouter(<SupporterScreen />);
     await waitFor(() => expect(screen.getByText(/App Store account settings/)).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Become a supporter' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Supporter sign ups open soon. Every feature in BroncDaily is free either way.');
+    expect(screen.getByRole('status')).toHaveTextContent('Supporter sign ups open soon. Every feature in HivesDaily is free either way.');
     expect(buyTier).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Restore purchases' })).toBeNull();
     expect(screen.getByText('And if you share it with someone who needs it, that is support enough.')).toBeInTheDocument();

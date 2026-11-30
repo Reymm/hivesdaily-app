@@ -1,6 +1,6 @@
 import dataset from './dataset.json';
 
-/** BroncDaily Learn records, immutable and indexed by ID. Sources are named on every record. */
+/** HivesDaily Learn records, immutable and indexed by ID. Sources are named on every record. */
 export const researchEducation = dataset.education;
 export const researchResources = dataset.community_resources;
 function byId<T extends { id: string }>(rows: T[]): Record<string, T> {

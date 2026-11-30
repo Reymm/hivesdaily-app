@@ -35,7 +35,7 @@ describe('setup and cycle rules', () => {
 it('prepares an email to the placeholder support address preserving the exact message', () => {
   const message = 'Please add this & fix that\nThank you!';
   const url = suggestionEmail(message);
-  expect(url.split('?')[0]).toBe('mailto:help@broncdaily.com');
+  expect(url.split('?')[0]).toBe('mailto:help@hivesdaily.com');
   expect(new URLSearchParams(url.split('?')[1]).get('body')).toBe(message);
-  expect(new URLSearchParams(url.split('?')[1]).get('subject')).toBe('Feature suggestion for BroncDaily');
+  expect(new URLSearchParams(url.split('?')[1]).get('subject')).toBe('Feature suggestion for HivesDaily');
 });

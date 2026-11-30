@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAILY_LINES, dailyLine } from '@/lib/aerd-daily';
 
-describe('daily supportive line (BroncDaily starter set)', () => {
+describe('daily supportive line (HivesDaily starter set)', () => {
   it('has a starter set of 30 lines with no hyphens and no AERD content', () => {
     expect(DAILY_LINES).toHaveLength(30);
     expect(DAILY_LINES.some(l => l.includes('-'))).toBe(false);

@@ -45,5 +45,5 @@ export function download(content: BlobPart, name: string, type: string) {
 }
 
 export function suggestionEmail(message: string) {
-  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Feature suggestion for BroncDaily')}&body=${encodeURIComponent(message)}`;
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Feature suggestion for HivesDaily')}&body=${encodeURIComponent(message)}`;
 }

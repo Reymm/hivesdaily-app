@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { addDays, addProfile, blankProfile, parseBackup, score, monthlyScore, type Store } from '@/lib/aerd-store';
 import { PRESETS } from '@/lib/aerd-data';
-describe('BroncDaily private profile rules',()=>{
+describe('HivesDaily private profile rules',()=>{
  it('supports two profiles and refuses a third',()=>{const a=blankProfile();const b=blankProfile();const s:Store={version:1,active:a.id,profiles:[a]};const two=addProfile(s,b);expect(two.profiles.length).toBe(2);expect(()=>addProfile(two,blankProfile())).toThrow();});
  it("backs up and restores all health logs through a backup file",()=>{const a=blankProfile();a.checks=[{id:'check',date:'2026-11-21',values:[1,4,2,1,3,0,2,1,0,2],pills:{t1:1},triggers:['Missed clearance'],note:'Example'}];a.flares=[{id:'f',date:'2026-11-20',symptoms:['Cough worse'],antibiotic:'Doxycycline',care:['Contacted my care team'],note:''}];a.treatments=[{id:'t1',name:'Inhaled antibiotic',kind:'Nebuliser',days:1,next:'2026-11-21',dose:'',reminder:true,time:'08:00',started:'2026-11-01',cycle:{on:28,off:28,start:'2026-11-01'},notes:[{id:'n',date:'2026-11-21',text:'Note'}],history:[]}];const s:Store={version:1,active:a.id,profiles:[a]};expect(parseBackup(JSON.stringify(s))).toEqual(s);});
  it('rejects more than two profiles in imported backups',()=>{const a=blankProfile();expect(()=>parseBackup(JSON.stringify({version:1,active:a.id,profiles:[a,blankProfile(),blankProfile()]}))).toThrow();});

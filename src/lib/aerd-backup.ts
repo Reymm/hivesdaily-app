@@ -1,7 +1,7 @@
 /** Automatic backup preferences, kept on the phone. Backup is on unless the user deleted their account. */
-export const BACKUP_OFF_KEY = 'bronc-backup-off';
-export const LAST_BACKUP_KEY = 'bronc-last-backup';
-export const BACKUP_EVENT = 'bronc-backup-changed';
+export const BACKUP_OFF_KEY = 'hives-backup-off';
+export const LAST_BACKUP_KEY = 'hives-last-backup';
+export const BACKUP_EVENT = 'hives-backup-changed';
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export function backupEnabled(s: Storage) { return s.getItem(BACKUP_OFF_KEY) !== '1'; }
 /** After "Delete my account" backup stays off until the user turns it back on. */

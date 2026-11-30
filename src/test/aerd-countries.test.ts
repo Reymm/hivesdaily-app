@@ -5,7 +5,7 @@ import { changeResearch, answerPopup, appendConsent, popupEligible } from '@/lib
 import { researchResources } from '@/lib/aerd-research';
 
 describe('country facts and safety rules', () => {
-  it('offers exactly the six BroncDaily countries in order, with no India', () => {
+  it('offers exactly the six HivesDaily countries in order, with no India', () => {
     expect(COUNTRIES.map(c => c.code)).toEqual(['US','CA','GB','IE','AU','NZ']);
     expect(COUNTRIES.map(c => c.name)).toEqual(['United States','Canada','United Kingdom','Ireland','Australia','New Zealand']);
   });
@@ -15,7 +15,7 @@ describe('country facts and safety rules', () => {
   it('Brinsupri status lines follow the content pack per country', () => {
     expect(countryFacts('US')?.brinsupri).toContain('Aug 12, 2025');
     expect(countryFacts('US')?.brinsupri).toContain('10 mg or 25 mg');
-    expect(countryFacts('CA')?.brinsupri).toBe('Brinsupri is not approved in Canada yet. The rest of BroncDaily works the same here, because daily care is the core of it.');
+    expect(countryFacts('CA')?.brinsupri).toBe('Brinsupri is not approved in Canada yet. The rest of HivesDaily works the same here, because daily care is the core of it.');
     expect(countryFacts('GB')?.brinsupri).toContain('not routinely funded on the NHS');
     expect(countryFacts('GB')?.brinsupri).toContain('TA1188');
     expect(countryFacts('IE')?.brinsupri).toContain('Nov 18, 2025');
@@ -81,7 +81,7 @@ describe('country facts and safety rules', () => {
     expect(next.consentEvents?.[0]).toEqual(recorded.consentEvents?.[0]);
     expect(next.consentEvents?.[1]?.country).toBe('IE');
   });
-  it('links only public BroncDaily community resources', () => {
+  it('links only public HivesDaily community resources', () => {
     expect(researchResources.map(r=>r.url_or_null)).toEqual(['https://www.bronchandntm.org','https://worldbronchiectasisday.org']);
   });
 });

@@ -21,7 +21,7 @@ SETTINGS = {
     "CODE_SIGN_STYLE": "Manual",
     "DEVELOPMENT_TEAM": "JB29F6U3F3",
     "CODE_SIGN_IDENTITY": '"Apple Distribution"',
-    "PROVISIONING_PROFILE_SPECIFIER": '"BroncDaily App Store"',
+    "PROVISIONING_PROFILE_SPECIFIER": '"HivesDaily App Store"',
 }
 
 path = sys.argv[1] if len(sys.argv) > 1 else "ios/App/App.xcodeproj/project.pbxproj"

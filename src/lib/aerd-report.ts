@@ -39,7 +39,7 @@ export async function doctorReport(p: Profile) {
  const { jsPDF } = await import('jspdf'); const pdf = new jsPDF(); let y = 18;
  const line = (text: string, size = 10) => { pdf.setFontSize(size); const lines: string[] = pdf.splitTextToSize(translate(text, locale), 174); for (const l of lines) { if (y > 278) { pdf.addPage(); y = 18; } pdf.text(l, 18, y); y += size * .48; } y += 3; };
  const r = reportSummary(p);
- line('BroncDaily | Doctor summary', 20); line(`${p.name || 'Local profile'} | ${today()} | Last 90 days`); line(`Diagnosed: ${p.year || 'Not recorded'} | Specialist: ${p.specialist || 'Not recorded'}`);
+ line('HivesDaily | Doctor summary', 20); line(`${p.name || 'Local profile'} | ${today()} | Last 90 days`); line(`Diagnosed: ${p.year || 'Not recorded'} | Specialist: ${p.specialist || 'Not recorded'}`);
  line('Flare ups', 13); line(`${r.flareCount} logged flare ups in the last 12 months. ${r.watchAlerts} flare up watch alerts in the last 90 days (three or more symptoms worse than usual for two days).`); if (r.flares.length) line(r.flares.join('; '));
  line('Symptoms and scores', 13); line(`${r.checks.length} check-ins. Monthly symptom score: ${r.monthly ?? 'Not yet available'}/100 this month. Our own personal tracking score; higher means better. Not a clinical questionnaire.`);
  if (r.checks.length) line(r.symptoms.map(s => `${s.label}: average ${average(s.average ?? 0)} of ${s.max}`).join('; ') + '.');
@@ -47,5 +47,5 @@ export async function doctorReport(p: Profile) {
  line('Antibiotics', 13); line(r.antibiotics);
  line('Treatments', 13); if (!r.treatments.length) line('None recorded');
  for (const t of r.treatments) { line(t.name, 11); line(`Schedule: ${t.schedule}`); if (t.cycle) line(t.cycle); line(`Logs, last 90 days: ${t.doses.join('; ') || 'None recorded'}`); line(`Side effect notes, last 90 days: ${t.notes.join('; ') || 'None recorded'}`); }
- line(DISCLAIMER, 8); await exportFile(pdf.output('blob'), 'BroncDaily-doctor-report.pdf', 'application/pdf');
+ line(DISCLAIMER, 8); await exportFile(pdf.output('blob'), 'HivesDaily-doctor-report.pdf', 'application/pdf');
 }

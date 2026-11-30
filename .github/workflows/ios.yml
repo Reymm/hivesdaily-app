@@ -42,8 +42,8 @@ jobs:
         run: npx cap sync ios
 
       # The generated template ships a placeholder icon; replace its single
-      # 1024x1024 AppIcon with the BroncDaily icon from assets/icon.png.
-      - name: Apply BroncDaily app icon
+      # 1024x1024 AppIcon with the HivesDaily icon from assets/icon.png.
+      - name: Apply HivesDaily app icon
         run: |
           cp assets/icon.png "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
           ls -la ios/App/App/Assets.xcassets/AppIcon.appiconset/
@@ -123,8 +123,8 @@ jobs:
             <true/>
             <key>provisioningProfiles</key>
             <dict>
-              <key>com.broncdaily.app</key>
-              <string>BroncDaily App Store</string>
+              <key>com.hivesdaily.app</key>
+              <string>HivesDaily App Store</string>
             </dict>
           </dict>
           </plist>
@@ -138,7 +138,7 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: broncdaily-ios
+          name: hivesdaily-ios
           path: ${{ runner.temp }}/export/*.ipa
           if-no-files-found: error
 

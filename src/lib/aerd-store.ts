@@ -30,7 +30,7 @@ export type Check=z.infer<typeof checkSchema>;
 export type Reaction=z.infer<typeof reactionSchema>;
 export type Flare=z.infer<typeof flareSchema>;
 export type Store=z.infer<typeof backupSchema>;
-export const STORAGE_KEY='bronc-private-v1';
+export const STORAGE_KEY='hives-private-v1';
 export const id=()=>crypto.randomUUID();
 export function blankProfile():Profile { return {id:id(),name:'',year:'',contact:'',specialist:'',allergies:'',triggers:[],clearance:blankClearancePlan(),treatments:[],checks:[],reactions:[],flares:[],moods:[],gender:'Prefer not to say',cycleTracking:false,periods:[]}; }
 /** Personal symptom score, 0 to 100, higher is better. Equal weight across the six symptom fields, each scaled to its own option count. Our own score, not a clinical assessment. */

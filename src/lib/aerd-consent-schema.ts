@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const RESEARCH_WORDING_VERSION = 'research-v1-bronc-2026-11-29';
+export const RESEARCH_WORDING_VERSION = 'research-v1-hives-2026-11-29';
 export const consentEventSchema = z.object({
  id: z.string().uuid(), type: z.enum(['popup_shown','popup_accepted','popup_declined','reminder_shown','share_enabled','share_disabled','invite_enabled','invite_disabled','account_deleted']),
  at: z.string().datetime(), appVersion: z.string(), wordingVersion: z.string(), country: z.string(), language: z.string(),

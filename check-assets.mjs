@@ -64,7 +64,7 @@ for (const p of referenced) {
 }
 
 // 3. The Nov 29 three, by name, whatever the source says.
-for (const p of [ '/family-photo-about-clean.jpg', '/broncdaily-share-card-1200x630.png']) {
+for (const p of [ '/family-photo-about-clean.jpg', '/hivesdaily-share-card-1200x630.png']) {
   if (!existsSync(join(outDir, p))) failures.push(`required photo missing from build output: ${p}`);
 }
 

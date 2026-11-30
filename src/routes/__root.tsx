@@ -77,24 +77,25 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-const SHARE_TITLE = "BroncDaily";
-const SHARE_DESC = "Your Daily Bronchiectasis Companion. A free, private app for sputum, cough, clearance and flare ups, built with the bronchiectasis community.";
-// No BroncDaily website yet: the TestFlight build uses the packaged local file.
-const SHARE_IMAGE = "/broncdaily-share-card-1200x630.png";
+const SHARE_TITLE = "HivesDaily";
+const SHARE_DESC = "Your Daily Chronic Hives Companion. A free, private app for your daily hives and itch check in, weekly hive score, swelling and treatments. Built with the chronic hives community.";
+// No HivesDaily website yet (hivesdaily.com not bought): the share card is a packaged local file,
+// rendered from the unchanged transparent lockup on white.
+const SHARE_IMAGE = "/hivesdaily-share-card-1200x630.png";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // The BroncDaily share card applies sitewide by owner request: one preview image, title and
+    // The HivesDaily share card applies sitewide by owner request: one preview image, title and
     // description for every page. Routes set their own <title>/description only, not og:*.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "BroncDaily — Your Daily Bronchiectasis Companion" },
-      { name: "description", content: "A free, private companion for living with bronchiectasis." },
-      { name: "author", content: "Matt Rey" },
+      { title: "HivesDaily — Your Daily Chronic Hives Companion" },
+      { name: "description", content: "A free, private companion for living with chronic hives." },
+      { name: "author", content: "Helping Groups" },
       { property: "og:title", content: SHARE_TITLE },
       { property: "og:description", content: SHARE_DESC },
-      { property: "og:site_name", content: "BroncDaily" },
+      { property: "og:site_name", content: "HivesDaily" },
       { property: "og:type", content: "website" },
       { property: "og:image", content: SHARE_IMAGE },
       { property: "og:image:width", content: "1200" },
@@ -103,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: SHARE_TITLE },
       { name: "twitter:description", content: SHARE_DESC },
       { name: "twitter:image", content: SHARE_IMAGE },
-      { name: "theme-color", content: "#932c83" },
+      { name: "theme-color", content: "#b5650a" },
     ],
     links: [
       {
