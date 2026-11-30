@@ -1,7 +1,7 @@
 import { useReadingLanguage } from './reading-language';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowRight, Bell, CalendarDays, Check, Droplets, Pill, Plus, Wind, Dumbbell } from 'lucide-react';
+import { ArrowRight, Bell, CalendarDays, Check, Pill, Plus, Syringe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { daysUntil, id, today, type Treatment } from '@/lib/aerd-store';
@@ -10,11 +10,11 @@ import { cyclePosition, dueList, infoFor, ownInfo, TREATMENT_INFO, type Treatmen
 import { Field, Source, useAerd } from './app-shell';
 import { CountryFacts } from './country-facts';
 
-/** Icon by treatment kind: pill, inhaler, nebuliser. */
+/** Icon by treatment kind: pill, injection, steroid course. */
 export function TreatmentIcon({ t, size = 22 }: { t: Pick<Treatment, 'kind' | 'name'>; size?: number }) {
   if (t.kind === 'Pill') return <Pill size={size} aria-hidden />;
-  if (t.kind === 'Inhaler') return <Wind size={size} aria-hidden />;
-  if (t.kind === 'Nebuliser') return <Droplets size={size} aria-hidden />;
+  if (t.kind === 'Injection') return <Syringe size={size} aria-hidden />;
+  if (t.kind === 'Course') return <CalendarDays size={size} aria-hidden />;
   return <Bell size={size} aria-hidden />;
 }
 
@@ -26,7 +26,7 @@ export function InfoBlock({ info, heading = true }: { info: TreatmentInfo; headi
     {info.missed && <p><strong>{readText("Missed dose: ")}</strong>{readText(info.missed)}</p>}
     {info.notes?.map(n => <p key={n}>{readText(n)}</p>)}
     {info.warnings.length > 0 && <div><strong>{readText("What to watch for and tell your care team:")}</strong><ul className="list-disc pl-5 mt-1">{info.warnings.map(w => <li key={w}>{readText(w)}</li>)}</ul></div>}
-    {info.key === 'brinsupri' && <CountryFacts section="brinsupri" />}
+    {(info.key === 'xolair' || info.key === 'dupixent' || info.key === 'rhapsido') && <CountryFacts section={info.key} />}
     <p className="text-xs text-muted-foreground">{readText("Plain language summary. Confirm your own instructions with your doctor or pharmacist.")}</p>
     <Source label={readText(info.source.label)} url={info.source.url} />
   </div>;

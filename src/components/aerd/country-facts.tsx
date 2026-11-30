@@ -3,25 +3,27 @@ import { useCountry } from './country-context';
 import { useReadingLanguage } from './reading-language';
 import { useAerd } from './app-shell';
 
-export function CountryFacts({ section = 'all' }: { section?: 'all' | 'emergency' | 'medicine' | 'doctor' | 'consent' | 'brinsupri' }) {
+export function CountryFacts({ section = 'all' }: { section?: 'all' | 'emergency' | 'medicine' | 'doctor' | 'consent' | 'xolair' | 'dupixent' | 'rhapsido' }) {
   const country = useCountry();
   const facts = countryFacts(country);
   const { text } = useReadingLanguage();
   if (!facts) return null;
   const name = COUNTRIES.find(item => item.code === country)?.name ?? '';
-  const rows: [string, string | undefined][] = section === 'doctor' ? [['Find a doctor', facts.doctor], ['Physiotherapy and sputum tests', facts.care]]
+  const rows: [string, string | undefined][] = section === 'doctor' ? [['Find a doctor', facts.doctor], ['Seeing a hives specialist', facts.care]]
     : section === 'emergency' ? [['Emergency', facts.emergency], ['Crisis support', facts.crisis], ['Poison', facts.poison]]
-    : section === 'medicine' ? [['Brinsupri (brensocatib)', facts.brinsupri], ['Medicine names', facts.names]]
-    : section === 'brinsupri' ? [['Brinsupri in ' + name, facts.brinsupri]]
+    : section === 'medicine' ? [['Xolair (omalizumab)', facts.xolair], ['Dupixent (dupilumab)', facts.dupixent], ['Rhapsido (remibrutinib)', facts.rhapsido], ['Medicine names', facts.names]]
+    : section === 'xolair' ? [['Xolair in ' + name, facts.xolair]]
+    : section === 'dupixent' ? [['Dupixent in ' + name, facts.dupixent]]
+    : section === 'rhapsido' ? [['Rhapsido in ' + name, facts.rhapsido]]
     : section === 'consent' ? [['Consent', facts.consent]]
-    : [['Emergency', facts.emergency], ['Crisis support', facts.crisis], ['Poison', facts.poison], ['Brinsupri (brensocatib)', facts.brinsupri], ['Medicine names', facts.names], ['Find a doctor', facts.doctor], ['Physiotherapy and sputum tests', facts.care], ['Consent', facts.consent]];
-  const medicineLink = (label: string) => /NICE|MHRA|Medicines Agency|FDA/.test(label);
+    : [['Emergency', facts.emergency], ['Crisis support', facts.crisis], ['Poison', facts.poison], ['Xolair (omalizumab)', facts.xolair], ['Dupixent (dupilumab)', facts.dupixent], ['Rhapsido (remibrutinib)', facts.rhapsido], ['Medicine names', facts.names], ['Find a doctor', facts.doctor], ['Seeing a hives specialist', facts.care], ['Consent', facts.consent]];
+  const medicineLink = (label: string) => /Rhapsido|Dupixent|Xolair|remibrutinib|MHRA|FDA|TGA|Health Canada|European Commission/.test(label);
   return <section className="stack border-t border-border pt-4" aria-label={`${name} facts`}>
-    {section !== 'brinsupri' && <h3 className="text-lg">{text(name)}</h3>}
+    {!['xolair', 'dupixent', 'rhapsido'].includes(section) && <h3 className="text-lg">{text(name)}</h3>}
     {rows.map(([label, value]) => value ? <div key={label}><h4 className="font-bold text-sm">{text(label)}</h4><p className="text-sm mt-1 break-words">{text(value)}</p></div> : null)}
     {(section === 'all' || section === 'medicine') && <p className="disclaimer text-sm">{text('Approval and availability information is not a promise a medicine is suitable for you. Never start, stop or change medication based on this app.')}</p>}
     {(section === 'doctor' || section === 'all') && facts.links.filter(link => !medicineLink(link.label)).map(link => <a key={link.url} className="source break-words" href={link.url} target="_blank" rel="noreferrer">{text(link.label)} ↗</a>)}
-    {(section === 'medicine' || section === 'all' || section === 'brinsupri') && facts.links.filter(link => medicineLink(link.label)).map(link => <a key={link.url} className="source break-words" href={link.url} target="_blank" rel="noreferrer">{text(link.label)} ↗</a>)}
+    {(section === 'medicine' || section === 'all' || ['xolair', 'dupixent', 'rhapsido'].includes(section)) && facts.links.filter(link => medicineLink(link.label)).map(link => <a key={link.url} className="source break-words" href={link.url} target="_blank" rel="noreferrer">{text(link.label)} ↗</a>)}
   </section>;
 }
 

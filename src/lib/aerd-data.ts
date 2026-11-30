@@ -8,28 +8,32 @@ export const HEADLINE = 'Your Daily Chronic Hives Companion.';
 // PLACEHOLDER: hivesdaily.com is available but NOT bought and this mailbox does not exist yet. Replace before any store submission.
 export const SUPPORT_EMAIL = 'help@hivesdaily.com';
 
-/** Sources named in the HivesDaily content pack (Nov 29, 2026). */
+/** Sources for HivesDaily facts. Each was checked on Nov 30, 2026. */
 export const SOURCES = {
- association: 'https://www.bronchandntm.org',
- worldDay: 'https://worldbronchiectasisday.org',
- bts: 'https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults',
- bmj: 'https://bestpractice.bmj.com/topics/en-us/1007',
- best: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6958700/',
- brinsupriUs: 'https://www.drugs.com/newdrugs/fda-approves-brinsupri-brensocatib-non-cystic-fibrosis-bronchiectasis-6592.html',
- brinsupriEu: 'https://www.ema.europa.eu/en/medicines/human/EPAR/brinsupri',
- brinsupriUk: 'https://www.gov.uk/government/news/brensocatib-licensed-as-the-first-medicine-specifically-designed-to-treat-non-cystic-fibrosis-bronchiectasis-in-patients-12-years-and-older',
- nice: 'https://www.nice.org.uk/guidance/ta1188',
+ guideline: 'https://pubmed.ncbi.nlm.nih.gov/34536239/',
+ mayo: 'https://www.mayoclinic.org/diseases-conditions/chronic-hives/symptoms-causes/syc-20352719',
+ nhs: 'https://www.nhs.uk/conditions/hives/',
+ dupixentUs: 'https://investor.regeneron.com/news-releases/news-release-details/dupixentr-dupilumab-approved-us-first-new-targeted-therapy-over',
+ rhapsidoUs: 'https://www.novartis.com/us-en/news/media-releases/novartis-receives-fda-approval-rhapsido-remibrutinib-only-oral-targeted-btki-treatment-chronic-spontaneous-urticaria-csu',
+ rhapsidoCa: 'https://www.novartis.com/ca-en/news/media-releases/novartis-receives-health-canada-approval-rrhapsido-remibrutinib-tablets-oral-treatment-adults-csu',
+ rhapsidoUk: 'https://www.gov.uk/government/news/mhra-approves-remibrutinib-for-adults-with-chronic-spontaneous-urticaria',
+ rhapsidoEu: 'https://www.novartis.com/news/media-releases/novartis-rhapsido-receives-european-commission-approval-first-oral-targeted-treatment-chronic-spontaneous-urticaria',
+ rhapsidoAu: 'https://www.tga.gov.au/resources/auspmd/rhapsido-remibrutinib',
+ diet: 'https://www.medicaljournals.se/acta/content/abstract/10.2340/00015555-3015',
+ nsaid: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4127533/',
 };
 export const SOURCE_TITLES: Record<string, string> = {
- association: 'Bronchiectasis and NTM Association — patient organisation',
- worldDay: 'World Bronchiectasis Day — July 1 each year',
- bts: 'British Thoracic Society — guideline for bronchiectasis in adults',
- bmj: 'BMJ Best Practice — bronchiectasis management approach',
- best: 'Artaraz et al. — the BEST symptom diary paper, Respiratory Research (2020)',
- brinsupriUs: 'Insmed — Brinsupri FDA approval, Aug 12, 2025 (as reproduced on Drugs.com)',
- brinsupriEu: 'European Medicines Agency — Brinsupri (EU approval, Nov 18, 2025)',
- brinsupriUk: 'MHRA — brensocatib UK licence (Feb 2026)',
- nice: 'NICE TA1188 — brensocatib, terminated appraisal (Aug 2026)',
+ guideline: 'International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)',
+ mayo: 'Mayo Clinic — chronic hives, symptoms and causes',
+ nhs: 'NHS — hives',
+ dupixentUs: 'Regeneron — Dupixent FDA approval for chronic spontaneous urticaria, Apr 18, 2025',
+ rhapsidoUs: 'Novartis — Rhapsido FDA approval, Sep 30, 2025',
+ rhapsidoCa: 'Novartis Canada — Rhapsido Health Canada approval, Jul 2026',
+ rhapsidoUk: 'MHRA — remibrutinib approved for adults with chronic spontaneous urticaria (Aug 2026)',
+ rhapsidoEu: 'Novartis — Rhapsido European Commission approval (Apr 2026)',
+ rhapsidoAu: 'TGA — Rhapsido (remibrutinib) product information, Australia (May 2026)',
+ diet: 'Effect of diet in chronic spontaneous urticaria: a systematic review, Acta Dermato-Venereologica',
+ nsaid: 'The incidence of reactions to NSAID painkillers in people with chronic urticaria (PMC)',
 };
 
 /** One daily check in field. Stored as the picked option index, in this order. */
@@ -78,13 +82,23 @@ export const CONTROL_QUESTIONS: readonly { q: string; options: readonly string[]
  { q: 'Overall, how well controlled have your hives been over the last 4 weeks?', options: ['Not at all', 'A little', 'Somewhat', 'Well', 'Completely'] },
 ];
 
-export const PRESET_NOTE = 'Schedules are tracking presets, not prescriptions. Confirm each pill, routine and cycle with your own care team, and change it in Meds to match your prescription.';
+export const PRESET_NOTE = 'Schedules are tracking presets, not prescriptions. HivesDaily does not prescribe. Confirm each medicine, dose and schedule with your own care team, and change it in Meds to match your prescription.';
+/** Starter treatment list. perDay is how many times a day the preset is usually taken; injections use an interval in days. */
 export const PRESETS = [
- { name: 'Brinsupri (brensocatib)', days: 1, kind: 'Pill', note: 'Once a day, 10 mg or 25 mg as prescribed.' },
- { name: 'Azithromycin (long term)', days: 1, kind: 'Pill', weekdays: [1, 3, 5], note: 'Long term macrolide on set days. Three times a week is the preset pattern.' },
- { name: 'Nebulised saline', days: 1, kind: 'Nebuliser', note: 'Normal or hypertonic saline, as your team set it.' },
- { name: 'Bronchodilator inhaler', days: 1, kind: 'Inhaler', note: 'Often used before clearance or saline.' },
- { name: 'Inhaled antibiotic', days: 1, kind: 'Nebuliser', cycle: { on: 28, off: 28 }, note: 'Specialist led. Preset cycle is 28 days on, 28 days off. Follow the cycle on your own prescription.' },
+ { name: 'Cetirizine', days: 1, kind: 'Pill', perDay: 1, note: 'Second generation antihistamine. The standard dose is once a day; specialists often raise it, up to four times the standard dose. Log the dose and times a day on your prescription.' },
+ { name: 'Levocetirizine', days: 1, kind: 'Pill', perDay: 1, note: 'Second generation antihistamine. The standard dose is once a day; specialists often raise it, up to four times the standard dose. Log the dose and times a day on your prescription.' },
+ { name: 'Loratadine', days: 1, kind: 'Pill', perDay: 1, note: 'Second generation antihistamine. The standard dose is once a day; specialists often raise it, up to four times the standard dose. Log the dose and times a day on your prescription.' },
+ { name: 'Desloratadine', days: 1, kind: 'Pill', perDay: 1, note: 'Second generation antihistamine. The standard dose is once a day; specialists often raise it, up to four times the standard dose. Log the dose and times a day on your prescription.' },
+ { name: 'Fexofenadine', days: 1, kind: 'Pill', perDay: 1, note: 'Second generation antihistamine. The standard dose is once a day; specialists often raise it, up to four times the standard dose. Log the dose and times a day on your prescription.' },
+ { name: 'Bilastine', days: 1, kind: 'Pill', perDay: 1, note: 'Second generation antihistamine. The standard dose is once a day; specialists often raise it, up to four times the standard dose. Log the dose and times a day on your prescription.' },
+ { name: 'Rupatadine', days: 1, kind: 'Pill', perDay: 1, note: 'Second generation antihistamine. The standard dose is once a day; specialists often raise it, up to four times the standard dose. Log the dose and times a day on your prescription.' },
+ { name: 'Famotidine (H2 blocker)', days: 1, kind: 'Pill', perDay: 2, note: 'Sometimes added alongside antihistamines. Log the dose on your prescription.' },
+ { name: 'Montelukast', days: 1, kind: 'Pill', perDay: 1, note: 'Sometimes added alongside antihistamines. Usually once a day.' },
+ { name: 'Xolair (omalizumab)', days: 28, kind: 'Injection', note: 'Injection every 4 weeks. Set the date of your next dose.' },
+ { name: 'Dupixent (dupilumab)', days: 14, kind: 'Injection', note: 'Injection every 2 weeks. Set the date of your next dose.' },
+ { name: 'Rhapsido (remibrutinib)', days: 1, kind: 'Pill', perDay: 2, note: 'Tablet twice a day. Approval differs by country; see Meds for where you live.' },
+ { name: 'Ciclosporin (cyclosporine)', days: 1, kind: 'Pill', perDay: 2, note: 'Specialist led. Needs regular blood pressure and kidney checks.' },
+ { name: 'Steroid course (prednisone or prednisolone)', days: 0, kind: 'Course', note: 'Short courses only. Log each course as dated entries; there is no schedule or reminder.' },
 ] as const;
 export type Preset = typeof PRESETS[number];
 

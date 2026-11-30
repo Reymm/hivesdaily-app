@@ -1,7 +1,7 @@
 import { addDays, daysUntil, id, today, type Profile, type Treatment } from './aerd-store';
 import { PRESETS, SOURCES, type Preset } from './aerd-data';
 
-/** Plain language treatment information from the HivesDaily content pack, Section 2. Education only. */
+/** Plain language treatment information for chronic hives. Education only; HivesDaily does not prescribe. */
 export type TreatmentInfo = {
  key: string; brand: string; daily: boolean;
  summary: string; giving?: string;
@@ -10,42 +10,49 @@ export type TreatmentInfo = {
 };
 
 export const TREATMENT_INFO: Record<string, TreatmentInfo> = {
- brinsupri: { key: 'brinsupri', brand: 'Brinsupri (brensocatib)', daily: true,
-  summary: 'A pill taken once a day, made by Insmed. It is the first medicine approved to treat bronchiectasis itself rather than only its infections. It blocks an enzyme called DPP1, which turns down the airway inflammation that drives the damage. It sits on top of standard care and does not replace it.',
-  giving: 'One tablet once a day, with or without food. 10 mg or 25 mg, as prescribed.',
-  missed: 'If a dose is missed, take the next one at the normal time the next day.',
-  warnings: ['Gum or tooth problems.', 'New skin rashes or skin changes.', 'Ask before any live vaccine while you take it.'],
-  notes: ['In the ASPEN trial, people on Brinsupri had about 21 percent fewer flare ups a year at 10 mg and about 19 percent fewer at 25 mg than people on placebo, and their first flare up came later.'],
-  source: { label: 'Insmed — Brinsupri FDA approval and label (as reproduced on Drugs.com)', url: SOURCES.brinsupriUs } },
- macrolide: { key: 'macrolide', brand: 'Long term macrolide antibiotic', daily: false,
-  summary: 'For people with frequent flare ups, commonly three or more a year, a low dose macrolide such as azithromycin (often 250 to 500 mg three times a week) or erythromycin can be taken long term to cut flare ups.',
-  giving: 'On the set days your team chose, for example Monday, Wednesday and Friday.',
-  warnings: ['Before starting, doctors rule out NTM infection and check your heart tracing and your hearing, because macrolides can affect both.', 'Tell your team about any change in hearing or a racing or uneven heartbeat.'],
-  source: { label: 'British Thoracic Society — guideline for bronchiectasis in adults', url: SOURCES.bts } },
- saline: { key: 'saline', brand: 'Nebulised saline', daily: true,
-  summary: 'Salty water through a nebuliser, normal saline or hypertonic saline at 3 to 7 percent, to thin mucus when clearance alone is not enough.',
-  giving: 'Often taken after a bronchodilator, and before or with your clearance session. Your team sets the strength and order.',
-  warnings: ['Use only the strength your team prescribed.'],
-  source: { label: 'British Thoracic Society — guideline for bronchiectasis in adults', url: SOURCES.bts } },
- bronchodilator: { key: 'bronchodilator', brand: 'Bronchodilator inhaler', daily: true,
-  summary: 'Inhalers such as salbutamol open the airways for people with airflow blockage. They are often used before clearance or saline. Inhaled steroids are only used where there is also asthma or another reason.',
-  warnings: ['If you need it more than usual, tell your care team.'],
-  source: { label: 'BMJ Best Practice — bronchiectasis management approach', url: SOURCES.bmj } },
- inhaledAntibiotic: { key: 'inhaledAntibiotic', brand: 'Inhaled antibiotic', daily: true,
-  summary: 'For people with Pseudomonas living in their lungs long term and frequent flare ups: nebulised colistin, gentamicin, tobramycin, or aztreonam, often in on and off cycles. Mostly used off label in bronchiectasis outside cystic fibrosis. Specialist led, never self started.',
-  giving: 'Through a nebuliser, in the cycle on your own prescription. A common pattern is 28 days on, 28 days off.',
-  warnings: ['Follow the cycle and cleaning instructions on your own prescription and the patient leaflet.'],
-  source: { label: 'British Thoracic Society — guideline for bronchiectasis in adults', url: SOURCES.bts } },
- flareAntibiotic: { key: 'flareAntibiotic', brand: 'Flare up antibiotics', daily: true,
-  summary: 'A course of about 14 days, chosen from your past sputum culture results. Common choices include amoxicillin, co amoxiclav, and doxycycline, with ciprofloxacin when Pseudomonas is involved. Severe flare ups may need antibiotics through a drip in hospital.',
-  warnings: ['Finish the course unless your care team tells you otherwise.'],
-  source: { label: 'British Thoracic Society — guideline for bronchiectasis in adults', url: SOURCES.bts } },
+ antihistamine: { key: 'antihistamine', brand: 'Antihistamines (cetirizine, levocetirizine, loratadine, desloratadine, fexofenadine, bilastine, rupatadine)', daily: true,
+  summary: 'Second generation antihistamines are the first step for everyone with chronic hives. They block histamine, the main chemical behind the hives and the itch. If the standard dose is not enough, the international guideline says the dose can be raised up to four times the standard dose. When your doctor prescribes that, it is a normal, recommended step, not an overdose.',
+  giving: 'Usually taken every day, not only on bad days, because steady dosing works better for chronic hives. Take the dose and times a day on your prescription.',
+  warnings: ['Some people feel drowsy, especially at higher doses. Tell your doctor if it gets in the way.', 'Ask a pharmacist before adding any other antihistamine, sleep aid or allergy medicine.'],
+  source: { label: 'International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)', url: SOURCES.guideline } },
+ h2: { key: 'h2', brand: 'Famotidine (H2 blocker)', daily: true,
+  summary: 'A stomach acid medicine that blocks a different histamine receptor. Some doctors add it alongside antihistamines. The evidence for it in chronic hives is limited, and it is not one of the main steps in the international guideline.',
+  warnings: ['Ask your pharmacist about other medicines you take.'],
+  source: { label: 'International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)', url: SOURCES.guideline } },
+ montelukast: { key: 'montelukast', brand: 'Montelukast', daily: true,
+  summary: 'An asthma and allergy tablet that some doctors add alongside antihistamines. The evidence for it in chronic hives is limited, and it is not one of the main steps in the international guideline.',
+  warnings: ['Montelukast carries a warning about changes in mood, behaviour and sleep, such as nightmares. Tell your doctor about any change in how you feel.'],
+  source: { label: 'International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)', url: SOURCES.guideline } },
+ xolair: { key: 'xolair', brand: 'Xolair (omalizumab)', daily: false,
+  summary: 'An injection every 4 weeks. It lowers IgE, an antibody that helps switch on mast cells, the cells that release histamine. The international guideline recommends it as the next step when antihistamines, up to four times the dose, are not enough. It is approved for chronic hives in all six countries HivesDaily covers.',
+  giving: 'An injection under the skin every 4 weeks. The first doses are usually given at a clinic; some people later give it at home.',
+  warnings: ['A severe allergic reaction is rare but possible, which is why first doses are given where staff can watch you.', 'Tell your care team about any new swelling, rash or breathing trouble after a dose.'],
+  source: { label: 'International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)', url: SOURCES.guideline } },
+ dupixent: { key: 'dupixent', brand: 'Dupixent (dupilumab)', daily: false,
+  summary: 'An injection every 2 weeks that blocks two signals (IL-4 and IL-13) involved in allergic type inflammation. In the United States it was approved in April 2025 for people 12 and older whose chronic hives stay active despite antihistamines. Approval differs by country, so ask your specialist.',
+  giving: 'An injection under the skin every 2 weeks, as prescribed.',
+  warnings: ['Eye redness or irritation and injection site reactions can happen. Tell your care team about any new eye symptoms.'],
+  source: { label: 'Regeneron — Dupixent FDA approval for chronic spontaneous urticaria, Apr 18, 2025', url: SOURCES.dupixentUs } },
+ rhapsido: { key: 'rhapsido', brand: 'Rhapsido (remibrutinib)', daily: true,
+  summary: 'A tablet taken twice a day. It blocks BTK, an enzyme inside mast cells, so they release less histamine. It is for adults whose chronic hives stay active despite antihistamines. The United States approved it in September 2025; approval in other countries differs.',
+  giving: 'Usually 25 mg twice a day, as prescribed.',
+  warnings: ['Small bleeds or bruising in the skin can happen. Tell your care team if you bruise easily or take a blood thinner.'],
+  source: { label: 'Novartis — Rhapsido FDA approval, Sep 30, 2025', url: SOURCES.rhapsidoUs } },
+ ciclosporin: { key: 'ciclosporin', brand: 'Ciclosporin (cyclosporine)', daily: true,
+  summary: 'A medicine that calms the immune system. The international guideline lists it for chronic hives that do not settle with antihistamines and omalizumab. It is specialist led and used off label in many countries.',
+  warnings: ['It needs regular blood pressure and kidney checks.', 'It interacts with many medicines and with grapefruit. Ask your pharmacist before starting anything new.'],
+  source: { label: 'International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)', url: SOURCES.guideline } },
+ steroid: { key: 'steroid', brand: 'Steroid courses (prednisone or prednisolone)', daily: false,
+  summary: 'A short course of steroid tablets is sometimes used for a bad flare. The international guideline advises short courses only, up to about 10 days, and not long term use, because of side effects.',
+  warnings: ['Take the course exactly as prescribed. Tell your doctor if you need courses often, because that is a sign to review your treatment.'],
+  source: { label: 'International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)', url: SOURCES.guideline } },
 };
 
 const MATCH: [RegExp, string][] = [
- [/brinsupri|brensocatib/i, 'brinsupri'], [/azithromycin|erythromycin|macrolide/i, 'macrolide'],
- [/inhaled antibiotic|colistin|gentamicin|tobramycin|aztreonam/i, 'inhaledAntibiotic'],
- [/saline/i, 'saline'], [/bronchodilator|salbutamol|albuterol/i, 'bronchodilator'],
+ [/cetirizine|levocetirizine|loratadine|desloratadine|fexofenadine|bilastine|rupatadine|antihistamine/i, 'antihistamine'],
+ [/famotidine|h2 blocker/i, 'h2'], [/montelukast/i, 'montelukast'],
+ [/xolair|omalizumab/i, 'xolair'], [/dupixent|dupilumab/i, 'dupixent'], [/rhapsido|remibrutinib/i, 'rhapsido'],
+ [/ciclosporin|cyclosporine/i, 'ciclosporin'], [/prednisone|prednisolone|steroid/i, 'steroid'],
 ];
 /** The information block for a treatment, matched by name; undefined when the app has none. */
 export function infoFor(name: string): TreatmentInfo | undefined {
@@ -59,11 +66,9 @@ export function ownInfo(treatments: Pick<Treatment, 'name'>[]): TreatmentInfo[] 
  return out;
 }
 
-/** Short name for reminders and lists: brand before the bracket; preset generic names in lower case. */
+/** Short name for reminders and lists: the name before any bracket (brand or generic, as written). */
 export function shortName(name: string) {
- const base = name.split(' (')[0]!.trim();
- const generic = PRESETS.some(p => p.name === name) && !/^Brinsupri/.test(name);
- return generic ? base.charAt(0).toLowerCase() + base.slice(1) : base;
+ return name.split(' (')[0]!.trim();
 }
 
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -108,15 +113,10 @@ export function dueList(treatments: Treatment[], on = today()): DueItem[] {
  .sort((a, b) => Number(b.due) - Number(a.due) || a.date.localeCompare(b.date));
 }
 
-export function scheduleText(t: Pick<Treatment, 'days' | 'kind' | 'weekdays' | 'cycle'>) {
- const s = t.days === 0 ? 'use log only' : t.weekdays?.length ? `on ${t.weekdays.map(d => WEEKDAY_NAMES[d]).join(', ')}` : t.days === 1 ? 'daily' : `every ${t.days} days`;
+export function scheduleText(t: Pick<Treatment, 'days' | 'kind' | 'weekdays' | 'cycle'> & { perDay?: number | undefined }) {
+ const base = t.days === 0 ? 'use log only' : t.weekdays?.length ? `on ${t.weekdays.map(d => WEEKDAY_NAMES[d]).join(', ')}` : t.days === 1 ? 'daily' : t.days === 28 ? 'every 4 weeks' : t.days === 14 ? 'every 2 weeks' : `every ${t.days} days`;
+ const s = t.days > 0 && t.perDay && t.perDay > 1 ? `${base}, ${t.perDay} times a day` : base;
  return t.cycle ? `${s}, ${t.cycle.on} days on, ${t.cycle.off} days off` : s;
-}
-
-/** Daily pill treatments shown in the check in, Brinsupri first. */
-export function dailyPills(treatments: Treatment[]) {
- return treatments.filter(t => t.kind === 'Pill' && t.days > 0)
-  .sort((a, b) => Number(infoFor(b.name)?.key === 'brinsupri') - Number(infoFor(a.name)?.key === 'brinsupri'));
 }
 
 /** One summary per tracked treatment for the doctor report: its own schedule, cycle day, logs and notes. */
@@ -139,6 +139,7 @@ export function treatmentSummaries(p: Profile, cutoff: string, on = today()) {
 export function presetTreatment(name: string, on = today()): Treatment {
  const preset: Preset | undefined = PRESETS.find(t => t.name === name);
  return { id: id(), name, kind: preset?.kind ?? 'Custom', started: on, days: preset?.days ?? 1, next: on, dose: '', reminder: false, time: '09:00',
+  ...(preset && 'perDay' in preset ? { perDay: preset.perDay } : {}),
   ...(preset && 'weekdays' in preset ? { weekdays: [...preset.weekdays] } : {}),
   ...(preset && 'cycle' in preset ? { cycle: { ...preset.cycle, start: on } } : {}),
   notes: [], history: [] };

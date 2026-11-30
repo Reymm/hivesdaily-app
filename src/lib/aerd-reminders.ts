@@ -3,7 +3,7 @@ import { scheduledOn, shortName } from './aerd-treatments';
 import type { LocalNotificationSchema } from '@capacitor/local-notifications';
 import { translate, translateTemplate, type ReadingLanguage } from './aerd-language';
 
-export const PERMISSION_LINE = 'HivesDaily will remind you on this phone when a dose or a clearance session is due.';
+export const PERMISSION_LINE = 'HivesDaily will remind you on this phone when a dose is due.';
 export const DOSES_AHEAD = 12;
 
 export type PlannedReminder = { id: number; title: string; at?: Date; daily?: { hour: number; minute: number } };

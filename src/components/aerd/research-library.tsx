@@ -11,7 +11,7 @@ export function ResearchTopics({ ids }: { ids?: string[] }) {const {text:readTex
   const records = ids ? ids.flatMap(id=>contentById.education[id] ? [contentById.education[id]] : []) : researchEducation;
   return <div className="grid sm:grid-cols-2 gap-4">{records.map(r => <article className="surface" key={r.id} data-record-id={r.id}>
     <span className="pill">{readText(r.evidence_type)}</span><h2 className="text-lg mt-3">{readText(r.title_plain)}</h2><p className="text-sm text-muted-foreground mt-3">{readText(r.summary_patient_friendly)}</p>
-    {r.id==='edu-05' && <CountryFacts section="brinsupri"/>}
+    {r.id==="edu-05" && <CountryFacts section="rhapsido"/>}
     <p className="text-xs text-muted-foreground mt-3">{readText("Evidence note: ")}{readText(r.limitations)}</p>
     {r.publication_or_update_date !== null && <p className="text-xs text-muted-foreground mt-3">{readText("Published / updated: ")}{readText(r.publication_or_update_date)}</p>}
     <p className="font-bold text-sm text-primary mt-3">{readText("Discuss care decisions with your care team.")}</p><Source label={readText(r.source_name)} url={r.source_url}/>
