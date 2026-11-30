@@ -83,3 +83,20 @@ export function endPeriod(p: Profile, date: string): Profile {
  const open = [...p.periods].filter(x => !x.end && x.start <= date).sort((a,b) => a.start.localeCompare(b.start)).pop();
  return open ? {...p, periods: p.periods.map(x => x.id === open.id ? {...x, end: date} : x)} : p;
 }
+
+export type EntryKind='check'|'reaction'|'flare'|'mood'|'control'|'dose';
+/** Removes one logged entry by id. Doses are found inside their treatment's history. Nothing else changes. */
+export function deleteEntry(p:Profile,kind:EntryKind,entryId:string):Profile{
+ switch(kind){
+  case 'check':return {...p,checks:p.checks.filter(x=>x.id!==entryId)};
+  case 'reaction':return {...p,reactions:p.reactions.filter(x=>x.id!==entryId)};
+  case 'flare':return {...p,flares:p.flares.filter(x=>x.id!==entryId)};
+  case 'mood':return {...p,moods:p.moods.filter(x=>x.id!==entryId)};
+  case 'control':return {...p,controls:p.controls.filter(x=>x.id!==entryId)};
+  case 'dose':return {...p,treatments:p.treatments.map(t=>t.history.some(h=>h.id===entryId)?{...t,history:t.history.filter(h=>h.id!==entryId)}:t)};
+ }
+}
+/** Corrects the date of one logged dose. */
+export function redateDose(p:Profile,doseId:string,date:string):Profile{return {...p,treatments:p.treatments.map(t=>({...t,history:t.history.map(h=>h.id===doseId?{...h,date}:h)}))};}
+/** Removes a treatment and its own logs and notes; check ins and other records are untouched. */
+export function deleteTreatment(p:Profile,treatmentId:string):Profile{return {...p,treatments:p.treatments.filter(t=>t.id!==treatmentId)};}

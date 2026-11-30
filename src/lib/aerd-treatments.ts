@@ -105,8 +105,7 @@ export type DueItem = { treatment: Treatment; date: string; due: boolean };
 export function dueList(treatments: Treatment[], on = today()): DueItem[] {
  return treatments.filter(t => t.days > 0)
  .map(t => {
-  const simple = t.days > 1 && !t.weekdays?.length && !t.cycle;
-  const date = simple ? t.next : nextScheduled(t, on);
+  const date = nextDue(t, on);
   return date ? { treatment: t, date, due: daysUntil(date, on) <= 0 } : null;
  })
  .filter((x): x is DueItem => Boolean(x))
@@ -144,10 +143,25 @@ export function presetTreatment(name: string, on = today()): Treatment {
 }
 
 /** Record a dose on a date; a simple interval schedule (for example every 4 weeks) moves its next date on. Shared by Log treatment and the daily check in. */
-export function logDose(t: Treatment, date: string): Treatment {
- if (t.history.some(h => h.date === date)) return t;
- const after = { ...t, history: [...t.history, { id: id(), date, site: '', effects: [] }] };
- const simple = t.days > 1 && !t.weekdays?.length && !t.cycle;
- return simple && date >= t.next ? { ...after, next: nextScheduled(t, addDays(date, 1)) ?? t.next } : after;
+/** An interval treatment (every N days, no weekdays or cycle, e.g. Xolair every 4 weeks) keeps its next date in `next`. */
+export function isIntervalTreatment(t: Pick<Treatment, 'days' | 'weekdays' | 'cycle'>) { return t.days > 1 && !t.weekdays?.length && !t.cycle; }
+/** The date a treatment is next due. Interval treatments use their saved next date; others skip today once today is logged. */
+export function nextDue(t: Pick<Treatment, 'days' | 'next' | 'weekdays' | 'cycle' | 'history'>, on = today()): string | null {
+ if (t.days <= 0) return null;
+ if (isIntervalTreatment(t)) return t.next || on;
+ return nextScheduled(t, t.history.some(h => h.date === on) ? addDays(on, 1) : on);
+}
+/**
+ * The treatment after logging a dose on `date`. One function for the dose form preview, its save and the check in,
+ * so the next date the form shows is the next date that is saved. A date already logged is not logged twice.
+ * An interval treatment moves to the next slot after the logged date when the dose is on or after its due date;
+ * `nextOverride` is a next date the person typed in the form.
+ */
+export function logDose(t: Treatment, date: string, logId: string = id(), nextOverride?: string): Treatment {
+ const after: Treatment = t.history.some(h => h.date === date) ? t : { ...t, history: [...t.history, { id: logId, date, site: '', effects: [] }] };
+ if (!isIntervalTreatment(t)) return after;
+ if (nextOverride) return { ...after, next: nextOverride };
+ if (after === t) return t;
+ return date >= t.next ? { ...after, next: nextScheduled(t, addDays(date, 1)) ?? t.next } : after;
 }
 

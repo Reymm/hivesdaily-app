@@ -1158,5 +1158,22 @@
  "Replace your online backup with what is on this phone?": "Remplacer ta sauvegarde en ligne par ce qui est sur ce téléphone?",
  "This phone and your backup both have logs, so nothing was backed up over. Choose which to keep.": "Ce téléphone et ta sauvegarde ont tous deux des données, alors rien n’a été remplacé. Choisis lesquelles garder.",
  "This phone has nothing logged yet, so it was not backed up over your saved logs. Restore them to this phone.": "Rien n’est encore noté sur ce téléphone, alors il n’a pas remplacé tes données sauvegardées. Restaure-les sur ce téléphone.",
- "Tried {v1}. Your logs are still on this phone. HivesDaily tries again when you are online, or use Back up now.": "Tentative le {v1}. Tes données sont toujours sur ce téléphone. HivesDaily réessaie quand tu es en ligne, ou utilise Sauvegarder maintenant."
+ "Tried {v1}. Your logs are still on this phone. HivesDaily tries again when you are online, or use Back up now.": "Tentative le {v1}. Tes données sont toujours sur ce téléphone. HivesDaily réessaie quand tu es en ligne, ou utilise Sauvegarder maintenant.",
+ "Correct the date of the dose logged on {v1}": "Corriger la date de la dose notée le {v1}",
+ "Delete the dose logged on {v1}": "Supprimer la dose notée le {v1}",
+ "Delete the dose logged on {v1}?": "Supprimer la dose notée le {v1}?",
+ "Delete this entry from {v1}? It cannot be undone.": "Supprimer cette entrée du {v1}? C’est irréversible.",
+ "Delete this treatment": "Supprimer ce traitement",
+ "Delete {v1} and its logged doses and notes? Check ins are not changed.": "Supprimer {v1} avec ses doses et ses notes? Les bilans ne changent pas.",
+ "Entry deleted.": "Entrée supprimée.",
+ "Log deleted.": "Entrée supprimée.",
+ "Logged doses": "Doses notées",
+ "Logged doses for {v1}": "Doses notées pour {v1}",
+ "Next scheduled date for {v1}": "Prochaine date prévue pour {v1}",
+ "Next scheduled: ": "Prochaine date prévue : ",
+ "No doses logged yet.": "Aucune dose notée pour l’instant.",
+ "Not scheduled": "Non prévu",
+ "Treatment deleted.": "Traitement supprimé.",
+ "{v1} of 5": "{v1} sur 5",
+ "Already logged for that date.": "Déjà noté pour cette date."
 }
