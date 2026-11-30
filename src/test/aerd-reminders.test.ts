@@ -36,3 +36,16 @@ describe('phone reminders', () => {
     expect(planReminders([t({reminder:false})])).toHaveLength(0);
   });
 });
+
+import { reminderStatusLine } from '@/lib/aerd-reminders';
+describe('reminder status line', () => {
+  const ok = { ok: true as const, scheduled: 3, at: '' };
+  it('says what is actually true', () => {
+    expect(reminderStatusLine(false, true, { native: true, permission: 'granted', last: ok }, '09:00')).toBe('Reminder is off.');
+    expect(reminderStatusLine(true, true, { native: true, permission: 'granted', last: ok }, '09:00')).toBe('On and set for 09:00 on this phone.');
+    expect(reminderStatusLine(true, true, { native: true, permission: 'denied', last: ok }, '09:00')).toMatch(/^Blocked by phone settings/);
+    expect(reminderStatusLine(true, true, { native: true, permission: 'unknown', last: ok }, '09:00')).toMatch(/^Could not be checked/);
+    expect(reminderStatusLine(true, true, { native: true, permission: 'granted', last: { ok: false, reason: 'error', message: 'x', at: '' } }, '09:00')).toMatch(/^Could not be set/);
+    expect(reminderStatusLine(true, true, { native: false, permission: 'prompt', last: null }, '09:00')).toMatch(/^On while HivesDaily is open/);
+  });
+});

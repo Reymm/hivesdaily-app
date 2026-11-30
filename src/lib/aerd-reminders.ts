@@ -38,11 +38,20 @@ export function planReminders(treatments: Treatment[], now = new Date(), languag
   return out;
 }
 
-async function native() {
+/** Most reminders kept waiting on the phone at once (iOS keeps 64; leave room). */
+export const MAX_PENDING = 60;
+
+/**
+ * The plugin is returned inside a plain object on purpose. A Capacitor plugin is a Proxy that answers every
+ * property, `then` included, so resolving a promise with it (await, or returning it from an async function)
+ * treats it as a thenable and can hang forever. Only ever call its methods; never await the proxy itself.
+ */
+type LN = typeof import('@capacitor/local-notifications').LocalNotifications;
+async function native(): Promise<{ LN: LN } | null> {
   const { Capacitor } = await import('@capacitor/core');
   if (!Capacitor.isNativePlatform()) return null;
-  const { LocalNotifications } = await import('@capacitor/local-notifications');
-  return LocalNotifications;
+  const mod = await import('@capacitor/local-notifications');
+  return { LN: mod.LocalNotifications };
 }
 export async function isNativeApp() { try { const { Capacitor } = await import('@capacitor/core'); return Capacitor.isNativePlatform(); } catch { return false; } }
 
@@ -54,47 +63,122 @@ function withTimeout<T>(p:Promise<T>,ms=BRIDGE_TIMEOUT_MS):Promise<T> {
 /** Ask in context; shows the plain sentence first. Returns true when allowed. */
 export async function askNativePermission(language: ReadingLanguage = 'en-CA'): Promise<boolean> {
  try {
-  const LN = await withTimeout(native()); if (!LN) return false;
-  if ((await withTimeout(LN.checkPermissions())).display === 'granted') return true;
+  const n = await withTimeout(native()); if (!n) return false;
+  if ((await withTimeout(n.LN.checkPermissions())).display === 'granted') return true;
   try { const { toast } = await import('sonner'); toast.info(translate(PERMISSION_LINE, language)); } catch { /* note only */ }
-  return (await withTimeout(LN.requestPermissions())).display === 'granted';
+  return (await withTimeout(n.LN.requestPermissions())).display === 'granted';
  } catch { return false; }
 }
 
-export type NativePermissionState = 'granted' | 'denied' | 'unknown';
+/** granted: allowed. denied: blocked in phone settings. prompt: never asked. unknown: could not be checked. web: not the phone app. */
+export type NativePermissionState = 'granted' | 'denied' | 'prompt' | 'unknown' | 'web';
 /** Current notification state for the app, without asking. Never hangs. */
 export async function nativePermissionState(): Promise<NativePermissionState> {
  try {
-  const LN = await withTimeout(native()); if (!LN) return 'unknown';
-  const s = (await withTimeout(LN.checkPermissions())).display;
-  return s === 'granted' ? 'granted' : s === 'denied' ? 'denied' : 'unknown';
+  const n = await withTimeout(native()); if (!n) return 'web';
+  const s = (await withTimeout(n.LN.checkPermissions())).display;
+  return s === 'granted' ? 'granted' : s === 'denied' ? 'denied' : s.startsWith('prompt') ? 'prompt' : 'unknown';
  } catch { return 'unknown'; }
+}
+/** How many reminders are waiting on the phone, or null when it cannot be read (or on the web). */
+export async function pendingReminderCount(): Promise<number | null> {
+ try { const n = await withTimeout(native()); if (!n) return null; return (await withTimeout(n.LN.getPending())).notifications.length; }
+ catch { return null; }
 }
 /** One notification, one minute out, through the same native path as real reminders. */
 export async function sendTestReminder(): Promise<boolean> {
  try {
-  const LN = await withTimeout(native()); if (!LN) return false;
-  if ((await withTimeout(LN.checkPermissions())).display !== 'granted') return false;
+  const n = await withTimeout(native()); if (!n) return false;
+  if ((await withTimeout(n.LN.checkPermissions())).display !== 'granted') return false;
   const at = new Date(Date.now() + 60_000);
-  await withTimeout(LN.schedule({ notifications: [{ id: 999001, title: 'HivesDaily', body: 'This is your test reminder.', schedule: { at, allowWhileIdle: true } }] }));
+  await withTimeout(n.LN.schedule({ notifications: [{ id: 999001, title: 'HivesDaily', body: 'This is your test reminder.', schedule: { at, allowWhileIdle: true } }] }));
   return true;
  } catch { return false; }
 }
 
-/** Replace every scheduled reminder with the current plan. No prompt here. */
-export async function syncNativeReminders(treatments: Treatment[], language: ReadingLanguage = 'en-CA') {
-  const LN = await native(); if (!LN) return;
-  if ((await LN.checkPermissions()).display !== 'granted') return;
-  const pending = await LN.getPending();
-  if (pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
-  const plan = planReminders(treatments, new Date(), language);
-  if (!plan.length) return;
-  const notifications: LocalNotificationSchema[] = [];
-  for (const p of plan) {
-    if (p.daily) notifications.push({id:p.id,title:'HivesDaily',body:p.title,schedule:{on:p.daily,allowWhileIdle:true}});
-    else if (p.at) notifications.push({id:p.id,title:'HivesDaily',body:p.title,schedule:{at:p.at,allowWhileIdle:true}});
+/** Next time a planned reminder fires, for ordering. Daily reminders fire at their next clock time. */
+export function nextFire(p: PlannedReminder, now = new Date()): number {
+  if (p.at) return p.at.getTime();
+  const d = new Date(now); d.setHours(p.daily?.hour ?? 9, p.daily?.minute ?? 0, 0, 0);
+  if (d <= now) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+/** Soonest first, at most MAX_PENDING. */
+export function capReminders(plan: PlannedReminder[], now = new Date(), max = MAX_PENDING): PlannedReminder[] {
+  return [...plan].sort((a, b) => nextFire(a, now) - nextFire(b, now)).slice(0, max);
+}
+
+/** One profile's treatments, with ids kept apart so two profiles never share a reminder (hashId of the treatment id). */
+export function profileReminderTreatments(p: { id: string; treatments: Treatment[] }): Treatment[] {
+  return p.treatments;
+}
+/** Every profile on this phone keeps its reminders; switching the active profile changes nothing here. */
+export function planAllProfiles(profiles: { id: string; treatments: Treatment[]; readingLanguage?: ReadingLanguage | undefined }[], now = new Date(), language?: ReadingLanguage): PlannedReminder[] {
+  return capReminders(profiles.flatMap(p => planReminders(profileReminderTreatments(p), now, language ?? p.readingLanguage ?? 'en-CA')), now);
+}
+
+export type ReminderSync =
+  | { ok: true; scheduled: number; at: string }
+  | { ok: false; reason: 'web' | 'blocked' | 'error'; message: string; at: string };
+export const REMINDER_EVENT = 'hives-reminders-changed';
+let lastSync: ReminderSync | null = null;
+/** The latest scheduling result, so screens can say what is actually true. */
+export function lastReminderSync() { return lastSync; }
+function record(r: ReminderSync) { lastSync = r; try { window.dispatchEvent(new Event(REMINDER_EVENT)); } catch { /* not in a browser */ } return r; }
+
+let chain: Promise<unknown> = Promise.resolve();
+/**
+ * Replace every scheduled reminder with the current plan for all profiles. Runs one at a time, cancels
+ * everything pending before scheduling, so rescheduling replaces and never stacks. When there is something
+ * to schedule and the phone has never been asked (for example treatments restored from a backup), asks once.
+ * Returns what happened; never resolves to a silent false.
+ */
+export function syncNativeReminders(profiles: Parameters<typeof planAllProfiles>[0], language?: ReadingLanguage): Promise<ReminderSync> {
+  const run = chain.then(() => syncOnce(profiles, language));
+  chain = run.catch(() => undefined);
+  return run;
+}
+async function syncOnce(profiles: Parameters<typeof planAllProfiles>[0], language?: ReadingLanguage): Promise<ReminderSync> {
+  const at = new Date().toISOString();
+  try {
+    const n = await withTimeout(native());
+    if (!n) return record({ ok: false, reason: 'web', message: 'Phone reminders only run in the phone app.', at });
+    const plan = planAllProfiles(profiles, new Date(), language);
+    let display = (await withTimeout(n.LN.checkPermissions())).display;
+    if (display !== 'granted' && plan.length && display.startsWith('prompt')) display = (await withTimeout(n.LN.requestPermissions(), 60_000)).display;
+    const pending = await withTimeout(n.LN.getPending());
+    if (pending.notifications.length) await withTimeout(n.LN.cancel({ notifications: pending.notifications.map(x => ({ id: x.id })) }));
+    if (!plan.length) return record({ ok: true, scheduled: 0, at });
+    if (display !== 'granted') return record({ ok: false, reason: 'blocked', message: 'Notifications are off for HivesDaily in your phone Settings.', at });
+    const notifications: LocalNotificationSchema[] = plan.map(p => p.daily
+      ? { id: p.id, title: 'HivesDaily', body: p.title, schedule: { on: p.daily, allowWhileIdle: true } }
+      : { id: p.id, title: 'HivesDaily', body: p.title, schedule: { at: p.at!, allowWhileIdle: true } });
+    await withTimeout(n.LN.schedule({ notifications }));
+    return record({ ok: true, scheduled: notifications.length, at });
+  } catch (e) {
+    const msg = e instanceof Error && e.message === 'bridge-timeout' ? 'The phone did not answer in time.' : e instanceof Error && e.message ? e.message : 'Reminders could not be set.';
+    return record({ ok: false, reason: 'error', message: msg, at });
   }
-  await LN.schedule({ notifications });
+}
+/** Cancel every waiting reminder, for example after everything on this phone is deleted. */
+export async function cancelAllReminders(): Promise<void> {
+  const n = await withTimeout(native()); if (!n) return;
+  const pending = await withTimeout(n.LN.getPending());
+  if (pending.notifications.length) await withTimeout(n.LN.cancel({ notifications: pending.notifications.map(x => ({ id: x.id })) }));
+  record({ ok: true, scheduled: 0, at: new Date().toISOString() });
+}
+
+/** One plain sentence under a reminder switch saying what is actually true. */
+export function reminderStatusLine(on: boolean, usable: boolean, s: { native: boolean | null; permission: NativePermissionState | 'checking'; last: ReminderSync | null }, time: string): string {
+  if (!usable) return 'Use log only treatments have no reminder.';
+  if (!on) return 'Reminder is off.';
+  if (s.native === null || s.permission === 'checking') return 'Checking reminders…';
+  if (!s.native) return 'On while HivesDaily is open in this browser. Use Add to calendar to be reminded when it is closed.';
+  if (s.permission === 'denied' || (s.last && !s.last.ok && s.last.reason === 'blocked')) return 'Blocked by phone settings. Turn on notifications for HivesDaily in your phone Settings.';
+  if (s.last && !s.last.ok && s.last.reason === 'error') return 'Could not be set on this phone. Open Reminder check in Settings to try again.';
+  if (s.permission === 'unknown') return 'Could not be checked. Open Reminder check in Settings to try again.';
+  if (s.permission === 'prompt') return 'Waiting for your permission to send notifications.';
+  return `On and set for ${time} on this phone.`;
 }
 
 /** Calendar file for the next dose with an alert at the reminder time. */
