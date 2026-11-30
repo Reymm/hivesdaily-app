@@ -1,6 +1,6 @@
 // RevenueCat supporter purchases. Native apps only; every function is a quiet no-op on the web.
-// Product IDs for later wiring: com.hivesdaily.app.supporter.monthly / com.hivesdaily.app.supporter.tier499 / com.hivesdaily.app.supporter.tier999. Empty for v1: purchases safely inert.
-export const RC_KEYS = { ios: '', android: '' } as const;
+// Product IDs for later wiring: com.hivesdaily.app.supporter.monthly / com.hivesdaily.app.supporter.tier499 / com.hivesdaily.app.supporter.tier999. HivesDaily's own RevenueCat public keys; buying stays closed while SUPPORTER_OPEN is false.
+export const RC_KEYS = { ios: 'appl_qCaUMnbBQCZrRzHcHCmWStuJrod', android: 'goog_asWLVANkqcvkNKgTBNqZafPXCaG' } as const;
 export const TIER_PACKAGES: Record<string, string> = { '1.99': '', '4.99': '', '9.99': '' };
 export const ENTITLEMENT = 'supporter';
 let ready: Promise<typeof import('@revenuecat/purchases-capacitor').Purchases | null> | null = null;

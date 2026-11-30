@@ -95,9 +95,9 @@ describe('Supporter mentions elsewhere in the app', () => {
 import { WEB_SUPPORT_LINKS, SUPPORTER_OPEN } from '@/components/aerd/extras';
 import { RC_KEYS } from '@/lib/aerd-purchases';
 describe('v1 supporter gate', () => {
-  it('has no store keys, no payment links, and sign ups closed', () => {
+  it('uses HivesDaily RevenueCat keys only, no payment links, and sign ups closed', () => {
     expect(SUPPORTER_OPEN).toBe(false);
     expect(Object.values(WEB_SUPPORT_LINKS).every(v => v === '')).toBe(true);
-    expect(RC_KEYS).toEqual({ ios: '', android: '' });
+    expect(RC_KEYS).toEqual({ ios: 'appl_qCaUMnbBQCZrRzHcHCmWStuJrod', android: 'goog_asWLVANkqcvkNKgTBNqZafPXCaG' });
   });
 });
