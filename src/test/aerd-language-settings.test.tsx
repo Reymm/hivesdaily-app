@@ -54,7 +54,8 @@ describe('language choices (Canadian French)', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, active: profile.id, profiles: [profile] }));
     mount(true);
     expect(screen.getByRole('heading', { name: 'Tes réglages' })).toBeInTheDocument();
-    expect(screen.getByText('Brinsupri n’est pas encore approuvé au Canada. Le reste de HivesDaily fonctionne de la même façon ici, parce que les soins quotidiens en sont le cœur.')).toBeInTheDocument();
+    expect(screen.getAllByText('Approuvé aux États-Unis, et approuvé par Santé Canada en juillet 2026 pour les adultes dont l’urticaire chronique reste active malgré les antihistaminiques. Une approbation n’est pas une couverture; demande à ton spécialiste s’il t’est accessible.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Approuvé pour l’urticaire chronique ici. Demande à ton spécialiste s’il te convient et comment il est couvert.').length).toBeGreaterThan(0);
     expect(screen.getAllByText('911.').length).toBeGreaterThan(0);
     expect(screen.getAllByText('988 Suicide Crisis Helpline : appelle ou texte le 988, gratuit, 24 heures.').length).toBeGreaterThan(0);
   });

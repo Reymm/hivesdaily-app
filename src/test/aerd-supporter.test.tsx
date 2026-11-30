@@ -38,11 +38,12 @@ describe('HivesDaily Supporter screen', () => {
     withRouter(<SupporterScreen />);
     expect(screen.getByRole('heading', { name: 'HivesDaily Supporter' })).toBeInTheDocument();
     for (const line of [
-      'HivesDaily is free, and it will stay free. It was built with the bronchiectasis community, for people who manage airway clearance, nebulisers, and flare ups every day and had no daily app of their own.',
+      'HivesDaily is free, and it will stay free. It was built with the chronic hives community, for people who live with itch, hives and swelling every day and had no daily app of their own.',
       'If the app helps you, you will be able to support it for $1.99, $4.99 or $9.99 a month. Support keeps HivesDaily running and growing, and it helps build the next free app for the next group that has been overlooked.',
       'And if you never pay a cent, nothing changes. The app is yours either way.',
     ]) expect(screen.getByText(line)).toBeInTheDocument();
-    expect(screen.getByText(/Thank you\./).closest('p')).toHaveTextContent('Matt');
+    expect(screen.getByText('Thank you.')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Matt/);
     expect(screen.getByRole('button', { name: 'Become a supporter' })).toBeInTheDocument();
   });
 
