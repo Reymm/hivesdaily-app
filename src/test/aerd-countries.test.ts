@@ -85,6 +85,6 @@ describe('country facts and safety rules', () => {
     expect(next.consentEvents?.[1]?.country).toBe('IE');
   });
   it('links only public HivesDaily community resources', () => {
-    expect(researchResources.map(r=>r.url_or_null)).toEqual(['https://www.bronchandntm.org','https://worldbronchiectasisday.org']);
+    expect(researchResources.map(r=>r.url_or_null)).toEqual(['https://www.aafa.org/hives/','https://www.urticariaday.org']);
   });
 });

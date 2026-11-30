@@ -21,6 +21,10 @@ export const SOURCES = {
  rhapsidoAu: 'https://www.tga.gov.au/resources/auspmd/rhapsido-remibrutinib',
  diet: 'https://www.medicaljournals.se/acta/content/abstract/10.2340/00015555-3015',
  nsaid: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4127533/',
+ angioedema: 'https://www.nhs.uk/conditions/angioedema/',
+ dermnet: 'https://dermnetnz.org/topics/chronic-urticaria',
+ bad: 'https://www.bad.org.uk/pils/urticaria-and-angioedema/',
+ dermographism: 'https://dermnetnz.org/topics/dermographism',
 };
 export const SOURCE_TITLES: Record<string, string> = {
  guideline: 'International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)',
@@ -34,6 +38,10 @@ export const SOURCE_TITLES: Record<string, string> = {
  rhapsidoAu: 'TGA — Rhapsido (remibrutinib) product information, Australia (May 2026)',
  diet: 'Effect of diet in chronic spontaneous urticaria: a systematic review, Acta Dermato-Venereologica',
  nsaid: 'The incidence of reactions to NSAID painkillers in people with chronic urticaria (PMC)',
+ angioedema: 'NHS — angioedema',
+ dermnet: 'DermNet — chronic urticaria',
+ bad: 'British Association of Dermatologists — urticaria and angioedema patient leaflet',
+ dermographism: 'DermNet — dermographism',
 };
 
 /** One daily check in field. Stored as the picked option index, in this order. */
@@ -104,11 +112,12 @@ export type Preset = typeof PRESETS[number];
 
 /** Myth and fact cards. Each has a named source; no content from the sister apps carries across. */
 export const MYTHS: [string, string, string, string, string][] = [
- ['MYTH', '“Brinsupri replaces my other treatments.”', 'Brinsupri sits on top of standard care. It does not replace airway clearance, nebulised treatments, inhalers or antibiotics your team prescribed.', 'Insmed — Brinsupri approval; BTS guideline', SOURCES.brinsupriUs],
- ['MYTH', '“If I feel fine, I can skip clearance.”', 'Airway clearance is the cornerstone of daily care. Guidance is that everyone with bronchiectasis is taught a method by a respiratory physiotherapist, usually 15 to 30 minutes, 2 or 3 times a day. Ask your team what fits you.', 'BMJ Best Practice summary of BTS guidance', SOURCES.bmj],
- ['FACT', 'Sputum colour is information.', 'Colour is one of the most useful signs you can watch at home. Researchers built a symptom diary that tracks it every day, because it changes when a flare up starts.', 'Artaraz et al., Respiratory Research 2020', SOURCES.best],
- ['FACT', 'A flare up usually means about 14 days of antibiotics.', 'Antibiotics for a flare up are usually chosen from your past sputum results and run for about 14 days. Finishing the course matters. A bad flare up can need hospital care.', 'BTS guideline', SOURCES.bts],
- ['FACT', 'Long term antibiotics need checks first.', 'Before a long term macrolide such as azithromycin starts, doctors rule out NTM infection and check the heart tracing and hearing, because these medicines can affect both.', 'BTS guideline', SOURCES.bts],
+ ['MYTH', '“Chronic hives must be an allergy to something I eat.”', 'In chronic hives the cause is inside the immune system, not a single food. Allergy tests rarely find a cause, and cutting out lots of foods rarely helps.', 'International urticaria guideline (2022)', SOURCES.guideline],
+ ['MYTH', '“Four antihistamines a day is an overdose.”', 'When your doctor prescribes it, up to four times the standard dose of a second generation antihistamine is the recommended next step for chronic hives. Never raise it on your own.', 'International urticaria guideline (2022)', SOURCES.guideline],
+ ['MYTH', '“Hives are contagious.”', 'Chronic hives cannot be passed to anyone else by touch or any other way.', 'DermNet — chronic urticaria', SOURCES.dermnet],
+ ['FACT', 'For many people, chronic hives settle in time.', 'Roughly 30 to 50 in 100 people are clear within three years, and about 40 to 70 in 100 after five years. Nobody can promise when.', 'DermNet — chronic urticaria', SOURCES.dermnet],
+ ['FACT', 'Throat or tongue swelling is an emergency.', 'Swelling of the tongue or throat, or trouble breathing or swallowing, needs emergency care now. Call your emergency number.', 'NHS — angioedema', SOURCES.angioedema],
+ ['FACT', 'Some painkillers can make hives worse.', 'Aspirin, ibuprofen and other NSAID painkillers can flare hives in some people. Ask a pharmacist which painkiller suits you.', 'British Association of Dermatologists', SOURCES.bad],
 ];
 
 /** Eat and drink: short Learn style cards. Two are general information only, flagged TO VERIFY in the build report. */

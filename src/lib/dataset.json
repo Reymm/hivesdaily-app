@@ -2,129 +2,159 @@
  "education": [
   {
    "id": "edu-01",
-   "title_plain": "What bronchiectasis is, and the vicious cycle",
-   "summary_patient_friendly": "Bronchiectasis means the airways in the lungs have become widened and damaged for good. Healthy airways clear mucus on their own. Damaged airways cannot, so mucus sits in the lungs, germs grow in it, and infection follows infection. Each infection damages the airways a little more. Doctors call that loop the vicious cycle, and breaking it is the whole point of daily care. HivesDaily is built for bronchiectasis that is not caused by cystic fibrosis.",
+   "title_plain": "What chronic hives are",
+   "summary_patient_friendly": "Chronic hives, called chronic spontaneous urticaria (CSU) by doctors, means itchy raised welts (wheals), swelling, or both, that keep coming back for more than six weeks without a clear outside cause. The welts come from mast cells, immune cells in the skin that release histamine and other chemicals. In chronic hives the mast cells are too easy to set off. It is not an allergy to one food or one thing. For about half of people, the immune system makes antibodies that switch on their own mast cells, which is why doctors call it partly autoimmune. It is not contagious and it is not caused by anything you did.",
    "evidence_type": "guideline summary",
-   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "limitations": "Explains the current understanding. The autoimmune link is found in about half of people tested; tests are not needed for everyone.",
    "publication_or_update_date": null,
-   "source_name": "British Thoracic Society — guideline for bronchiectasis in adults",
-   "source_url": "https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults"
+   "source_name": "DermNet — chronic urticaria",
+   "source_url": "https://dermnetnz.org/topics/chronic-urticaria"
   },
   {
    "id": "edu-02",
-   "title_plain": "Airway clearance, the cornerstone",
-   "summary_patient_friendly": "Everyone with bronchiectasis should be taught a clearance method by a respiratory physiotherapist. Common methods are the active cycle of breathing, autogenic drainage, postural drainage, handheld oscillating devices such as Acapella and Flutter, and exercise. Sessions usually run 15 to 30 minutes, 2 or 3 times a day. Clearance is the treatment people most often skip on bad days, and it matters most then.",
+   "title_plain": "Chronic hives or hives that come and go?",
+   "summary_patient_friendly": "Hives that last less than six weeks are called acute. They are very common, often follow an infection, and usually settle on their own. When hives keep coming back for more than six weeks, they are called chronic. Chronic hives are spontaneous when they appear without a set trigger, and inducible when something specific sets them off, such as scratching, pressure, cold or heat. Some people have both kinds. The six week line matters because the tests and treatment plan are different.",
    "evidence_type": "guideline summary",
-   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "limitations": "Definitions from the international guideline. Your doctor decides which type you have.",
    "publication_or_update_date": null,
-   "source_name": "BMJ Best Practice summary of BTS guidance",
-   "source_url": "https://bestpractice.bmj.com/topics/en-us/1007"
+   "source_name": "International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)",
+   "source_url": "https://pubmed.ncbi.nlm.nih.gov/34536239/"
   },
   {
    "id": "edu-03",
-   "title_plain": "Sputum colour, what it tells you",
-   "summary_patient_friendly": "Colour is one of the most useful signs you can watch at home. Researchers use a colour scale that runs from clear to dark green, with blood as its own flag. Darker sputum can mean more infection in the airways. A change from your usual colour, along with more sputum or more cough, is worth noting. Coughing up blood needs urgent care.",
-   "evidence_type": "study",
-   "limitations": "A small study at one specialist centre that built a symptom diary. Used here only as background for why colour is tracked.",
-   "publication_or_update_date": "2020-01",
-   "source_name": "Artaraz et al. — BEST symptom diary paper, Respiratory Research (2020)",
-   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6958700/"
+   "title_plain": "Why antihistamines, and why up to four times the dose",
+   "summary_patient_friendly": "Histamine causes most of the itch and the welts, so a daily second generation antihistamine is the first step for everyone. These are the newer, less drowsy kinds, such as cetirizine, fexofenadine or bilastine. Taking it every day, not only on bad days, works better. If the standard dose is not enough after a few weeks, the international guideline says your doctor can raise it up to four times the standard dose. That is a normal, recommended step for chronic hives, not an overdose. Do not raise your dose on your own; agree the plan with your doctor.",
+   "evidence_type": "guideline recommendation",
+   "limitations": "Higher doses are recommended by the guideline but are off label in many countries. Your prescriber sets your dose.",
+   "publication_or_update_date": null,
+   "source_name": "International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)",
+   "source_url": "https://pubmed.ncbi.nlm.nih.gov/34536239/"
   },
   {
    "id": "edu-04",
-   "title_plain": "Flare ups: spotting one, the course, and when hospital is right",
-   "summary_patient_friendly": "A flare up means more cough, more sputum, a change in sputum colour, or more breathlessness, sometimes with fever or coughing up blood. The international definition is three or more symptoms worse for at least 48 hours, needing a change in treatment. A flare up usually means a course of antibiotics, often 14 days, chosen from your past sputum results. A bad flare up means hospital. Follow your personal action plan and contact your care team if you do not have one.",
+   "title_plain": "The treatment ladder",
+   "summary_patient_friendly": "Specialists follow steps. Step 1: a daily second generation antihistamine at the standard dose. Step 2: if that is not enough, raise the antihistamine up to four times the dose. Step 3: if hives are still active, add omalizumab (Xolair), an injection every 4 weeks. Step 4: if that is still not enough, ciclosporin may be tried, with regular checks. Newer medicines such as dupilumab (Dupixent) and remibrutinib (Rhapsido) are now approved in some countries for hives that stay active despite antihistamines. Short steroid courses are kept for bad flares only. Your weekly hive score helps your doctor see whether a step is working.",
    "evidence_type": "guideline summary",
-   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "limitations": "The guideline order as published in 2022; newer approvals since then vary by country. Your specialist decides what fits you.",
    "publication_or_update_date": null,
-   "source_name": "British Thoracic Society — guideline for bronchiectasis in adults",
-   "source_url": "https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults"
+   "source_name": "International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)",
+   "source_url": "https://pubmed.ncbi.nlm.nih.gov/34536239/"
   },
   {
    "id": "edu-05",
-   "title_plain": "Brinsupri: what it is, how it works, and the trial results",
-   "summary_patient_friendly": "Brinsupri (brensocatib) is a pill taken once a day. It is the first medicine approved to treat bronchiectasis itself rather than only its infections. It blocks an enzyme called DPP1, which turns down the airway inflammation that drives the damage. In the ASPEN trial, people on Brinsupri had about 21 percent fewer flare ups a year at 10 mg and about 19 percent fewer at 25 mg than people on placebo, and their first flare up came later. It sits on top of standard care and does not replace it. More medicines like it are in trials. Approval differs by country: see the facts for your country.",
-   "evidence_type": "regulatory approval",
-   "limitations": "Trial averages, not a promise for any one person. Approval and funding differ by country.",
-   "publication_or_update_date": "2025-08",
-   "source_name": "Insmed — Brinsupri FDA approval, Aug 12, 2025",
-   "source_url": "https://www.drugs.com/newdrugs/fda-approves-brinsupri-brensocatib-non-cystic-fibrosis-bronchiectasis-6592.html"
+   "title_plain": "Xolair, Dupixent and Rhapsido explained",
+   "summary_patient_friendly": "Xolair (omalizumab) is an injection every 4 weeks that lowers IgE, an antibody that helps switch on mast cells. It is the guideline next step after high dose antihistamines. Dupixent (dupilumab) is an injection every 2 weeks that blocks two signals, IL-4 and IL-13, involved in allergic type inflammation; the United States approved it for chronic hives in April 2025. Rhapsido (remibrutinib) is a tablet taken twice a day that blocks BTK, an enzyme inside mast cells, so they release less histamine; the United States approved it in September 2025. None of these is a cure. They calm the hives while you take them. Where each is approved and covered differs by country.",
+   "evidence_type": "regulatory approval and guideline",
+   "limitations": "Approval dates are from the makers’ and regulators’ announcements. Approval is not the same as coverage. See Meds for the status where you live.",
+   "publication_or_update_date": null,
+   "source_name": "Regeneron — Dupixent FDA approval for chronic spontaneous urticaria, Apr 18, 2025",
+   "source_url": "https://investor.regeneron.com/news-releases/news-release-details/dupixentr-dupilumab-approved-us-first-new-targeted-therapy-over"
   },
   {
    "id": "edu-06",
-   "title_plain": "Long term antibiotics, and why the checks come first",
-   "summary_patient_friendly": "For people with frequent flare ups, commonly three or more a year, a low dose macrolide such as azithromycin or erythromycin can be taken long term to cut flare ups. Before starting, doctors rule out NTM infection and check the heart tracing and hearing, because macrolides can affect both.",
-   "evidence_type": "guideline summary",
-   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "title_plain": "Swelling (angioedema) and when it is an emergency",
+   "summary_patient_friendly": "About half of people with chronic hives also get deeper swelling called angioedema, often of the lips, eyelids, hands or feet. It can feel tight or painful more than itchy, and usually goes down within a day or two. Swelling of the tongue or throat, trouble breathing or swallowing, or a tight throat is an emergency: call your emergency number now. If you get swelling without any welts, tell your doctor, especially if you take a blood pressure medicine called an ACE inhibitor, because that kind of swelling has different causes and needs different care.",
+   "evidence_type": "health service guidance",
+   "limitations": "Emergency signs are from NHS guidance. If in doubt, call emergency services. HivesDaily cannot judge how serious a swelling is.",
    "publication_or_update_date": null,
-   "source_name": "British Thoracic Society — guideline for bronchiectasis in adults",
-   "source_url": "https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults"
+   "source_name": "NHS — angioedema",
+   "source_url": "https://www.nhs.uk/conditions/angioedema/"
   },
   {
    "id": "edu-07",
-   "title_plain": "Nebulised saline and inhaled antibiotics",
-   "summary_patient_friendly": "Nebulised saline, normal or hypertonic at 3 to 7 percent, thins mucus when clearance alone is not enough, often after a bronchodilator. For people with Pseudomonas living in their lungs long term and frequent flare ups, specialists may prescribe a nebulised antibiotic such as colistin, gentamicin, tobramycin or aztreonam, often in on and off cycles. These are specialist led and never self started.",
-   "evidence_type": "guideline summary",
-   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "title_plain": "Triggers: what provokes hives, and what is myth",
+   "summary_patient_friendly": "In chronic hives, the cause is inside the immune system, so a single trigger is rarely the whole story. Some things can make hives worse for some people: heat, sweating, tight clothes or pressure on the skin, alcohol, infections, stress, and painkillers such as aspirin and ibuprofen (NSAIDs). Myths: chronic hives are rarely caused by a single food allergy, and allergy skin tests usually do not find a cause. Cutting out lots of foods without a plan rarely helps and can harm your diet. Ticking possible triggers in your check in can show your own pattern over time.",
+   "evidence_type": "guideline summary and patient leaflet",
+   "limitations": "Trigger lists come from guidance; what affects you is individual. A tick in the app is your own note, not proof of a cause.",
    "publication_or_update_date": null,
-   "source_name": "British Thoracic Society — guideline for bronchiectasis in adults",
-   "source_url": "https://brit-thoracic.org.uk/document-library/guidelines/bronchiectasis/bts-guideline-for-bronchiectasis-in-adults"
+   "source_name": "British Association of Dermatologists — urticaria and angioedema patient leaflet",
+   "source_url": "https://www.bad.org.uk/pils/urticaria-and-angioedema/"
   },
   {
    "id": "edu-08",
-   "title_plain": "Vaccines as part of standard care",
-   "summary_patient_friendly": "Yearly flu, pneumococcal and COVID vaccines are part of standard care for bronchiectasis. Schedules differ between countries, so ask your GP or care team which vaccines are due for you.",
-   "evidence_type": "guideline summary",
-   "limitations": "Vaccine schedules differ by country and are not listed here until checked per country.",
+   "title_plain": "The low histamine diet question",
+   "summary_patient_friendly": "Some people try a low histamine or low pseudoallergen diet. A systematic review found a small number of studies, mostly small and without proper comparison groups, where some people improved. The evidence is limited and the results are mixed. The guideline does not recommend these diets for everyone. If you want to try one, do it for a short, set time with a doctor or dietitian, and keep logging so you can see whether it actually changes your score. Do not cut out foods long term without a plan.",
+   "evidence_type": "systematic review",
+   "limitations": "Small studies of varying quality. Results may not apply to you.",
    "publication_or_update_date": null,
-   "source_name": "BMJ Best Practice — bronchiectasis management approach",
-   "source_url": "https://bestpractice.bmj.com/topics/en-us/1007"
+   "source_name": "Effect of diet in chronic spontaneous urticaria: a systematic review, Acta Dermato-Venereologica",
+   "source_url": "https://www.medicaljournals.se/acta/content/abstract/10.2340/00015555-3015"
   },
   {
    "id": "edu-09",
-   "title_plain": "Tiredness, sleep and broken nights",
-   "summary_patient_friendly": "Tiredness that does not match how the day looked is common, and fatigue is one of the symptoms the research diaries track for a reason. Coughing at night can break sleep. Tracking your energy each day helps you and your team see patterns, including when tiredness is an early sign of a flare up.",
-   "evidence_type": "study",
-   "limitations": "Background for why energy is tracked; not a treatment for tiredness.",
-   "publication_or_update_date": "2020-01",
-   "source_name": "Artaraz et al. — BEST symptom diary paper, Respiratory Research (2020)",
-   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6958700/"
+   "title_plain": "Itch and sleep",
+   "summary_patient_friendly": "Itch is often worse in the evening and at night, and broken sleep makes the next day harder. Things that may help: taking your antihistamine as prescribed (your doctor may suggest when), keeping the bedroom cool, loose cotton clothing, a cool shower or a fragrance free moisturiser, and keeping nails short. Try not to scratch hard, because rubbing and pressure can bring up more welts. If itch keeps waking you, that is useful information for your doctor; the sleep question in your check in tracks it.",
+   "evidence_type": "patient guidance",
+   "limitations": "General comfort measures from patient guidance; they ease symptoms but do not treat the cause.",
+   "publication_or_update_date": null,
+   "source_name": "NHS — hives",
+   "source_url": "https://www.nhs.uk/conditions/hives/"
   },
   {
    "id": "edu-10",
-   "title_plain": "Explaining bronchiectasis to people who have never heard of it",
-   "summary_patient_friendly": "Try something like this: My airways are damaged, so mucus gets stuck and infections take hold easily. I clear my chest every day to keep it that way. It is not contagious and it is not a smoker’s cough. Some days I cough a lot or need to rest, and that is part of managing it. The Bronchiectasis and NTM Association has more ways to explain it.",
-   "evidence_type": "patient organisation",
-   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "title_plain": "Skin writing (dermographism) and pressure hives",
+   "summary_patient_friendly": "Some people get a raised itchy line wherever the skin is stroked or scratched. This is called dermographism, or skin writing, and it is the most common inducible type of hives. It usually comes up within minutes and fades within an hour. Delayed pressure hives are different: deep, sore swelling appears hours after pressure from a bag strap, tight waistband, or standing for a long time. Both can happen alongside chronic spontaneous hives. Antihistamines help many people, and avoiding firm rubbing and tight clothing can reduce flares.",
+   "evidence_type": "clinical reference",
+   "limitations": "A summary of how these types are described; your doctor can test for them in clinic.",
    "publication_or_update_date": null,
-   "source_name": "Bronchiectasis and NTM Association",
-   "source_url": "https://www.bronchandntm.org"
+   "source_name": "DermNet — dermographism",
+   "source_url": "https://dermnetnz.org/topics/dermographism"
   },
   {
    "id": "edu-11",
-   "title_plain": "Sinus trouble alongside bronchiectasis",
-   "summary_patient_friendly": "Chronic sinus trouble is common alongside bronchiectasis, but it is a companion condition, not bronchiectasis itself. If your nose or sinuses bother you, ask your care team. They can check it and suggest what fits you.",
+   "title_plain": "Hives and stress",
+   "summary_patient_friendly": "Many people notice their hives get worse during stressful times, and living with chronic itch is itself stressful. Stress does not cause chronic hives on its own, and it is not your fault. It can be one of several things that make a flare more likely. Looking after sleep, asking for support, and talking with your doctor about how hives affect your mood all count as care. If your mood is low, the low mood section has support lines for your country.",
    "evidence_type": "guideline summary",
-   "limitations": "General information for people living with bronchiectasis. Your own care team decides what fits you.",
+   "limitations": "The link between stress and flares is reported by many patients and guidance, but how much it matters differs between people.",
    "publication_or_update_date": null,
-   "source_name": "BMJ Best Practice — bronchiectasis management approach",
-   "source_url": "https://bestpractice.bmj.com/topics/en-us/1007"
+   "source_name": "International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)",
+   "source_url": "https://pubmed.ncbi.nlm.nih.gov/34536239/"
+  },
+  {
+   "id": "edu-12",
+   "title_plain": "Will it go away?",
+   "summary_patient_friendly": "For many people, chronic hives do settle. One summary of studies says roughly 30 to 50 out of every 100 people are clear within three years, and about 40 to 70 out of 100 after five years. Some people have hives for longer, and they can come back after a quiet spell. Nobody can promise when yours will settle. Treatment can keep hives under control while you wait, and keeping a steady record helps you and your doctor see progress.",
+   "evidence_type": "clinical reference",
+   "limitations": "Figures from groups of patients; they cannot predict what happens for one person.",
+   "publication_or_update_date": null,
+   "source_name": "DermNet — chronic urticaria",
+   "source_url": "https://dermnetnz.org/topics/chronic-urticaria"
+  },
+  {
+   "id": "edu-13",
+   "title_plain": "Pregnancy and hives: talk to your doctor",
+   "summary_patient_friendly": "If you are pregnant, planning a pregnancy or breastfeeding, talk to your doctor before you start, stop or change any hives medicine. Hives can get better, worse or stay the same during pregnancy. The guideline says some second generation antihistamines can be considered when treatment is needed, and that decisions about other medicines should be made with a specialist. Do not stop a medicine suddenly without advice.",
+   "evidence_type": "guideline summary",
+   "limitations": "Short, general information only. Your doctor and pharmacist decide what is right for you and your baby.",
+   "publication_or_update_date": null,
+   "source_name": "International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)",
+   "source_url": "https://pubmed.ncbi.nlm.nih.gov/34536239/"
+  },
+  {
+   "id": "edu-14",
+   "title_plain": "Questions to ask your specialist",
+   "summary_patient_friendly": "Bring your weekly hive scores and photos of your hives and any swelling. Questions you might ask: Which type of chronic hives do I have? Should my antihistamine dose go up, and to how much? How long should I try each step before we change? Am I a candidate for Xolair, Dupixent or Rhapsido where I live, and is it covered? What should I do if my throat or tongue swells? Should I carry an epinephrine auto injector? Is there anything I take that could make hives worse? When should I come back?",
+   "evidence_type": "practical checklist",
+   "limitations": "A starting list written by HivesDaily, not a clinical tool. Add your own questions.",
+   "publication_or_update_date": null,
+   "source_name": "International EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline, Allergy (2022)",
+   "source_url": "https://pubmed.ncbi.nlm.nih.gov/34536239/"
   }
  ],
  "community_resources": [
   {
    "id": "res-01",
-   "name": "Bronchiectasis and NTM Association",
+   "name": "Asthma and Allergy Foundation of America — hives",
    "access": "public",
-   "url_or_null": "https://www.bronchandntm.org",
-   "what_it_is": "The main US patient organisation, a unit of the COPD Foundation. Runs a research registry, a care center network and the Care Central app with tracker and action plan sheets."
+   "url_or_null": "https://www.aafa.org/hives/",
+   "what_it_is": "A US patient organisation with plain language pages on hives and chronic hives, and support communities."
   },
   {
    "id": "res-02",
-   "name": "World Bronchiectasis Day",
+   "name": "Urticaria Day",
    "access": "public",
-   "url_or_null": "https://worldbronchiectasisday.org",
-   "what_it_is": "July 1 each year, run by the Bronchiectasis and NTM Association with global partners."
+   "url_or_null": "https://www.urticariaday.org",
+   "what_it_is": "The yearly global awareness day for urticaria, with patient stories and events around the world."
   }
  ]
 }

@@ -23,7 +23,7 @@ export function CommunityResources({ doctors = false }: { doctors?: boolean }) {
   if(doctors&&countryFacts(country))return <CountryFacts section="doctor"/>;
   const records=doctors?researchResources.filter(r=>r.id==='res-01'):researchResources;
   return <section className="mt-6"><h2 className="text-xl mb-4">{readText(doctors ? 'Find a Doctor' : 'Community & resources')}</h2>
-    {doctors&&<p className="text-sm text-muted-foreground mb-4">{readText("Start with your GP or family doctor, who can refer you to a lung specialist. Choose your country in Settings to see the local route.")}</p>}
+    {doctors&&<p className="text-sm text-muted-foreground mb-4">{readText("Start with your GP or family doctor, who can refer you to a dermatologist or an allergy and immunology specialist. Choose your country in Settings to see the local route.")}</p>}
     <div className="stack">{records.map(r => {
     const url=resourceLink(r);
     return <article key={r.id} data-record-id={r.id} className="border-b border-border pb-4"><h3>{readText(r.name)}</h3><p className="text-sm text-muted-foreground mt-2">{readText(r.what_it_is)}</p>
