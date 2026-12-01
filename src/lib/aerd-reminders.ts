@@ -1,5 +1,5 @@
-import { addDays, today, type Treatment } from './aerd-store';
-import { scheduledOn, shortName } from './aerd-treatments';
+import { addDays, type Treatment } from './aerd-store';
+import { doseTimes, scheduledOn, shortName } from './aerd-treatments';
 import type { LocalNotificationSchema } from '@capacitor/local-notifications';
 import { translate, translateTemplate, type ReadingLanguage } from './aerd-language';
 
@@ -13,25 +13,40 @@ export function reminderText(t: Pick<Treatment, 'name' | 'days'>, language: Read
   return translateTemplate(['Time for your ', ''], [shortName(t.name)], language);
 }
 
+/** Reminder title for one of several doses a day: which dose it is, so four reminders a day are never four identical lines. */
+export function doseReminderText(t: Pick<Treatment, 'name'>, slot: number, of: number, language: ReadingLanguage = 'en-CA') {
+  return translateTemplate(['Time for your ', ' (dose ', ' of ', ')'], [shortName(t.name), slot + 1, of], language);
+}
+
 function hashId(s: string) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 100000; }
 function hm(time: string) { const [h, m] = (time || '09:00').split(':').map(Number); return { hour: h ?? 9, minute: m ?? 0 }; }
+const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** Pure plan of every reminder to schedule on the phone. */
+/**
+ * Pure plan of every reminder to schedule on the phone. A treatment taken N times a day gets N reminders a day,
+ * one per dose at its own time. Ids: a treatment's block is hashId*100; a daily dose uses the block id for the
+ * first dose (unchanged from once a day) and +91..+95 for later doses; dated reminders use +1..+89.
+ */
 export function planReminders(treatments: Treatment[], now = new Date(), language: ReadingLanguage = 'en-CA'): PlannedReminder[] {
   const out: PlannedReminder[] = [];
   for (const t of treatments) {
     if (!t.reminder || t.days <= 0) continue;
     const base = hashId(t.id) * 100;
-    const { hour, minute } = hm(t.time);
-    const title = reminderText(t, language);
+    const times = doseTimes(t).map(hm);
+    const n = times.length;
+    const title = (slot: number) => n > 1 ? doseReminderText(t, slot, n, language) : reminderText(t, language);
     const simpleDaily = t.days === 1 && !t.weekdays?.length && !t.cycle;
-    if (simpleDaily) { out.push({ id: base, title, daily: { hour, minute } }); continue; }
+    if (simpleDaily) { times.forEach((time, slot) => out.push({ id: slot === 0 ? base : base + 90 + slot, title: title(slot), daily: time })); continue; }
     const simple = t.days > 1 && !t.weekdays?.length && !t.cycle;
-    let date = simple ? (t.next || today()) : today();
+    let date = simple ? (t.next || localDate(now)) : localDate(now);
     let k = 0;
-    for (let guard = 0; k < DOSES_AHEAD && guard < 1000; guard++) {
-      const at = new Date(`${date}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`);
-      if (at > now && (simple || scheduledOn(t, date))) { out.push({ id: base + k + 1, title, at }); k++; }
+    for (let guard = 0; k < DOSES_AHEAD * n && guard < 1000; guard++) {
+      if (simple || scheduledOn(t, date)) {
+        times.forEach(({ hour, minute }, slot) => {
+          const at = new Date(`${date}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`);
+          if (at > now && k < DOSES_AHEAD * n) { out.push({ id: base + k + 1, title: title(slot), at }); k++; }
+        });
+      }
       date = addDays(date, simple ? t.days : 1);
     }
   }
@@ -206,11 +221,17 @@ export function reminderStatusLine(on: boolean, usable: boolean, s: { native: bo
   return `On and set for ${time} on this phone.`;
 }
 
-/** Calendar file for the next dose with an alert at the reminder time. */
+/** Calendar file for the next dose with an alert at the reminder time; a treatment taken N times a day gets one repeating event per dose. */
 export function calendarFile(t: Treatment, language: ReadingLanguage = 'en-CA') {
-  const d = t.next.replaceAll('-', ''); const { hour, minute } = hm(t.time);
-  const tm = `${String(hour).padStart(2, '0')}${String(minute).padStart(2, '0')}00`;
+  const d = t.next.replaceAll('-', '');
+  const times = doseTimes(t); const n = times.length;
   const byDay = t.weekdays?.length ? `;BYDAY=${t.weekdays.map(d => ['SU','MO','TU','WE','TH','FR','SA'][d]).join(',')}` : '';
   const rule = t.days > 0 ? (byDay ? `\r\nRRULE:FREQ=WEEKLY${byDay}` : `\r\nRRULE:FREQ=DAILY;INTERVAL=${t.days}`) : '';
-  return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//HivesDaily//EN\r\nBEGIN:VEVENT\r\nUID:${t.id}@hivesdaily\r\nDTSTAMP:${d}T000000Z\r\nDTSTART:${d}T${tm}\r\nDURATION:PT15M${rule}\r\nSUMMARY:${reminderText(t, language)}\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:${reminderText(t, language)}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+  const events = times.map((time, slot) => {
+    const { hour, minute } = hm(time);
+    const tm = `${String(hour).padStart(2, '0')}${String(minute).padStart(2, '0')}00`;
+    const text = n > 1 ? doseReminderText(t, slot, n, language) : reminderText(t, language);
+    return `BEGIN:VEVENT\r\nUID:${t.id}${n > 1 ? `-${slot + 1}` : ''}@hivesdaily\r\nDTSTAMP:${d}T000000Z\r\nDTSTART:${d}T${tm}\r\nDURATION:PT15M${rule}\r\nSUMMARY:${text}\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:${text}\r\nEND:VALARM\r\nEND:VEVENT`;
+  });
+  return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//HivesDaily//EN\r\n${events.join('\r\n')}\r\nEND:VCALENDAR`;
 }

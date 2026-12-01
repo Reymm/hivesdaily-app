@@ -5,13 +5,15 @@ export { download } from './aerd-export';
 export const today = () => new Date().toLocaleDateString('en-CA');
 export function addDays(date: string, days: number) { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate()+days); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 export function daysUntil(date:string, from=today()) { return Math.round((new Date(`${date}T12:00:00`).getTime()-new Date(`${from}T12:00:00`).getTime())/86400000); }
-const doseSchema = z.object({id:z.string(),date:z.string(),site:z.string().default(''),effects:z.array(z.string()).default([])});
+/** slot: which of the day's doses this was (0 first), only for treatments taken more than once a day. */
+const doseSchema = z.object({id:z.string(),date:z.string(),site:z.string().default(''),effects:z.array(z.string()).default([]),slot:z.number().int().min(0).max(5).optional()});
 const noteSchema = z.object({id:z.string(),date:z.string(),text:z.string()});
 /** A treatment may run in on and off cycles (for example 28 days on, 28 days off), counted from `start`. */
 const cycleSchema = z.object({on:z.number().int().min(1).max(365),off:z.number().int().min(0).max(365),start:z.string()});
-const treatmentSchema=z.object({id:z.string(),name:z.string(),kind:z.string(),days:z.number().min(0).max(365),next:z.string(),dose:z.string(),reminder:z.boolean(),time:z.string().default('09:00'),started:z.string().default(''),weekdays:z.array(z.number().int().min(0).max(6)).optional(),perDay:z.number().int().min(1).max(6).optional(),cycle:cycleSchema.optional(),notes:z.array(noteSchema).default([]),history:z.array(doseSchema)});
+const treatmentSchema=z.object({id:z.string(),name:z.string(),kind:z.string(),days:z.number().min(0).max(365),next:z.string(),dose:z.string(),reminder:z.boolean(),time:z.string().default('09:00'),times:z.array(z.string()).max(6).optional(),started:z.string().default(''),weekdays:z.array(z.number().int().min(0).max(6)).optional(),perDay:z.number().int().min(1).max(6).optional(),cycle:cycleSchema.optional(),notes:z.array(noteSchema).default([]),history:z.array(doseSchema)});
 /** values: 8 picked option indexes, see CHECK_FIELDS in aerd-data. swelling: where (only when values[2] is yes). taken: ids of treatments taken today. */
-const checkSchema=z.object({id:z.string(),date:z.string(),values:z.array(z.number().int().min(0).max(10)).length(CHECK_VALUE_COUNT),swelling:z.array(z.string()).default([]),taken:z.array(z.string()).default([]),pills:z.record(z.string(),z.number().int().min(0).max(2)).default({}),triggers:z.array(z.string()),note:z.string()});
+/** skipped: indexes of questions left unanswered (their `values` entry is a 0 placeholder and never counts). Older check ins have none. */
+const checkSchema=z.object({id:z.string(),date:z.string(),values:z.array(z.number().int().min(0).max(10)).length(CHECK_VALUE_COUNT),skipped:z.array(z.number().int().min(0).max(CHECK_VALUE_COUNT-1)).optional(),swelling:z.array(z.string()).default([]),taken:z.array(z.string()).default([]),pills:z.record(z.string(),z.number().int().min(0).max(2)).default({}),triggers:z.array(z.string()),note:z.string()});
 /** Monthly control check: four answers, each 0 to 4, higher is better controlled. */
 const controlSchema=z.object({id:z.string(),date:z.string(),answers:z.array(z.number().int().min(0).max(4)).length(CONTROL_QUESTIONS.length)});
 const reactionSchema=z.object({id:z.string(),date:z.string(),type:z.string(),symptoms:z.array(z.string()),cause:z.string(),detail:z.string(),duration:z.string(),help:z.array(z.string()),note:z.string()});
@@ -41,16 +43,20 @@ export function parseBackup(text:string) { return backupSchema.parse(JSON.parse(
 
 /** Daily hive activity: hives (0 to 3) plus itch (0 to 3), 0 to 6. */
 export function dailyActivity(values:number[]){return Math.min(3,values[IDX.hives]??0)+Math.min(3,values[IDX.itch]??0);}
+/** The answer to one check in question, or null when it was left unanswered. */
+export function answer(c:Pick<Check,'values'|'skipped'>,field:number):number|null{return c.skipped?.includes(field)?null:c.values[field]??null;}
+/** The daily hive activity of a check in, or null unless both hives and itch were answered. */
+export function activityOf(c:Pick<Check,'values'|'skipped'>):number|null{return answer(c,IDX.hives)===null||answer(c,IDX.itch)===null?null:dailyActivity(c.values);}
 export type Uas7={score:number;days:number;partial:boolean;band:string|null;from:string;to:string};
 /** The band for a complete weekly score, in plain words. */
 export function uas7Band(score:number){return UAS7_BANDS.find(b=>score>=b.min&&score<=b.max)?.label??null;}
 /**
  * Weekly hive score (UAS7): the sum of the daily hive activity scores of the 7 days ending on `on`.
- * Only logged days count. Until all 7 days are logged the score is partial and gets no band,
+ * Only logged days with hives and itch answered count. Until all 7 days are logged the score is partial and gets no band,
  * because a missing day is unknown, not zero.
  */
 export function uas7(checks:Check[],on=today()):Uas7{
- const from=addDays(on,-6);const byDate=new Map(checks.filter(c=>c.date>=from&&c.date<=on).map(c=>[c.date,c]));
+ const from=addDays(on,-6);const byDate=new Map(checks.filter(c=>c.date>=from&&c.date<=on&&activityOf(c)!==null).map(c=>[c.date,c]));
  const score=[...byDate.values()].reduce((n,c)=>n+dailyActivity(c.values),0);const days=byDate.size;const partial=days<7;
  return {score,days,partial,band:partial?null:uas7Band(score),from,to:on};
 }

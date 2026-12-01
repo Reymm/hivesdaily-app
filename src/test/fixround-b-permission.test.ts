@@ -16,6 +16,7 @@ vi.mock('@capacitor/local-notifications', () => {
 });
 
 import { askNativePermission, resetPermissionAsk, syncNativeReminders } from '@/lib/aerd-reminders';
+import { presetTreatment } from '@/lib/aerd-treatments';
 
 const pill = () => ({ id: crypto.randomUUID(), name: 'Cetirizine', kind: 'Pill', days: 1, next: '2099-01-01', dose: '', reminder: true, time: '09:00', started: '', notes: [], history: [] });
 
@@ -56,5 +57,11 @@ describe('notification permission prompt (H3)', () => {
     state.display = 'denied';
     expect(await askNativePermission()).toBe(false);
     expect(state.requested).toBe(1);
+  });
+  it('a new treatment (reminder on by default) makes the sync ask once when permission is undecided', async () => {
+    vi.useRealTimers();
+    const r = await syncNativeReminders([{ ...blankProfile(), treatments: [presetTreatment('Cetirizine', '2099-01-01')] }]);
+    expect(state.requested).toBe(1);
+    expect(r).toMatchObject({ ok: true });
   });
 });

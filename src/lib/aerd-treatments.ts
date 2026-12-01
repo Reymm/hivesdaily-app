@@ -1,4 +1,4 @@
-import { addDays, daysUntil, id, today, type Profile, type Treatment } from './aerd-store';
+import { addDays, daysUntil, id, today, type Profile, type Store, type Treatment } from './aerd-store';
 import { PRESETS, SOURCES, type Preset } from './aerd-data';
 
 /** Plain language treatment information for chronic hives. Education only; HivesDaily does not prescribe. */
@@ -128,16 +128,18 @@ export function treatmentSummaries(p: Profile, cutoff: string, on = today()) {
    id: t.id, name: t.name,
    schedule: `${t.dose || 'Dose not recorded'} · ${scheduleText(t)}${t.started ? ` · started ${t.started}` : ''}`,
    cycle: !pos ? '' : pos.phase === 'on' ? `Cycle: on day ${pos.day} of ${pos.length}` : `Cycle: off day ${pos.day} of ${pos.length}`,
-   doses: doses.map(d => d.date),
+   doses: dosesPerDay(t) > 1 ? [...new Set(doses.map(d => d.date))].map(d => `${d} (${dosesOn(t, d)} of ${dosesPerDay(t)})`) : doses.map(d => d.date),
    notes: notes.map(n => `${n.date}: ${n.text}`),
   };
  });
 }
 
-/** A new treatment from a preset: its kind, usual interval and times a day. Hives presets carry no weekdays or cycles. */
+/** Reminders start on for every new treatment with a schedule (owner decision, Nov 30, 2026), at this time. Existing treatments keep their own setting. */
+export const DEFAULT_REMINDER_TIME = '09:00';
+/** A new treatment from a preset: its kind, usual interval and times a day, reminder on. Hives presets carry no weekdays or cycles. */
 export function presetTreatment(name: string, on = today()): Treatment {
  const preset: Preset | undefined = PRESETS.find(t => t.name === name);
- return { id: id(), name, kind: preset?.kind ?? 'Custom', started: on, days: preset?.days ?? 1, next: on, dose: '', reminder: false, time: '09:00',
+ return { id: id(), name, kind: preset?.kind ?? 'Custom', started: on, days: preset?.days ?? 1, next: on, dose: '', reminder: (preset?.days ?? 1) > 0, time: DEFAULT_REMINDER_TIME,
   ...(preset && 'perDay' in preset ? { perDay: preset.perDay } : {}),
   notes: [], history: [] };
 }
@@ -145,23 +147,131 @@ export function presetTreatment(name: string, on = today()): Treatment {
 /** Record a dose on a date; a simple interval schedule (for example every 4 weeks) moves its next date on. Shared by Log treatment and the daily check in. */
 /** An interval treatment (every N days, no weekdays or cycle, e.g. Xolair every 4 weeks) keeps its next date in `next`. */
 export function isIntervalTreatment(t: Pick<Treatment, 'days' | 'weekdays' | 'cycle'>) { return t.days > 1 && !t.weekdays?.length && !t.cycle; }
-/** The date a treatment is next due. Interval treatments use their saved next date; others skip today once today is logged. */
-export function nextDue(t: Pick<Treatment, 'days' | 'next' | 'weekdays' | 'cycle' | 'history'>, on = today()): string | null {
+
+type DoseShape = Pick<Treatment, 'days' | 'weekdays' | 'cycle'> & { perDay?: number | undefined };
+/** Doses a day: perDay for a scheduled day by day treatment (daily, set weekdays, cycles); always 1 for interval and log only. */
+export function dosesPerDay(t: DoseShape) { return t.days > 0 && !isIntervalTreatment(t) ? Math.min(6, Math.max(1, t.perDay ?? 1)) : 1; }
+const toHm = (mins: number) => `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+/** Default dose times: the first at `first`, the rest spread evenly over the next 12 hours (2 a day: 09:00 and 21:00; 4 a day: 09:00, 13:00, 17:00, 21:00). */
+export function defaultDoseTimes(first: string, n: number): string[] {
+ const [h, m] = (first || '09:00').split(':').map(Number); const start = (h ?? 9) * 60 + (m ?? 0);
+ return Array.from({ length: n }, (_, i) => toHm(n === 1 ? start : start + Math.round((i * 720) / (n - 1))));
+}
+/** Each dose's reminder time, first dose first. Saved times are used when they match the doses a day; the first always follows `time`. */
+export function doseTimes(t: DoseShape & Pick<Treatment, 'time'> & { times?: string[] | undefined }): string[] {
+ const n = dosesPerDay(t);
+ if (t.times?.length === n) return [t.time || t.times[0]!, ...t.times.slice(1)];
+ return defaultDoseTimes(t.time, n);
+}
+/** The treatment with new dose times; `time` stays the first dose so older code and backups keep working. */
+export function withDoseTimes(t: Treatment, times: string[]): Treatment {
+ const n = dosesPerDay(t);
+ if (n === 1) { const { times: _drop, ...rest } = t; return { ...rest, time: times[0] ?? t.time }; }
+ return { ...t, time: times[0] ?? t.time, times: times.slice(0, n) };
+}
+/** Which of the day's doses are logged on a date (older logs without a slot count in the order they were logged). */
+export function slotsOn(t: Pick<Treatment, 'history'>, date: string): number[] {
+ return t.history.filter(h => h.date === date).map((h, i) => h.slot ?? i);
+}
+/** How many doses are logged on a date. */
+export function dosesOn(t: Pick<Treatment, 'history'>, date: string) { return t.history.filter(h => h.date === date).length; }
+/** The first dose of the day not logged yet, or null when every dose of the day is logged. */
+export function nextSlot(t: DoseShape & Pick<Treatment, 'history'>, date: string): number | null {
+ const taken = new Set(slotsOn(t, date));
+ for (let s = 0; s < dosesPerDay(t); s++) if (!taken.has(s)) return s;
+ return null;
+}
+
+/** The date a treatment is next due. Interval treatments use their saved next date; others skip today once every dose of today is logged. */
+export function nextDue(t: Pick<Treatment, 'days' | 'next' | 'weekdays' | 'cycle' | 'history'> & { perDay?: number | undefined }, on = today()): string | null {
  if (t.days <= 0) return null;
  if (isIntervalTreatment(t)) return t.next || on;
- return nextScheduled(t, t.history.some(h => h.date === on) ? addDays(on, 1) : on);
+ return nextScheduled(t, dosesOn(t, on) >= dosesPerDay(t) ? addDays(on, 1) : on);
 }
 /**
  * The treatment after logging a dose on `date`. One function for the dose form preview, its save and the check in,
- * so the next date the form shows is the next date that is saved. A date already logged is not logged twice.
+ * so the next date the form shows is the next date that is saved. A dose already logged is not logged twice:
+ * once a day treatments log one dose per date, as before; a treatment taken N times a day logs up to N, each in
+ * its own slot (`slot`, or the first free one).
  * An interval treatment moves to the next slot after the logged date when the dose is on or after its due date;
  * `nextOverride` is a next date the person typed in the form.
  */
-export function logDose(t: Treatment, date: string, logId: string = id(), nextOverride?: string): Treatment {
- const after: Treatment = t.history.some(h => h.date === date) ? t : { ...t, history: [...t.history, { id: logId, date, site: '', effects: [] }] };
+export function logDose(t: Treatment, date: string, logId: string = id(), nextOverride?: string, slot?: number): Treatment {
+ const n = dosesPerDay(t);
+ let after: Treatment = t;
+ if (n === 1) { if (!t.history.some(h => h.date === date)) after = { ...t, history: [...t.history, { id: logId, date, site: '', effects: [] }] }; }
+ else {
+  const taken = new Set(slotsOn(t, date));
+  const s = slot ?? nextSlot(t, date);
+  if (s !== null && s < n && !taken.has(s)) after = { ...t, history: [...t.history, { id: logId, date, site: '', effects: [], slot: s }] };
+ }
  if (!isIntervalTreatment(t)) return after;
  if (nextOverride) return { ...after, next: nextOverride };
  if (after === t) return t;
  return date >= t.next ? { ...after, next: nextScheduled(t, addDays(date, 1)) ?? t.next } : after;
 }
+/**
+ * Set exactly which of the day's doses are logged on a date: adds the missing ones and removes the ones
+ * no longer ticked. Used by the daily check in, so un-ticking a treatment removes its dose (M5).
+ * Removing an interval dose that had moved the next date puts the next date back to that day, because
+ * the dose is due again.
+ */
+export function setDosesOn(t: Treatment, date: string, slots: readonly number[]): Treatment {
+ const n = dosesPerDay(t);
+ const want = new Set(slots.filter(s => s >= 0 && s < n));
+ const onDate = t.history.filter(h => h.date === date).map((h, i) => ({ h, slot: h.slot ?? i }));
+ const drop = new Set(onDate.filter(x => !want.has(x.slot)).map(x => x.h.id));
+ let out: Treatment = drop.size ? { ...t, history: t.history.filter(h => !drop.has(h.id)) } : t;
+ if (drop.size && isIntervalTreatment(t) && !out.history.some(h => h.date === date) && t.next > date && daysUntil(t.next, date) <= t.days) out = { ...out, next: date };
+ const have = new Set(onDate.filter(x => want.has(x.slot)).map(x => x.slot));
+ for (const s of [...want].sort((a, b) => a - b)) if (!have.has(s)) out = logDose(out, date, id(), undefined, n > 1 ? s : undefined);
+ return out;
+}
+/** Doses logged on a date for every antihistamine treatment, the count the check in shows and saves. */
+export function antihistamineDosesOn(treatments: Treatment[], date: string) {
+ return treatments.filter(t => infoFor(t.name)?.key === 'antihistamine').reduce((n, t) => n + dosesOn(t, date), 0);
+}
+/** True when the person tracks at least one antihistamine with a schedule, so the check in counts its logged doses instead of asking. */
+export function tracksAntihistamine(treatments: Pick<Treatment, 'name' | 'days'>[]) { return treatments.some(t => t.days > 0 && infoFor(t.name)?.key === 'antihistamine'); }
 
+/** Schedule fields a person can change after creating a treatment. */
+export type SchedulePatch = Partial<Pick<Treatment, 'days' | 'weekdays' | 'perDay' | 'cycle' | 'kind'>>;
+/**
+ * The treatment with a new schedule. Logged doses, notes, name, dose text and the reminder switch never change (M15).
+ * Moving to an interval schedule starts its next date today unless a later one is saved; doses a day and their
+ * times follow the new schedule.
+ */
+export function changeSchedule(t: Treatment, patch: SchedulePatch, on = today()): Treatment {
+ const merged: Treatment = { ...t, ...patch };
+ const out: Treatment = { ...merged };
+ if (!out.weekdays?.length) delete out.weekdays;
+ if (!out.cycle) delete out.cycle;
+ if (isIntervalTreatment(out) && !isIntervalTreatment(t) && (!out.next || out.next < on)) out.next = on;
+ const n = out.days > 0 && !isIntervalTreatment(out) ? Math.min(6, Math.max(1, out.perDay ?? 1)) : 1;
+ if (n === 1) delete out.perDay; else out.perDay = n;
+ const old = doseTimes(t);
+ return withDoseTimes(out, n === old.length ? old : defaultDoseTimes(old[0] ?? t.time, n));
+}
+
+/**
+ * Repairs a next date saved in the past by an older build. When a dose was logged on or after that date, the
+ * stored date is stale: it rolls forward on the treatment's own rhythm from the last logged dose. When nothing
+ * was logged since, the dose really is overdue and the date is kept so the card can say so plainly.
+ */
+export function repairStaleNext(t: Treatment, on = today()): Treatment {
+ if (!isIntervalTreatment(t) || !t.next || t.next >= on) return t;
+ const last = t.history.reduce<string>((m, h) => h.date > m ? h.date : m, '');
+ if (!last || last < t.next) return t;
+ const next = addDays(last, t.days);
+ return next === t.next ? t : { ...t, next };
+}
+/** True when a scheduled interval dose is past its date with nothing logged for it. */
+export function isOverdue(t: Pick<Treatment, 'days' | 'next' | 'weekdays' | 'cycle' | 'history'>, on = today()) {
+ return isIntervalTreatment(t) && Boolean(t.next) && t.next < on;
+}
+/** Every profile's stale next dates repaired (see repairStaleNext); the same store object when nothing changed. */
+export function repairStaleDates(store: Store, on = today()): Store {
+ let changed = false;
+ const profiles = store.profiles.map(p => { const treatments = p.treatments.map(t => { const r = repairStaleNext(t, on); if (r !== t) changed = true; return r; }); return changed ? { ...p, treatments } : p; });
+ return changed ? { ...store, profiles } : store;
+}
