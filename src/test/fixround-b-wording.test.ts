@@ -35,3 +35,11 @@ describe('no unverified Rhapsido approvals (H6)', () => {
     expect(NEWS.filter(n => /Rhapsido/.test(n.title)).map(n => n.title)).toEqual(['Rhapsido approved in the US for chronic hives']);
   });
 });
+
+describe('leftover AERDaily API routes are gone (M13)', () => {
+  it('no food lookup or medicine lookup route ships', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const f of ['food-lookup.ts', 'med-lookup.ts']) expect(existsSync(join(process.cwd(), 'src/routes/api/public', f))).toBe(false);
+    expect(readFileSync(join(process.cwd(), 'src/routeTree.gen.ts'), 'utf8')).not.toMatch(/food-lookup|med-lookup/);
+  });
+});
