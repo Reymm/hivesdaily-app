@@ -215,7 +215,17 @@ button { touch-action: manipulation; }
 .field { width:100%; min-height:46px; border:1px solid var(--input); border-radius:10px; padding:10px 12px; background:var(--card); color:var(--foreground); }
 .field:focus { outline:2px solid var(--ring); outline-offset:2px; }
 .range { width:100%; accent-color:var(--primary); height:24px; }
-.modal-body { min-width:0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:2px 2px 4px; }
+.modal-body { min-width:0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:2px 14px 4px 2px; }
+/* Every app modal and sheet scrolls inside .modal-body (one shared dialog). No chunky permanent scrollbar:
+   a thin quiet one on the web, none drawn by the page in the phone apps (the system's own fading indicator
+   remains where the platform shows one). The 14px right padding keeps labels, slider ends and checkboxes
+   clear of any bar. Owner, found on a real phone, Dec 1, 2026. */
+.modal-body { scrollbar-width:thin; scrollbar-color:color-mix(in oklab, var(--foreground) 22%, transparent) transparent; }
+.modal-body::-webkit-scrollbar { width:4px; height:0; }
+.modal-body::-webkit-scrollbar-track { background:transparent; }
+.modal-body::-webkit-scrollbar-thumb { background:color-mix(in oklab, var(--foreground) 22%, transparent); border-radius:4px; }
+html.native-app .modal-body { scrollbar-width:none; }
+html.native-app .modal-body::-webkit-scrollbar { display:none; width:0; height:0; }
 .modal-wide { width:calc(100% - 28px); max-width:580px; max-height:calc(var(--dialog-viewport-height,100dvh) - 32px); grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); overflow:hidden; border-radius:20px; }
 .modal-wide > [data-slot="dialog-header"], .modal-wide > div:first-child { padding-right:24px; }
 .choice-grid { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 20px; min-width:0; }
