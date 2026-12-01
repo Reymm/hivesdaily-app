@@ -55,7 +55,7 @@ jobs:
 
       - name: Sync web app into Android project
         run: npx cap sync android
-      - name: Apply AERDaily app icon
+      - name: Apply HivesDaily app icon
         run: |
           for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do
             cp assets/icon.png "$dir/ic_launcher.png"
@@ -63,6 +63,16 @@ jobs:
             cp assets/icon.png "$dir/ic_launcher_foreground.png"
           done
           ls -la android/app/src/main/res/mipmap-xxxhdpi/
+      # The generated template ships Capacitor's placeholder launch screen;
+      # replace every splash.png with the HivesDaily mark (scripts/make-splash.py).
+      - name: Apply HivesDaily launch screen
+        run: |
+          res=android/app/src/main/res
+          cp assets/splash/android-drawable.png "$res/drawable/splash.png"
+          for d in port-mdpi port-hdpi port-xhdpi port-xxhdpi port-xxxhdpi land-mdpi land-hdpi land-xhdpi land-xxhdpi land-xxxhdpi; do
+            cp "assets/splash/android-$d.png" "$res/drawable-$d/splash.png"
+          done
+          ls -la "$res/drawable-port-xxhdpi/"
       - name: Stamp version code from run number
         run: |
           set -euo pipefail

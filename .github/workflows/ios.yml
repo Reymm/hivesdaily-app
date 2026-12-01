@@ -48,6 +48,16 @@ jobs:
           cp assets/icon.png "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
           ls -la ios/App/App/Assets.xcassets/AppIcon.appiconset/
 
+      # The generated template ships Capacitor's placeholder launch screen;
+      # replace its three Splash images with the HivesDaily mark (scripts/make-splash.py).
+      - name: Apply HivesDaily launch screen
+        run: |
+          splash=ios/App/App/Assets.xcassets/Splash.imageset
+          for f in splash-2732x2732.png splash-2732x2732-1.png splash-2732x2732-2.png; do
+            cp assets/splash/ios-2732.png "$splash/$f"
+          done
+          ls -la "$splash"
+
       # Signing settings must live on the App target ONLY. Passing
       # PROVISIONING_PROFILE_SPECIFIER (etc.) on the xcodebuild command
       # line applies them to every target in the workspace, and the
