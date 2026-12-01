@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { RefreshCw } from 'lucide-react';
+import { Bell, RefreshCw } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { askNativePermission, isNativeApp, lastReminderSync, reminderStatusLine, nativePermissionState, pendingReminderCount, REMINDER_EVENT, type NativePermissionState, type ReminderSync } from '@/lib/aerd-reminders';
+import { askNativePermission, isNativeApp, sendTestReminder, TEST_REMINDER_EXPECT, TEST_REMINDER_SENT, lastReminderSync, reminderStatusLine, nativePermissionState, pendingReminderCount, REMINDER_EVENT, type NativePermissionState, type ReminderSync } from '@/lib/aerd-reminders';
 import type { Treatment } from '@/lib/aerd-store';
 import { doseTimes, withDoseTimes } from '@/lib/aerd-treatments';
 import { useAerd } from './app-shell';
@@ -68,6 +68,7 @@ const PERMISSION_TEXT: Record<ReminderStatus['permission'], string> = { granted:
 export function ReminderCheck() {
   const { text: readText, locale } = useReadingLanguage();
   const s = useReminderStatus();
+  const [test, setTest] = useState<'' | 'sent' | 'failed'>('');
   const row = (k: string, v: string) => <div className="flex justify-between gap-3 py-1"><dt className="text-muted-foreground">{readText(k)}</dt><dd className="font-bold text-right">{readText(v)}</dd></div>;
   return <section className="surface" aria-label={readText("Reminder check")} data-testid="reminder-check">
     <div className="flex items-center justify-between gap-3"><h3 className="text-lg">{readText("Reminder check")}</h3><Button variant="ghost" size="sm" onClick={s.refresh}><RefreshCw />{readText("Check again")}</Button></div>
@@ -78,5 +79,9 @@ export function ReminderCheck() {
     </dl>
     {s.last && !s.last.ok && s.last.reason !== 'web' && <p className="text-sm mt-2 text-destructive" role="alert">{readText("Last reminder update failed: ")}{readText(s.last.message)} {readText("(")}{new Date(s.last.at).toLocaleString(locale)}{readText(")")}</p>}
     {s.last && s.last.ok && <p className="text-xs text-muted-foreground mt-2">{readText("Last reminder update: ")}{new Date(s.last.at).toLocaleString(locale)}</p>}
+    {s.native && <div className="mt-3 border-t border-border pt-3">
+      <Button variant="soft" className="w-full" onClick={async () => { const ok = await sendTestReminder(); setTest(ok ? 'sent' : 'failed'); s.refresh(); toast[ok ? 'success' : 'error'](readText(ok ? TEST_REMINDER_SENT : 'Reminders are off. You can allow notifications for HivesDaily in your phone settings.')); }}><Bell />{readText("Send a test reminder")}</Button>
+      <p className="text-sm mt-2" role="status" data-testid="test-reminder-status">{readText(test === 'sent' ? TEST_REMINDER_SENT : test === 'failed' ? 'The test reminder could not be set. Allow notifications for HivesDaily in your phone settings, then try again.' : TEST_REMINDER_EXPECT)}</p>
+    </div>}
   </section>;
 }

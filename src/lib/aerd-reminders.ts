@@ -122,6 +122,12 @@ export async function pendingReminderCount(): Promise<number | null> {
  try { const n = await withTimeout(native()); if (!n) return null; return (await withTimeout(n.LN.getPending())).notifications.length; }
  catch { return null; }
 }
+/**
+ * iOS does not show a banner for an app's own notification while that app is open, so the test reminder
+ * says up front where to look (owner, Nov 30, 2026).
+ */
+export const TEST_REMINDER_EXPECT = 'It arrives in about a minute. You will not see it while you are in the app, so lock your phone and check the lock screen.';
+export const TEST_REMINDER_SENT = 'Test reminder sent. It arrives in about a minute. You will not see it while you are in the app, so lock your phone and check the lock screen.';
 /** One notification, one minute out, through the same native path as real reminders. */
 export async function sendTestReminder(): Promise<boolean> {
  try {
