@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const RESEARCH_WORDING_VERSION = 'research-v1-hives-2026-11-29';
+/** v2 (Dec 1, 2026): "no known cause" replaced; chronic hives has no cure yet and its causes are partly understood. */
+export const RESEARCH_WORDING_VERSION = 'research-v2-hives-2026-12-01';
 export const consentEventSchema = z.object({
  id: z.string().uuid(), type: z.enum(['popup_shown','popup_accepted','popup_declined','reminder_shown','share_enabled','share_disabled','invite_enabled','invite_disabled','account_deleted']),
  at: z.string().datetime(), appVersion: z.string(), wordingVersion: z.string(), country: z.string(), language: z.string(),

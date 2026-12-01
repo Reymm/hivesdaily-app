@@ -21,7 +21,12 @@ describe('country facts and safety rules', () => {
     expect(countryFacts('US')?.dupixent).toContain('April 2025');
     expect(countryFacts('US')?.rhapsido).toContain('Sep 30, 2025');
     for (const c of ['CA','GB','IE','AU','NZ'] as const) expect(countryFacts(c)?.dupixent).toBe('Ask your specialist. Approval of Dupixent for chronic hives differs by country.');
-    expect(countryFacts('NZ')?.rhapsido).toContain('We could not confirm an approval in New Zealand yet');
+    expect(countryFacts('CA')?.rhapsido).toBe('Approved in the United States. Not yet approved in Canada. Ask your specialist.');
+    expect(countryFacts('GB')?.rhapsido).toBe('Approved in the United States. Not yet approved in the UK. Ask your specialist.');
+    expect(countryFacts('IE')?.rhapsido).toBe('Approved in the United States. Not yet approved in Ireland. Ask your specialist.');
+    expect(countryFacts('AU')?.rhapsido).toBe('Approved in the United States. Not yet approved in Australia. Ask your specialist.');
+    expect(countryFacts('NZ')?.rhapsido).toBe('Approved in the United States. Not yet approved in New Zealand. Ask your specialist.');
+    for (const c of ['CA','GB','IE','AU','NZ'] as const) expect(JSON.stringify(countryFacts(c))).not.toMatch(/Health Canada|MHRA|European Commission|TGA|2026/);
   });
   it('doctor routes point to a hives specialist, never a lung specialist', () => {
     for (const c of COUNTRIES) { expect(countryFacts(c.code)?.doctor).toMatch(/dermatolog/); expect(countryFacts(c.code)?.doctor).not.toMatch(/respir|pulmon|lung|bronch/i); }

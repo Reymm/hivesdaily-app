@@ -33,7 +33,7 @@ describe('locked strings stay exact in fr-CA', () => {
     [HEADLINE, 'Ton compagnon quotidien pour l’urticaire chronique.'],
     ['And if you share it with someone who needs it, that is support enough.', 'Et si tu la partages avec quelqu’un qui en a besoin, c’est un soutien suffisant.'],
     ['And if you never pay a cent, nothing changes. The app is yours either way.', 'Et si tu ne paies jamais un sou, rien ne change. L’application est à toi de toute façon.'],
-    [`Research wording version: ${RESEARCH_WORDING_VERSION}.`, 'Version du texte sur la recherche : research-v1-hives-2026-11-29.'],
+    [`Research wording version: ${RESEARCH_WORDING_VERSION}.`, 'Version du texte sur la recherche : research-v2-hives-2026-12-01.'],
     ['Your weekly hive score (UAS7)', 'Ton score d’urticaire de la semaine (UAS7)'],
     ['Your monthly control check', fr('Your monthly control check')],
   ];

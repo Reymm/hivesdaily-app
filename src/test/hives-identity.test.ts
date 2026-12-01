@@ -37,7 +37,7 @@ describe('HivesDaily identity and backend (conversion pack sections 1 and 2)', (
     expect(Object.values(WEB_SUPPORT_LINKS).every(v => v === '')).toBe(true);
   });
   it('uses the hives research wording version, headline, bundle id and placeholder support email', () => {
-    expect(RESEARCH_WORDING_VERSION).toBe('research-v1-hives-2026-11-29');
+    expect(RESEARCH_WORDING_VERSION).toBe('research-v2-hives-2026-12-01');
     expect(HEADLINE).toBe('Your Daily Chronic Hives Companion.');
     expect(SUPPORT_EMAIL).toBe('help@hivesdaily.com');
     expect(readFileSync(join(root, 'capacitor.config.ts'), 'utf8')).toContain("appId: 'com.hivesdaily.app'");

@@ -1,4 +1,4 @@
-/** HivesDaily v1 countries, in picker order. Emergency, crisis, poison, consent and doctor facts carried from the fleet country data; medicine status verified Nov 30, 2026. */
+/** HivesDaily v1 countries, in picker order. Emergency, crisis, poison, consent and doctor facts carried from the fleet country data; medicine status per the build spec; Rhapsido is US only (Dec 1, 2026). */
 export const COUNTRIES = [
  { code: 'US', name: 'United States', flag: '🇺🇸' },
  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
@@ -28,6 +28,11 @@ const XOLAIR = 'Approved for chronic hives here. Ask your specialist whether it 
 const DUPIXENT_ASK = 'Ask your specialist. Approval of Dupixent for chronic hives differs by country.';
 const CAREFUL_CARE = 'Ask for a referral to a dermatologist or an allergy and immunology specialist with an interest in chronic hives (urticaria). Bring your weekly hive scores and photos of your hives.';
 const APPROVAL_NOTE = ' Approval is not the same as coverage; ask your specialist whether it is available to you.';
+/**
+ * Rhapsido outside the US, in the build spec's verified wording (conversion-pack.md §4): US only for now.
+ * Approvals reported for Canada, the UK, the EU and Australia in 2026 could not be verified, so no screen claims them.
+ */
+const rhapsidoNotYet = (where: string) => `Approved in the United States. Not yet approved in ${where}. Ask your specialist.`;
 export const COUNTRY_FACTS: Record<CountryCode, CountryFacts> = {
  US: {
   emergency: '911.',
@@ -46,21 +51,21 @@ export const COUNTRY_FACTS: Record<CountryCode, CountryFacts> = {
   crisis: '988 Suicide Crisis Helpline: call or text 988, free, 24 hours.',
   xolair: XOLAIR,
   dupixent: DUPIXENT_ASK,
-  rhapsido: 'Approved in the United States, and approved by Health Canada in July 2026 for adults whose chronic hives stay active despite antihistamines.' + APPROVAL_NOTE,
+  rhapsido: rhapsidoNotYet('Canada'),
   doctor: 'Start with your family doctor, who can refer you to a dermatologist or an allergist (clinical immunology and allergy).',
   care: CAREFUL_CARE,
-  links: [{ label: 'Novartis Canada — Rhapsido Health Canada approval', url: 'https://www.novartis.com/ca-en/news/media-releases/novartis-receives-health-canada-approval-rrhapsido-remibrutinib-tablets-oral-treatment-adults-csu' }],
+  links: [],
  },
  GB: {
   emergency: '999. Health advice: NHS 111 (choose the mental health option for a crisis).',
   crisis: 'Samaritans 116 123, free, 24 hours. Shout, text 85258.',
   xolair: XOLAIR,
   dupixent: DUPIXENT_ASK,
-  rhapsido: 'Approved in the United States, and approved in the UK by the MHRA in August 2026 for adults whose chronic hives stay active despite antihistamines.' + APPROVAL_NOTE,
+  rhapsido: rhapsidoNotYet('the UK'),
   doctor: 'Start with a GP. The GP refers through the NHS to a dermatologist or an allergy and immunology clinic. Use NHS Find a GP on nhs.uk. You cannot refer yourself to an NHS specialist without a GP letter.',
   care: CAREFUL_CARE,
   consent: '13.',
-  links: [{ label: 'NHS Find a GP', url: 'https://www.nhs.uk/service-search/find-a-gp' }, { label: 'NHS service search', url: 'https://www.nhs.uk/service-search/' }, { label: 'MHRA — remibrutinib approval', url: 'https://www.gov.uk/government/news/mhra-approves-remibrutinib-for-adults-with-chronic-spontaneous-urticaria' }],
+  links: [{ label: 'NHS Find a GP', url: 'https://www.nhs.uk/service-search/find-a-gp' }, { label: 'NHS service search', url: 'https://www.nhs.uk/service-search/' }],
  },
  IE: {
   emergency: '999 or 112.',
@@ -68,11 +73,11 @@ export const COUNTRY_FACTS: Record<CountryCode, CountryFacts> = {
   poison: 'National Poisons Information Centre 01 809 2166, 8am to 10pm.',
   xolair: XOLAIR,
   dupixent: DUPIXENT_ASK,
-  rhapsido: 'Approved in the United States, and approved in the European Union, which includes Ireland, in April 2026 for adults whose chronic hives stay active despite antihistamines.' + APPROVAL_NOTE,
+  rhapsido: rhapsidoNotYet('Ireland'),
   doctor: 'Start with a GP. A GP referral is required to see a consultant for the first time. Use the HSE Find a GP service and the Medical Council register to check a doctor is registered. The specialist is a consultant dermatologist or immunologist.',
   care: CAREFUL_CARE,
   consent: '16.',
-  links: [{ label: 'HSE Find a GP', url: 'https://www2.hse.ie/services/find-a-gp/' }, { label: 'Medical Council register', url: 'https://www.medicalcouncil.ie/public-information/check-the-register/' }, { label: 'Novartis — Rhapsido European Commission approval', url: 'https://www.novartis.com/news/media-releases/novartis-rhapsido-receives-european-commission-approval-first-oral-targeted-treatment-chronic-spontaneous-urticaria' }],
+  links: [{ label: 'HSE Find a GP', url: 'https://www2.hse.ie/services/find-a-gp/' }, { label: 'Medical Council register', url: 'https://www.medicalcouncil.ie/public-information/check-the-register/' }],
  },
  AU: {
   emergency: '000. 112 also works from a mobile.',
@@ -80,11 +85,11 @@ export const COUNTRY_FACTS: Record<CountryCode, CountryFacts> = {
   poison: 'Poisons Information 13 11 26.',
   xolair: XOLAIR,
   dupixent: DUPIXENT_ASK,
-  rhapsido: 'Approved in the United States, and approved in Australia by the TGA in May 2026 for adults whose chronic hives stay active despite antihistamines.' + APPROVAL_NOTE,
+  rhapsido: rhapsidoNotYet('Australia'),
   doctor: 'Start with a GP. The GP refers to a dermatologist or a clinical immunologist and allergist. Use the healthdirect Service Finder to find a GP or a specialist.',
   care: CAREFUL_CARE,
   consent: 'Strictest handling for everyone under 18, and treat under 15s as needing a parent or guardian to consent.',
-  links: [{ label: 'healthdirect Service Finder', url: 'https://www.healthdirect.gov.au/australian-health-services' }, { label: 'TGA — Rhapsido product information', url: 'https://www.tga.gov.au/resources/auspmd/rhapsido-remibrutinib' }],
+  links: [{ label: 'healthdirect Service Finder', url: 'https://www.healthdirect.gov.au/australian-health-services' }],
  },
  NZ: {
   emergency: '111.',
@@ -92,7 +97,7 @@ export const COUNTRY_FACTS: Record<CountryCode, CountryFacts> = {
   poison: 'National Poisons Centre 0800 764 766.',
   xolair: XOLAIR,
   dupixent: DUPIXENT_ASK,
-  rhapsido: 'Approved in the United States. We could not confirm an approval in New Zealand yet. Ask your specialist.',
+  rhapsido: rhapsidoNotYet('New Zealand'),
   doctor: 'Start with a GP. You usually need to see your GP first for a referral to a dermatologist or a clinical immunologist for public care. Use Healthpoint (healthpoint.co.nz) to find a GP or a clinic.',
   care: CAREFUL_CARE,
   consent: 'Strictest handling for everyone under 18.',
