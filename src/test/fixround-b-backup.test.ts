@@ -1,0 +1,73 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { blankProfile, id, today, type Store } from '@/lib/aerd-store';
+import { BACKUP_USER_KEY, CLOUD_AT_KEY, backupError, restoreOffer } from '@/lib/aerd-backup';
+
+// A Supabase stand in: getUser can answer with an error object (offline, deleted user) instead of throwing.
+const cloud = vi.hoisted(() => ({
+  row: null as null | { data: unknown; updated_at: string }, upserts: 0,
+  user: { id: 'user-1' } as { id: string } | null,
+  userError: null as null | { message: string; status?: number; code?: string },
+  signedOut: 0, anonSignIns: 0, hasSession: true,
+}));
+vi.mock('@/integrations/supabase/client', () => {
+  const query = { select: () => query, maybeSingle: async () => ({ data: cloud.row, error: null }), insert: async () => ({ error: null }),
+    upsert: async (row: { data: unknown; updated_at: string }) => { cloud.upserts++; cloud.row = { data: row.data, updated_at: row.updated_at }; return { error: null }; } };
+  return { supabase: { from: () => query, auth: {
+    getUser: async () => cloud.userError ? { data: { user: null }, error: cloud.userError } : { data: { user: cloud.user }, error: null },
+    getSession: async () => ({ data: { session: cloud.hasSession ? { user: cloud.user } : null } }),
+    signOut: async () => { cloud.signedOut++; cloud.hasSession = false; return { error: null }; },
+    signInAnonymously: async () => { cloud.anonSignIns++; cloud.userError = null; cloud.user = { id: 'user-new' }; cloud.hasSession = true; return { error: null }; },
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } } };
+});
+import { ensureAutoBackup } from '@/components/aerd/extras';
+
+const withLogs = (): Store => { const p = blankProfile(); return { version: 1, active: p.id, profiles: [{ ...p, flares: [{ id: id(), date: today(), symptoms: [], antibiotic: '', care: [], note: '' }] }] }; };
+
+beforeEach(() => { localStorage.clear(); cloud.row = null; cloud.upserts = 0; cloud.user = { id: 'user-1' }; cloud.userError = null; cloud.signedOut = 0; cloud.anonSignIns = 0; cloud.hasSession = true; });
+
+describe('backups never stop silently (H4)', () => {
+  it('an offline getUser error is recorded and shown, not treated as no account', async () => {
+    cloud.userError = Object.assign(new Error('Failed to fetch'), { status: 0 });
+    await expect(ensureAutoBackup(withLogs())).rejects.toBeTruthy();
+    expect(backupError(localStorage)?.message).toBe('Failed to fetch');
+    expect(cloud.upserts).toBe(0);
+  });
+  it('a deleted or revoked account is replaced by a new automatic account and the backup goes through', async () => {
+    cloud.userError = { message: 'User from sub claim in JWT does not exist', status: 403, code: 'user_not_found' };
+    localStorage.setItem(BACKUP_USER_KEY, 'user-1');
+    expect(await ensureAutoBackup(withLogs())).toBe('done');
+    expect(cloud.signedOut).toBe(1);
+    expect(cloud.anonSignIns).toBe(1);
+    expect(localStorage.getItem(BACKUP_USER_KEY)).toBe('user-new');
+    expect(backupError(localStorage)).toBeNull();
+  });
+  it('no account after setting one up is recorded as a failure, never a silent success', async () => {
+    cloud.user = null;
+    await expect(ensureAutoBackup(withLogs())).rejects.toBeTruthy();
+    expect(backupError(localStorage)).not.toBeNull();
+  });
+});
+
+describe('a stale phone never overwrites a newer cloud backup (M16)', () => {
+  it('holds the push when another phone wrote the cloud copy after this phone did', async () => {
+    const old = withLogs();
+    expect(await ensureAutoBackup(old)).toBe('done');
+    const mine = localStorage.getItem(CLOUD_AT_KEY)!;
+    expect(mine).toBe(cloud.row!.updated_at);
+    // The new phone restores and logs more, writing a later copy.
+    const newer = withLogs();
+    cloud.row = { data: newer, updated_at: new Date(Date.parse(mine) + 60_000).toISOString() };
+    // The old phone opens once: it must not push its older store over the newer copy.
+    expect(await ensureAutoBackup(old)).toBe('held');
+    expect(cloud.row.data).toBe(newer);
+    expect(restoreOffer(localStorage)).toMatchObject({ newer: true, localFresh: false });
+    // Choosing "Keep this phone's data" still works on purpose.
+    expect(await ensureAutoBackup(old, { force: true })).toBe('done');
+  });
+  it('keeps pushing normally when this phone wrote the latest copy', async () => {
+    const s = withLogs();
+    expect(await ensureAutoBackup(s)).toBe('done');
+    expect(await ensureAutoBackup(s)).toBe('done');
+    expect(cloud.upserts).toBe(2);
+  });
+});

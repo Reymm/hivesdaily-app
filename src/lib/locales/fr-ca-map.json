@@ -1196,5 +1196,7 @@
  "Other country": "Autre pays",
  "Next due: ": "Prochaine dose : ",
  "Deleting your account from the phone app is not available yet. Nothing was deleted. Email us and we will delete it for you.": "La suppression de ton compte à partir de l’application n’est pas encore offerte. Rien n’a été supprimé. Écris-nous par courriel et nous le supprimerons pour toi.",
- "Your online backup was deleted, but your account could not be removed. Nothing on this phone was changed. Try again.": "Ta sauvegarde en ligne a été supprimée, mais ton compte n’a pas pu être retiré. Rien n’a changé sur ce téléphone. Réessaie."
+ "Your online backup was deleted, but your account could not be removed. Nothing on this phone was changed. Try again.": "Ta sauvegarde en ligne a été supprimée, mais ton compte n’a pas pu être retiré. Rien n’a changé sur ce téléphone. Réessaie.",
+ "Your backup was updated from another phone after this phone last backed up, so this phone did not back up over it. Restore the newer backup here, or keep this phone’s data.": "Ta sauvegarde a été mise à jour à partir d’un autre téléphone depuis la dernière sauvegarde de ce téléphone, alors ce téléphone ne l’a pas remplacée. Restaure la sauvegarde la plus récente ici, ou garde les données de ce téléphone.",
+ "No backup account on this phone yet.": "Pas encore de compte de sauvegarde sur ce téléphone."
 }

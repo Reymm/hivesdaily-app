@@ -22,11 +22,26 @@ export function recordBackupError(s: Storage, message: string, at = new Date()) 
 export function backupError(s: Storage): BackupError | null { try { const v = s.getItem(BACKUP_ERROR_KEY); return v ? JSON.parse(v) as BackupError : null; } catch { return null; } }
 export function clearBackupError(s: Storage) { s.removeItem(BACKUP_ERROR_KEY); }
 
-export type RestoreOffer = { userId: string; updatedAt: string; localFresh: boolean };
+/** newer: the cloud copy was written by another phone after this phone's last backup. */
+export type RestoreOffer = { userId: string; updatedAt: string; localFresh: boolean; newer?: boolean };
 export function restoreOffer(s: Storage): RestoreOffer | null { try { const v = s.getItem(RESTORE_OFFER_KEY); return v ? JSON.parse(v) as RestoreOffer : null; } catch { return null; } }
 export function setRestoreOffer(s: Storage, o: RestoreOffer) { s.setItem(RESTORE_OFFER_KEY, JSON.stringify(o)); }
 export function clearRestoreOffer(s: Storage) { s.removeItem(RESTORE_OFFER_KEY); }
 export function markBackedUpTo(s: Storage, userId: string) { s.setItem(BACKUP_USER_KEY, userId); s.removeItem(RESTORE_OFFER_KEY); }
+
+/** The cloud copy's updated_at as this phone last wrote or restored it. */
+export const CLOUD_AT_KEY = 'hives-backup-cloud-at';
+export function markCloudWrite(s: Storage, updatedAt: string) { s.setItem(CLOUD_AT_KEY, updatedAt); }
+/**
+ * True when another phone wrote the cloud copy after this phone last wrote or restored it, so this phone's
+ * older store must not be pushed over it. Falls back to the last backup time for phones that backed up
+ * before this key existed. Unknown either way means push, as before.
+ */
+export function cloudIsNewer(s: Storage, remoteUpdatedAt: string | null | undefined): boolean {
+  const known = Date.parse(s.getItem(CLOUD_AT_KEY) ?? s.getItem(LAST_BACKUP_KEY) ?? '');
+  const remote = Date.parse(remoteUpdatedAt ?? '');
+  return Number.isFinite(known) && Number.isFinite(remote) && remote > known;
+}
 
 type StoreLike = { profiles: { id: string; checks: unknown[]; reactions: unknown[]; flares: unknown[]; moods: unknown[]; periods: unknown[]; treatments: { history: unknown[]; notes: unknown[] }[] }[] };
 /** True when nothing has been logged on this phone yet: an empty profile or one straight out of setup. */
@@ -49,4 +64,4 @@ export function backupDecision(a: { userId: string; backedUpTo: string | null; r
 }
 
 /** Local "delete everything on this phone": forget this phone's backup state only. The cloud copy is never touched. */
-export function forgetLocalBackupState(s: Storage) { [LAST_BACKUP_KEY, BACKUP_USER_KEY, BACKUP_ERROR_KEY, RESTORE_OFFER_KEY].forEach(k => s.removeItem(k)); }
+export function forgetLocalBackupState(s: Storage) { [LAST_BACKUP_KEY, BACKUP_USER_KEY, BACKUP_ERROR_KEY, RESTORE_OFFER_KEY, CLOUD_AT_KEY].forEach(k => s.removeItem(k)); }
