@@ -47,10 +47,13 @@ export const MAX_PENDING = 60;
  * treats it as a thenable and can hang forever. Only ever call its methods; never await the proxy itself.
  */
 type LN = typeof import('@capacitor/local-notifications').LocalNotifications;
+let core: Promise<typeof import('@capacitor/core')> | null = null;
+let notif: Promise<typeof import('@capacitor/local-notifications')> | null = null;
 async function native(): Promise<{ LN: LN } | null> {
-  const { Capacitor } = await import('@capacitor/core');
+  // One shared import each: a switch and a sync starting together load the same modules, never two copies.
+  const { Capacitor } = await (core ??= import('@capacitor/core'));
   if (!Capacitor.isNativePlatform()) return null;
-  const mod = await import('@capacitor/local-notifications');
+  const mod = await (notif ??= import('@capacitor/local-notifications'));
   return { LN: mod.LocalNotifications };
 }
 export async function isNativeApp() { try { const { Capacitor } = await import('@capacitor/core'); return Capacitor.isNativePlatform(); } catch { return false; } }
@@ -60,13 +63,30 @@ function withTimeout<T>(p:Promise<T>,ms=BRIDGE_TIMEOUT_MS):Promise<T> {
  return Promise.race([p,new Promise<T>((_,reject)=>setTimeout(()=>reject(new Error('bridge-timeout')),ms))]);
 }
 
-/** Ask in context; shows the plain sentence first. Returns true when allowed. */
+/** The OS permission dialog waits for a person, so it gets a minute, not the 4 second bridge timeout. */
+export const PERMISSION_TIMEOUT_MS = 60_000;
+let asking: Promise<string> | null = null;
+let askedThisSession = false;
+/** One OS prompt at a time: a second caller (for example the sync after a switch flips) waits for the same answer. */
+function requestOnce(n: { LN: LN }): Promise<string> {
+ if (!asking) {
+  askedThisSession = true;
+  asking = withTimeout(n.LN.requestPermissions(), PERMISSION_TIMEOUT_MS).then(r => r.display as string).finally(() => { asking = null; });
+ }
+ return asking;
+}
+/** Test hook: forget the session's prompt state. */
+export function resetPermissionAsk() { asking = null; askedThisSession = false; }
+
+/** Ask in context; shows the plain sentence first. Returns true when allowed. Never asks again once blocked in settings. */
 export async function askNativePermission(language: ReadingLanguage = 'en-CA'): Promise<boolean> {
  try {
   const n = await withTimeout(native()); if (!n) return false;
-  if ((await withTimeout(n.LN.checkPermissions())).display === 'granted') return true;
+  const display = (await withTimeout(n.LN.checkPermissions())).display;
+  if (display === 'granted') return true;
+  if (display === 'denied') return false;
   try { const { toast } = await import('sonner'); toast.info(translate(PERMISSION_LINE, language)); } catch { /* note only */ }
-  return (await withTimeout(n.LN.requestPermissions())).display === 'granted';
+  return (await requestOnce(n)) === 'granted';
  } catch { return false; }
 }
 
@@ -145,7 +165,12 @@ async function syncOnce(profiles: Parameters<typeof planAllProfiles>[0], languag
     if (!n) return record({ ok: false, reason: 'web', message: 'Phone reminders only run in the phone app.', at });
     const plan = planAllProfiles(profiles, new Date(), language);
     let display = (await withTimeout(n.LN.checkPermissions())).display;
-    if (display !== 'granted' && plan.length && display.startsWith('prompt')) display = (await withTimeout(n.LN.requestPermissions(), 60_000)).display;
+    // Join a prompt already on screen; otherwise ask only when never asked (plain 'prompt'), once per session.
+    // Android's 'prompt-with-rationale' means the person already said no once: never re-prompt on a save.
+    if (display !== 'granted' && plan.length) {
+      if (asking) display = (await asking) as typeof display;
+      else if (display === 'prompt' && !askedThisSession) display = (await requestOnce(n)) as typeof display;
+    }
     const pending = await withTimeout(n.LN.getPending());
     if (pending.notifications.length) await withTimeout(n.LN.cancel({ notifications: pending.notifications.map(x => ({ id: x.id })) }));
     if (!plan.length) return record({ ok: true, scheduled: 0, at });
