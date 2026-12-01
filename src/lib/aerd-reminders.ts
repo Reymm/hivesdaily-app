@@ -71,6 +71,8 @@ async function native(): Promise<{ LN: LN } | null> {
   const mod = await (notif ??= import('@capacitor/local-notifications'));
   return { LN: mod.LocalNotifications };
 }
+/** 'ios', 'android' or 'web', for store specific wording. */
+export async function nativePlatform(): Promise<string> { try { const { Capacitor } = await (core ??= import('@capacitor/core')); return Capacitor.getPlatform(); } catch { return 'web'; } }
 export async function isNativeApp() { try { const { Capacitor } = await import('@capacitor/core'); return Capacitor.isNativePlatform(); } catch { return false; } }
 
 const BRIDGE_TIMEOUT_MS = 4000;
