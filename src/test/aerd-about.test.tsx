@@ -11,8 +11,9 @@ import { STORAGE_KEY, blankProfile } from '@/lib/aerd-store';
 import { LearnPage } from '@/components/aerd/pages';
 
 const ABOUT_TEXT = [
-  'HivesDaily is a daily companion for people living with chronic hives (chronic spontaneous urticaria). Log your hives, itch and swelling in under a minute, see your weekly hive score, and keep your treatments together. See your patterns.',
-  'Built with the chronic hives community. HivesDaily is part of the Helping Groups family of apps, and it was built by listening to people who live with chronic hives every day. Every suggestion gets read. Good days and bad days are both normal here, and it is okay to not be okay.',
+  "I'm Matt. In 2017 I was diagnosed with AERD. AERD is a condition where asthma, sinus problems and nasal polyps all come together, and common painkillers like aspirin can set it off. I know what it is to wait for answers, and to feel like nobody quite gets what your days are like.",
+  'I built AERDaily for my own community, the people who live with AERD like I do. Then I started hearing from other groups. Different condition, same story: people managing something every day, with nothing built just for them.',
+  'So I am moving group to group, building the same kind of app for each one. That is why HivesDaily exists. I do not live with chronic hives, and I will not pretend to. This app is built with the people who do, and it will keep being shaped by what they ask for.',
   'HivesDaily is always free.',
 ];
 
@@ -58,11 +59,11 @@ describe('About page', () => {
     expect(paragraphs).toContain(SUPPORTER_NOTE);
   });
 
-  it('carries no personal names, founder story or family photo', () => {
+  it('carries no family photo or AERDaily-only details', () => {
     const { container } = openAbout();
     expect(container.querySelector('img.about-photo')).toBeNull();
     expect(container.innerHTML).not.toContain('family-photo');
-    expect(container.textContent).not.toMatch(/diagnosed with|Kayla|electrician|Matt|My name|bronch|lung/i);
+    expect(container.textContent).not.toMatch(/Kayla|electrician|My name|bronch|lung/i);
   });
 
   it('puts the HivesDaily lockup at the top, above the About text', () => {
@@ -80,8 +81,9 @@ describe('About page', () => {
     expect(screen.getByRole('link', { name: 'ereadaily.com' })).toHaveAttribute('href', 'https://ereadaily.com');
     expect(container.textContent).toMatch(/BroncDailyComing soon/);
     expect(container.textContent).toMatch(/Nasal Polyps DailyComing soon/);
-    expect(Array.from(container.querySelectorAll('li strong')).map(e => e.textContent)).toEqual(['AERDaily', 'N-ERD', 'EREA', 'BroncDaily', 'Nasal Polyps Daily', 'HivesDaily']);
+    expect(Array.from(container.querySelectorAll('li strong')).map(e => e.textContent)).toEqual(['AERDaily', 'N-ERD Daily', 'EREA Daily', 'BroncDaily', 'Nasal Polyps Daily', 'HivesDaily']);
     expect(container.textContent).toMatch(/HivesDailyThis app/);
+    expect(container.textContent).toMatch(/one of a family of free apps, each built for one community/);
     expect(screen.queryByText('Questions or ideas, write any time.')).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(/matt@aerdaily|help@aerdaily/);
   });
