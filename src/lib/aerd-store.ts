@@ -16,7 +16,8 @@ const treatmentSchema=z.object({id:z.string(),name:z.string(),kind:z.string(),da
 const checkSchema=z.object({id:z.string(),date:z.string(),values:z.array(z.number().int().min(0).max(10)).length(CHECK_VALUE_COUNT),skipped:z.array(z.number().int().min(0).max(CHECK_VALUE_COUNT-1)).optional(),swelling:z.array(z.string()).default([]),taken:z.array(z.string()).default([]),pills:z.record(z.string(),z.number().int().min(0).max(2)).default({}),triggers:z.array(z.string()),note:z.string()});
 /** Monthly control check: four answers, each 0 to 4, higher is better controlled. */
 const controlSchema=z.object({id:z.string(),date:z.string(),answers:z.array(z.number().int().min(0).max(4)).length(CONTROL_QUESTIONS.length)});
-const reactionSchema=z.object({id:z.string(),date:z.string(),type:z.string(),symptoms:z.array(z.string()),cause:z.string(),detail:z.string(),duration:z.string(),help:z.array(z.string()),note:z.string()});
+/** sites: where the swelling was, for a swelling reaction (older reactions have none). */
+const reactionSchema=z.object({id:z.string(),date:z.string(),type:z.string(),symptoms:z.array(z.string()),sites:z.array(z.string()).optional(),cause:z.string(),detail:z.string(),duration:z.string(),help:z.array(z.string()),note:z.string()});
 const flareSchema=z.object({id:z.string(),date:z.string(),symptoms:z.array(z.string()),antibiotic:z.string().default(''),care:z.array(z.string()).default([]),note:z.string().default('')});
 export const clearancePlanSchema=z.object({method:z.string().default(''),timesPerDay:z.number().int().min(0).max(6).default(2),minutes:z.number().int().min(0).max(120).default(20),times:z.array(z.string()).default(['08:00','20:00']),reminder:z.boolean().default(false),doneOn:z.record(z.string(),z.number().int().min(0).max(6)).default({})});
 export type ClearancePlan=z.infer<typeof clearancePlanSchema>;

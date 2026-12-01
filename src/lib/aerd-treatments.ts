@@ -127,6 +127,8 @@ export function treatmentSummaries(p: Profile, cutoff: string, on = today()) {
   return {
    id: t.id, name: t.name,
    schedule: `${t.dose || 'Dose not recorded'} · ${scheduleText(t)}${t.started ? ` · started ${t.started}` : ''}`,
+   /** The same line as parts, each translated on its own (the dose text is the person's own words). */
+   scheduleParts: [t.dose || 'Dose not recorded', scheduleText(t), ...(t.started ? [`started ${t.started}`] : [])],
    cycle: !pos ? '' : pos.phase === 'on' ? `Cycle: on day ${pos.day} of ${pos.length}` : `Cycle: off day ${pos.day} of ${pos.length}`,
    doses: dosesPerDay(t) > 1 ? [...new Set(doses.map(d => d.date))].map(d => `${d} (${dosesOn(t, d)} of ${dosesPerDay(t)})`) : doses.map(d => d.date),
    notes: notes.map(n => `${n.date}: ${n.text}`),
