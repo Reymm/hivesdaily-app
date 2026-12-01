@@ -80,10 +80,9 @@ describe('About page', () => {
     expect(screen.getByRole('link', { name: 'ereadaily.com' })).toHaveAttribute('href', 'https://ereadaily.com');
     expect(container.textContent).toMatch(/BroncDailyComing soon/);
     expect(container.textContent).toMatch(/Nasal Polyps DailyComing soon/);
-    expect(Array.from(container.querySelectorAll('li strong')).map(e => e.textContent)).toEqual(['AERDaily', 'N ERD', 'EREA', 'BroncDaily', 'Nasal Polyps Daily', 'HivesDaily']);
+    expect(Array.from(container.querySelectorAll('li strong')).map(e => e.textContent)).toEqual(['AERDaily', 'N-ERD', 'EREA', 'BroncDaily', 'Nasal Polyps Daily', 'HivesDaily']);
     expect(container.textContent).toMatch(/HivesDailyThis app/);
-    expect(screen.getByText('Questions or ideas, write any time.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'help@hivesdaily.com' })).toHaveAttribute('href', 'mailto:help@hivesdaily.com');
+    expect(screen.queryByText('Questions or ideas, write any time.')).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(/matt@aerdaily|help@aerdaily/);
   });
 });
