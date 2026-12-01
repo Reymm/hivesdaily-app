@@ -54,8 +54,8 @@ export function LowMoodLearn(){const {text:readText}=useReadingLanguage();const 
 
 /* ---------- Supporter screen (optional monthly support; store purchase wired at packaging) ---------- */
 export const SUPPORTER_TIERS=[{price:'1.99',id:'com.hivesdaily.app.supporter.monthly'},{price:'4.99',id:'com.hivesdaily.app.supporter.tier499'},{price:'9.99',id:'com.hivesdaily.app.supporter.tier999'}] as const;
-/** No HivesDaily Stripe products yet. Never point at another app's products. */
-export const WEB_SUPPORT_LINKS:Record<string,string>={'1.99':'','4.99':'','9.99':''};
+
+export const WEB_SUPPORT_LINKS:Record<string,string>={'1.99':'https://buy.stripe.com/dRm8wP28tbqIc6M7zjenS0l','4.99':'https://buy.stripe.com/dRm9ATeVf7as0o4dXHenS0m','9.99':'https://buy.stripe.com/fZuaEXcN7bqI8UAaLvenS0n','once':'https://buy.stripe.com/eVq9ATfZjbqI0o4bPzenS0o'};
 /** v1 gate: supporter sign ups are not open. When products exist, flip this and fill keys, ids and links. */
 export const SUPPORTER_OPEN=false;
 /** Store terms: Apple's standard EULA on iPhone, Google Play's terms of service on Android (M12). */
