@@ -3,9 +3,9 @@
  * static files with no server, so they call /api/public/delete-account on the hosted HivesDaily site.
  * Nothing on the phone changes until the server says the account is gone (see removeAccountFlow).
  */
-// PLACEHOLDER: the hosted HivesDaily site origin (for example https://hivesdaily.com). Not set until the site is published
-// on its own domain; until then the phone apps say plainly that deletion must be done from the website or by email.
-export const HOSTED_ORIGIN: string = (import.meta.env?.['VITE_HOSTED_ORIGIN'] as string | undefined) ?? '';
+// The hosted HivesDaily site: the phone apps call its server for Delete my account and the backup code,
+// exactly as the website calls its own. VITE_HOSTED_ORIGIN can point a test build elsewhere.
+export const HOSTED_ORIGIN: string = (import.meta.env?.['VITE_HOSTED_ORIGIN'] as string | undefined) || 'https://hivesdaily.com';
 export const DELETE_ROUTE = '/api/public/delete-account';
 
 export type DeleteOutcome =

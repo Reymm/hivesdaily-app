@@ -1,0 +1,37 @@
+import { createFileRoute } from '@tanstack/react-router';
+
+/**
+ * Fleet backup code (set, peek, claim) for the website and the phone apps alike. The phone apps are static
+ * files with no server, so they call this on the hosted HivesDaily site with the user's own token, like
+ * Delete my account. The code itself is never stored or logged here.
+ */
+const APP_ORIGINS = ['capacitor://localhost', 'https://localhost', 'http://localhost', 'ionic://localhost'];
+function cors(origin: string | null) {
+  return { 'Access-Control-Allow-Origin': origin && APP_ORIGINS.includes(origin) ? origin : APP_ORIGINS[0]!, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, content-type', 'Vary': 'Origin', 'Content-Type': 'application/json' };
+}
+export const Route = createFileRoute('/api/public/backup-code')({
+  server: { handlers: {
+    OPTIONS: async ({ request }) => new Response(null, { status: 204, headers: cors(request.headers.get('origin')) }),
+    POST: async ({ request }) => {
+      const headers = cors(request.headers.get('origin'));
+      const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers });
+      const { userFromBearer } = await import('@/lib/account-delete.server');
+      const userId = await userFromBearer(request.headers.get('authorization'));
+      if (!userId) return reply(401, { ok: false, kind: 'server', message: 'Not signed in.' });
+      const body = await request.json().catch(() => ({})) as { action?: string; code?: string };
+      const { BackupCodeError, claimCode, peekCode, setCode } = await import('@/lib/fleet-backup/server');
+      const { hivesAdmin } = await import('@/lib/backup-code.server');
+      try {
+        const { admin, serviceKey } = await hivesAdmin();
+        const code = String(body.code ?? '');
+        if (body.action === 'set') return reply(200, await setCode(admin, serviceKey, userId, code));
+        if (body.action === 'peek') return reply(200, await peekCode(admin, serviceKey, userId, code));
+        if (body.action === 'claim') return reply(200, await claimCode(admin, serviceKey, userId, code));
+        return reply(400, { ok: false, kind: 'bad-code', message: 'Unknown action.' });
+      } catch (e) {
+        if (e instanceof BackupCodeError) return reply(e.kind === 'too-many-tries' ? 429 : e.kind === 'server' ? 500 : 404, { ok: false, kind: e.kind, message: e.message });
+        return reply(500, { ok: false, kind: 'server', message: 'Something went wrong. Try again.' });
+      }
+    },
+  } },
+});

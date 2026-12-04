@@ -18,6 +18,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as SupporterRouteImport } from './routes/supporter'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as ApiPublicBackupCodeRouteImport } from './routes/api/public/backup-code'
 import { Route as ApiPublicDeleteAccountRouteImport } from './routes/api/public/delete-account'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const TrackRoute = TrackRouteImport.update({
   path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBackupCodeRoute = ApiPublicBackupCodeRouteImport.update({
+  id: '/api/public/backup-code',
+  path: '/api/public/backup-code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDeleteAccountRoute = ApiPublicDeleteAccountRouteImport.update({
   id: '/api/public/delete-account',
   path: '/api/public/delete-account',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
   '/track': typeof TrackRoute
+  '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
   '/track': typeof TrackRoute
+  '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
   '/track': typeof TrackRoute
+  '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/supporter'
     | '/track'
+    | '/api/public/backup-code'
     | '/api/public/delete-account'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/supporter'
     | '/track'
+    | '/api/public/backup-code'
     | '/api/public/delete-account'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/supporter'
     | '/track'
+    | '/api/public/backup-code'
     | '/api/public/delete-account'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   SupporterRoute: typeof SupporterRoute
   TrackRoute: typeof TrackRoute
+  ApiPublicBackupCodeRoute: typeof ApiPublicBackupCodeRoute
   ApiPublicDeleteAccountRoute: typeof ApiPublicDeleteAccountRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/backup-code': {
+      id: '/api/public/backup-code'
+      path: '/api/public/backup-code'
+      fullPath: '/api/public/backup-code'
+      preLoaderRoute: typeof ApiPublicBackupCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/delete-account': {
       id: '/api/public/delete-account'
       path: '/api/public/delete-account'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   SupporterRoute: SupporterRoute,
   TrackRoute: TrackRoute,
+  ApiPublicBackupCodeRoute: ApiPublicBackupCodeRoute,
   ApiPublicDeleteAccountRoute: ApiPublicDeleteAccountRoute,
 }
 export const routeTree = rootRouteImport
