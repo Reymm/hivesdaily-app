@@ -1,4 +1,5 @@
-// Fleet store badges: websites only, coloured pills in the store layout, "Coming soon" until a store is live.
+// Fleet store badges: websites only, coloured pills in the store layout linked to the real listings, "Coming soon"
+// under them until a store is live.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
@@ -19,12 +20,13 @@ describe('store badges', () => {
     await flush();
     expect(container.innerHTML).toBe('');
   });
-  it('show Coming soon and link nowhere while the app is in review', async () => {
+  it('link to the real listings with Coming soon underneath while the app is in review', async () => {
     render(<StoreBadges variant="hero" links={links} live={{ appStore: false, googlePlay: false }} copy={copy} />);
     await waitFor(() => expect(screen.getByTestId('badges-coming-soon')).toBeTruthy());
-    expect(screen.getByTestId('badge-app-store').tagName).toBe('SPAN');
+    expect(screen.getByTestId('badge-app-store').tagName).toBe('A');
+    expect(screen.getByTestId('badge-app-store').getAttribute('href')).toBe(links.appStore);
+    expect(screen.getByTestId('badge-google-play').getAttribute('href')).toBe(links.googlePlay);
     expect(screen.getByTestId('badge-google-play').getAttribute('data-live')).toBe('false');
-    expect(document.querySelectorAll('a').length).toBe(0);
   });
   it('light up and link to the listings once live', async () => {
     render(<StoreBadges variant="section" links={links} live={{ appStore: true, googlePlay: true }} copy={copy} />);
@@ -34,7 +36,7 @@ describe('store badges', () => {
     expect(screen.queryByTestId('badges-coming-soon')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Get the app' })).toBeTruthy();
   });
-  it('stay dark until a store has an address, even if flagged live', async () => {
+  it('stay an unlinked pill with Coming soon until a store has an address, even if flagged live', async () => {
     render(<StoreBadges variant="hero" links={{ ...links, appStore: '' }} live={{ appStore: true, googlePlay: true }} copy={copy} />);
     await waitFor(() => expect(screen.getByTestId('badges-coming-soon')).toBeTruthy());
     expect(screen.getByTestId('badge-app-store').tagName).toBe('SPAN');

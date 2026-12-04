@@ -1,5 +1,6 @@
 import { useReadingLanguage } from './reading-language';
-import { StorePills, useNativeApp } from './extras';
+import { useNativeApp } from './extras';
+import { GetTheApp as StorePills } from './get-the-app';
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { PrivacyPolicy } from '@/components/aerd/extras';

@@ -6,7 +6,7 @@ export const STORE_LINKS = {
   appStore: '',
   googlePlay: 'https://play.google.com/store/apps/details?id=com.hivesdaily.app',
 };
-/** Flip a store to true the day HivesDaily is approved there: its badge lights up and links to the listing. */
+/** Flip a store to true the day HivesDaily is live there. The badges already link to the real listings; once both stores are true, the "Coming soon" caption goes. */
 export const STORE_LIVE: StoreLive = { appStore: false, googlePlay: false };
 
 /** "Get the app": HivesDaily's store badges, on the website only (never inside the phone app). */

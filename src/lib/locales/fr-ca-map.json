@@ -740,7 +740,6 @@
  "regulatory approval": "approbation réglementaire",
  "study": "étude",
  "use log only": "noter seulement quand pris",
- "you@example.com": "toi@exemple.com",
  "{v1} check in days on a flare up antibiotic course; {v2} logged flare ups with an antibiotic started in the last 12 months.": "{v1} jours de bilan sous traitement antibiotique de poussée; {v2} poussées notées avec un antibiotique commencé dans les 12 derniers mois.",
  "{v1} check-ins. Monthly symptom score: {v2}/100 this month. Our own personal tracking score; higher means better. Not a clinical questionnaire.": "{v1} bilans. Score mensuel des symptômes : {v2}/100 ce mois-ci. Notre propre score de suivi personnel; plus il est élevé, mieux c’est. Ce n’est pas un questionnaire clinique.",
  "{v1} logged flare ups in the last 12 months. {v2} flare up watch alerts in the last 90 days (three or more symptoms worse than usual for two days).": "{v1} poussées notées dans les 12 derniers mois. {v2} alertes de surveillance des poussées dans les 90 derniers jours (trois symptômes ou plus pires que d’habitude pendant deux jours).",

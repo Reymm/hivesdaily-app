@@ -372,7 +372,7 @@ a.store-badge:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
-.store-badge[data-live="false"] {
+span.store-badge[data-live="false"] {
   cursor: default;
   opacity: 0.86;
 }

@@ -1,7 +1,9 @@
 // Fleet store badges (the same file in every app; only get-the-app.tsx differs per app).
 // Websites only: nothing renders inside the iOS or Android app. Owner decision, 4 December 2026: custom badges in the
 // familiar store layout (logo, small line, store name), coloured from the app's own theme so each pair fits its site.
-// A badge links to the app's store listing only once that store is live; until then the pair shows "Coming soon".
+// Owner decision, 4 December 2026 (~17:10): a badge links to the app's REAL store listing as soon as the address is
+// known, even before release (the listing opens by itself on release day). The "Coming soon" caption stays under the
+// pair until both stores are live. A badge with no address stays a plain, unlinked pill.
 import { useEffect, useState, type ReactNode } from 'react';
 import { isNativeApp } from '@/lib/aerd-reminders';
 
@@ -39,8 +41,8 @@ function Badge({ href, live, icon, top, name, testId }: { href: string; live: bo
     <span className="store-badge-text"><span className="store-badge-top">{top}</span><span className="store-badge-name">{name}</span></span>
   </>;
   const label = `${top} ${name}`.replace(/’ /, '’');
-  return live && href
-    ? <a className="store-badge" data-testid={testId} data-live="true" href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>{inner}</a>
+  return href
+    ? <a className="store-badge" data-testid={testId} data-live={live ? 'true' : 'false'} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>{inner}</a>
     : <span className="store-badge" data-testid={testId} data-live="false" aria-label={label} aria-disabled="true">{inner}</span>;
 }
 
