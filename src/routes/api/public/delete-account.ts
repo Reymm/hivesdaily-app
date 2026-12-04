@@ -12,6 +12,8 @@ function cors(origin: string | null) {
 export const Route = createFileRoute('/api/public/delete-account')({
   server: { handlers: {
     OPTIONS: async ({ request }) => new Response(null, { status: 204, headers: cors(request.headers.get('origin')) }),
+    // A browser visit or GET probe must get JSON too, never the site's page-not-found screen.
+    GET: async ({ request }) => new Response(JSON.stringify({ ok: false, kind: 'method', message: 'This address only accepts POST.' }), { status: 405, headers: { ...cors(request.headers.get('origin')), Allow: 'POST, OPTIONS' } }),
     POST: async ({ request }) => {
       const headers = cors(request.headers.get('origin'));
       const { deleteAccountData, userFromBearer, AccountDeleteError } = await import('@/lib/account-delete.server');
