@@ -224,6 +224,15 @@ jobs:
           chmod +x gradlew
           ./gradlew bundleRelease
 
+      # Play Console rejects a bundle whose Play Billing Library is older than 8.0.0. RevenueCat
+      # Capacitor 11 brings purchases-android 9 with Billing 8 (RevenueCat 10 carried 7.1.1, and a
+      # forced Billing 8 under it could fail at run time); this gate fails the run if either slips back.
+      - name: Play Billing gate (Billing Library 8.0.0 or newer)
+        working-directory: android
+        run: |
+          ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > "$RUNNER_TEMP/deps.txt"
+          python3 ../scripts/check-play-billing.py "$RUNNER_TEMP/deps.txt" app/build/outputs/bundle/release/*.aab
+
       - name: Verify BILLING permission, minSdk 24, targetSdk 36 and Billing 8.0.0 in AAB
         run: |
           AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -n 1)

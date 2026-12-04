@@ -40,7 +40,7 @@
         "@radix-ui/react-toggle": "^1.1.10",
         "@radix-ui/react-toggle-group": "^1.1.11",
         "@radix-ui/react-tooltip": "^1.2.8",
-        "@revenuecat/purchases-capacitor": "^10",
+        "@revenuecat/purchases-capacitor": "^11.3.3",
         "@supabase/supabase-js": "^2.119.2",
         "@tailwindcss/vite": "^4.2.1",
         "@tanstack/react-query": "^5.101.1",
@@ -612,9 +612,9 @@
 
     "@radix-ui/rect": ["@radix-ui/rect@1.1.3", "", {}, "sha512-JtyZR+mqgBibTo8xea3B6ZRmzZiM/YeVBtUkas6zMuXjAlfIFIW2FgqeM9eLyvEaYX66vr6DJMK+4U6LV0KhNw=="],
 
-    "@revenuecat/purchases-capacitor": ["@revenuecat/purchases-capacitor@10.4.0", "", { "dependencies": { "@revenuecat/purchases-typescript-internal-esm": "14.3.0" }, "peerDependencies": { "@capacitor/core": ">=7.0.0" } }, "sha512-205im5Bs1BY8wLt+qaS0O2GTWtSHUMFc3Z8U2QaVx4EN0hHOk9gqx2bNaUEH+cOWTUPlNz9yikdiMUSTjJzwyA=="],
+    "@revenuecat/purchases-capacitor": ["@revenuecat/purchases-capacitor@11.3.3", "", { "dependencies": { "@revenuecat/purchases-typescript-internal-esm": "17.55.2" }, "peerDependencies": { "@capacitor/core": ">=7.0.0" } }, "sha512-r6lnmv1j+YXYqkGsfqvvJ5jj1NbK5GB0bHaHU2EQSw+Ha2mpMWxMYmr9hHEe0MjQH69JwAGasMMmc3E19LfONw=="],
 
-    "@revenuecat/purchases-typescript-internal-esm": ["@revenuecat/purchases-typescript-internal-esm@14.3.0", "", {}, "sha512-7mkuBupATfPvBw+skTE/chY6UEux9ZidTbKBOcZ/MgALKJdcww7LgSbChdyoGdQlSJXBFf1zRPzHH+RB7y+LQA=="],
+    "@revenuecat/purchases-typescript-internal-esm": ["@revenuecat/purchases-typescript-internal-esm@17.55.2", "", {}, "sha512-56aN2qT0/Mac5tGRkxcTBEtTJTeg5CvEA3AWNdPcQ+9vzj8OTS3yFdcvDZdCncWyx9PZ5jQUk7GgDggBA/P01A=="],
 
     "@rolldown/binding-android-arm64": ["@rolldown/binding-android-arm64@1.2.1", "", { "os": "android", "cpu": "arm64" }, "sha512-02hOeOSryYxVrOIphmLAsqnCJWxwlzFk+pEt/N/i6OgT3lShHO7xGCU5cpgchRDHboAEbSjzgGh+O/u1GswQmA=="],
 
