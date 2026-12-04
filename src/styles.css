@@ -281,7 +281,9 @@ article h3, article p, section h2, .surface h2, .surface h3, .surface p, .modal-
  .checkin-art { right:2px; width:82px; opacity:.25; }
  .nav-inner { height:74px; }
  .modal-wide { padding:20px; top:calc(var(--dialog-viewport-top,0px) + 12px) !important; translate:-50% 0 !important; max-height:calc(var(--dialog-viewport-height,100dvh) - 24px); }
- .modal-body { scroll-padding:16px 0 96px; padding-bottom:96px; touch-action:pan-y; }
+ .modal-body { scroll-padding:16px 0 96px; padding-bottom:12px; touch-action:pan-y; }
+ /* Keyboard room only where there is something to type in; a read-only card (wallet card) ends at its content. */
+ .modal-body:has(input:not([type=checkbox]):not([type=radio]), textarea, select) { padding-bottom:96px; }
  .modal-body input, .modal-body textarea, .modal-body select { font-size:16px; }
  .recipe-grid { grid-template-columns:minmax(0,1fr); }
 }
