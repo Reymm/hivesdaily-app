@@ -21,8 +21,14 @@ jobs:
       - name: Use wrapper vite config (CI only)
         run: cp wrapper/vite.config.ts vite.config.ts
 
+      - name: Localization gate (French keys, leftovers, one register)
+        run: bunx vitest run src/test/aerd-language.test.ts src/test/fr-leftovers.test.ts src/test/aerd-language-settings.test.tsx src/test/audit-fixes.test.ts
+
       - name: Build static web app
         run: bun run build
+
+      - name: Payment gate (no other app's Stripe links or RevenueCat keys; all of its own)
+        run: node scripts/check-no-foreign-payments.mjs .output/public
 
       - name: Full-name gate (first name only, fleet rule)
         run: node scripts/check-no-full-name.mjs .output/public
@@ -177,8 +183,14 @@ jobs:
       - name: Use wrapper vite config (CI only)
         run: cp wrapper/vite.config.ts vite.config.ts
 
+      - name: Localization gate (French keys, leftovers, one register)
+        run: bunx vitest run src/test/aerd-language.test.ts src/test/fr-leftovers.test.ts src/test/aerd-language-settings.test.tsx src/test/audit-fixes.test.ts
+
       - name: Build static web app
         run: bun run build
+
+      - name: Payment gate (no other app's Stripe links or RevenueCat keys; all of its own)
+        run: node scripts/check-no-foreign-payments.mjs .output/public
 
       - name: Full-name gate (first name only, fleet rule)
         run: node scripts/check-no-full-name.mjs .output/public
