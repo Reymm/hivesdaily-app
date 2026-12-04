@@ -1296,5 +1296,8 @@
  "Profile 2": "Profil 2",
  "Now showing {name}. Switch back to {other} any time from Home or Settings.": "Profil affiché : {name}. Reviens à {other} en tout temps depuis l’accueil ou les réglages.",
  "Showing": "Profil affiché",
- "Profile": "Profil"
+ "Profile": "Profil",
+ "In {d} days": "Dans {d} jours",
+ "Last backed up: {date}.": "Dernière sauvegarde : {date}.",
+ "{price} a month · cancel anytime": "{price} par mois · annulable en tout temps"
 }

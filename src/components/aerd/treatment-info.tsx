@@ -73,16 +73,17 @@ export function LearnTreatments({ children }: { children: React.ReactNode }) {co
   </div>;
 }
 
-function label(date: string) {
+/** Day label in English, or via the screen's template so 'In 6 days' is translated whole (AERDaily QA 14). */
+function label(date: string, t: (parts: readonly string[], values: readonly unknown[]) => string = (p, v) => `${p[0]}${String(v[0])}${p[1]}`) {
   const d = daysUntil(date);
-  return d < 0 ? 'Overdue' : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : `In ${d} days`;
+  return d < 0 ? 'Overdue' : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : t(['In ', ' days'], [d]);
 }
 /** Home: everything due today, then each treatment's next upcoming date. */
-export function DueList() {const {text:readText,locale}=useReadingLanguage();
+export function DueList() {const {text:readText,locale,template}=useReadingLanguage();
   const { profile, open } = useAerd();
   const items = dueList(profile?.treatments ?? []);
   if (!items.length) return <section className="surface flex flex-col justify-between"><div className="flex gap-3 items-center mb-5"><div className="icon-bubble sky"><CalendarDays size={22} /></div><div><div className="text-xs text-muted-foreground font-bold">{readText("YOUR TREATMENTS")}</div><h2 className="text-lg mt-1">{readText("Your routine starts here")}</h2></div></div><p className="text-sm text-muted-foreground">{readText("Add the treatments you already take. Keep your next dose and your history together.")}</p><Button variant="outline" className="mt-5 rounded-xl" onClick={() => open('treatment')}><Plus />{readText("Add my treatment")}</Button></section>;
   return <section className="surface flex flex-col"><div className="text-xs text-muted-foreground font-bold mb-3">{readText("YOUR TREATMENTS · DUE AND NEXT")}</div>
-    <ul className="space-y-2" aria-label={readText("Treatments due")}>{items.map(({ treatment: t, date, due }) => <li key={t.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 items-center"><div className={`icon-bubble ${due ? '' : 'sky'}`}><TreatmentIcon t={t} size={18} /></div><div className="min-w-0"><p className="font-bold truncate">{readText(t.name.split(' (')[0])}</p><p className="text-xs text-muted-foreground">{readText(new Date(`${date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' }))}{due && dosesPerDay(t) > 1 && date === today() ? <>{' · '}{readText(`Dose ${dosesOn(t, date) + 1} of ${dosesPerDay(t)}`)}{' · '}{doseTimes(t)[nextSlot(t, date) ?? 0]}</> : null}</p></div><span className={`text-sm font-bold shrink-0 ${due ? 'text-coral' : 'text-primary'}`}>{readText(label(date))}</span></li>)}</ul>
+    <ul className="space-y-2" aria-label={readText("Treatments due")}>{items.map(({ treatment: t, date, due }) => <li key={t.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 items-center"><div className={`icon-bubble ${due ? '' : 'sky'}`}><TreatmentIcon t={t} size={18} /></div><div className="min-w-0"><p className="font-bold truncate">{readText(t.name.split(' (')[0])}</p><p className="text-xs text-muted-foreground">{readText(new Date(`${date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' }))}{due && dosesPerDay(t) > 1 && date === today() ? <>{' · '}{readText(`Dose ${dosesOn(t, date) + 1} of ${dosesPerDay(t)}`)}{' · '}{doseTimes(t)[nextSlot(t, date) ?? 0]}</> : null}</p></div><span className={`text-sm font-bold shrink-0 ${due ? 'text-coral' : 'text-primary'}`}>{readText(label(date,template))}</span></li>)}</ul>
     <Button variant="outline" className="mt-5 rounded-xl" onClick={() => open(`dose:${items[0]!.treatment.id}`)}>{readText("Log treatment")}<ArrowRight /></Button></section>;
 }
