@@ -1281,5 +1281,9 @@
  "If HivesDaily helps you, you can support it for $1.99, $4.99 or $9.99 a month, or with one time support. Every feature in HivesDaily is free either way.": "Si HivesDaily t’aide, tu peux la soutenir pour 1,99 $, 4,99 $ ou 9,99 $ par mois, ou par un soutien ponctuel. Toutes les fonctions de HivesDaily sont gratuites de toute façon.",
  "One time": "Une seule fois",
  "any amount": "montant libre",
- "One time support · any amount": "Soutien ponctuel · montant libre"
+ "One time support · any amount": "Soutien ponctuel · montant libre",
+ "Restore": "Restaurer",
+ "Import": "Importer",
+ "Replace": "Remplacer",
+ "Cancel": "Annuler"
 }
