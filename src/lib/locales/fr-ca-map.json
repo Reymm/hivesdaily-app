@@ -1285,5 +1285,7 @@
  "Restore": "Restaurer",
  "Import": "Importer",
  "Replace": "Remplacer",
- "Cancel": "Annuler"
+ "Cancel": "Annuler",
+ "Calendar file saved: {name}. Open it from your downloads to add the reminder to your calendar.": "Fichier de calendrier enregistré : {name}. Ouvre-le depuis tes téléchargements pour ajouter le rappel à ton calendrier.",
+ "Could not make the calendar file. Please try again.": "Impossible de créer le fichier de calendrier. Réessaie."
 }
