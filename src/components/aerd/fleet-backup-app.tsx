@@ -38,6 +38,9 @@ export function useHivesBackupApp(): FleetBackupApp<Store> {
     save: saveStore,
     push: s => ensureAutoBackup(s, { force: true }),
     join: { perDay: ['checks'], settingsLists: ['treatments'], maxProfiles: 2 },
+    /* Apple and Google need Lovable's sign in service (/~oauth/initiate). This app's website is on Cloudflare and
+       the phone apps are local files, so neither has it: offer email and the backup code only (AERDaily QA 5). */
+    providers: [],
     signIn: async (how, purpose, email) => {
       const back = (await isNativeApp()) ? HOSTED_ORIGIN || window.location.origin : window.location.origin;
       if (how === 'email') {

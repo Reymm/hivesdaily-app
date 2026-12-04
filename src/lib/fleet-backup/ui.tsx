@@ -27,6 +27,8 @@ export type FleetBackupApp<S> = {
   save: (s: S) => void;            // save on this phone
   push: (s: S) => Promise<unknown>; // back up to this account
   join: JoinOptions;
+  /** Sign ins that can finish on this device; default both. Apple and Google need the hosting's sign in service, which the phone apps and some sites do not have, so those leave them out. */
+  providers?: ('apple' | 'google')[];
   /** The app's own sign in. 'link' keeps this phone's account (email is added to it); 'restore' signs in to the
    *  account that has the logs. Apple and Google always sign in to that account, and the phone's logs are then
    *  joined into it (finishSignIn), so linking never loses anything. */
@@ -54,6 +56,9 @@ function offerMerge(app: FleetBackupApp<unknown>, before: unknown, after: unknow
   localStorage.setItem(mergeOfferKey(app.key), JSON.stringify(pair));
   window.dispatchEvent(new Event(MERGE_EVENT));
 }
+const can = (app: FleetBackupApp<unknown>, how: 'apple' | 'google') => (app.providers ?? ['apple', 'google']).includes(how);
+/** The wording that names Apple and Google, or the email-and-code wording when either is not offered here. */
+const oauthKey = (app: FleetBackupApp<unknown>, k: 'reminderBody' | 'linkBody' | 'askBody' | 'askCodeFallback'): keyof BackupStrings => can(app, 'apple') && can(app, 'google') ? k : `${k}NoOAuth`;
 const t = (app: FleetBackupApp<unknown>, k: keyof BackupStrings, v: Record<string, string | number> = {}) => backupText(app.textLang ?? app.lang, k, { app: app.name, ...v });
 
 /** Makes the code once, on this phone, and saves its scrambled copy on the server (retried until it lands). */
@@ -129,13 +134,13 @@ export function HomeSafety({ app }: { app: FleetBackupApp<unknown> }) {
   const first = state === 'ask';
   return <section className="surface mt-3" data-testid={first ? 'safety-ask' : 'safety-reminder'}>
     <h2 className={first ? 'text-2xl' : 'text-lg'}>{t(app, 'reminderTitle')}</h2>
-    <p className="text-sm mt-3">{t(app, first ? 'askBody' : 'reminderBody')}</p>
-    <div className="grid gap-2 mt-4 sm:grid-cols-2">
-      <Button onClick={() => void startSignIn(app, 'apple', 'link')}>{t(app, 'askApple')}</Button>
-      <Button onClick={() => void startSignIn(app, 'google', 'link')}>{t(app, 'askGoogle')}</Button>
-    </div>
+    <p className="text-sm mt-3">{t(app, oauthKey(app, first ? 'askBody' : 'reminderBody'))}</p>
+    {(can(app, 'apple') || can(app, 'google')) && <div className="grid gap-2 mt-4 sm:grid-cols-2">
+      {can(app, 'apple') && <Button onClick={() => void startSignIn(app, 'apple', 'link')}>{t(app, 'askApple')}</Button>}
+      {can(app, 'google') && <Button onClick={() => void startSignIn(app, 'google', 'link')}>{t(app, 'askGoogle')}</Button>}
+    </div>}
     <div className="mt-2"><EmailButton app={app} label={t(app, 'askEmail')} purpose="link" /></div>
-    {!code ? <button type="button" className="text-sm underline text-muted-foreground mt-4" onClick={() => setCode(true)}>{t(app, 'askCodeFallback')}</button>
+    {!code ? <button type="button" className="text-sm underline text-muted-foreground mt-4" onClick={() => setCode(true)}>{t(app, oauthKey(app, 'askCodeFallback'))}</button>
       : <div className="mt-4"><BackupCodeCard app={app} onSaved={() => setState('none')} /></div>}
     {first && <button type="button" className="block text-sm text-muted-foreground mt-3" onClick={() => setState('none')}>{t(app, 'askNotNow')}</button>}
   </section>;
@@ -204,8 +209,8 @@ export function RestoreLogs({ app, join = false, onDone }: { app: FleetBackupApp
     {!open ? <div className="grid gap-2 mt-4">
       <Button onClick={() => setOpen(true)}>{join ? <Merge /> : <RotateCcw />}{t(app, 'restoreByCode')}</Button>
       <EmailButton app={app} label={t(app, 'restoreByEmail')} purpose="restore" />
-      <Button variant="outline" onClick={() => void startSignIn(app, 'apple', 'restore')}>{t(app, 'restoreByApple')}</Button>
-      <Button variant="outline" onClick={() => void startSignIn(app, 'google', 'restore')}>{t(app, 'restoreByGoogle')}</Button>
+      {can(app, 'apple') && <Button variant="outline" onClick={() => void startSignIn(app, 'apple', 'restore')}>{t(app, 'restoreByApple')}</Button>}
+      {can(app, 'google') && <Button variant="outline" onClick={() => void startSignIn(app, 'google', 'restore')}>{t(app, 'restoreByGoogle')}</Button>}
     </div> : <form onSubmit={go} className="stack mt-4">
       <label className="text-sm font-bold" htmlFor={`${app.key}-code`}>{t(app, 'restoreCodeLabel')}</label>
       <textarea id={`${app.key}-code`} className="field min-h-24" autoComplete="off" autoCapitalize="none" spellCheck={false} value={typed} onChange={e => setTyped(e.target.value)} required />
@@ -219,11 +224,11 @@ export function RestoreLogs({ app, join = false, onDone }: { app: FleetBackupApp
 export function LinkSignIn({ app }: { app: FleetBackupApp<unknown> }) {
   return <section className="surface" data-testid="link-sign-in">
     <h2 className="text-xl">{t(app, 'linkTitle')}</h2>
-    <p className="text-sm mt-3">{t(app, 'linkBody')}</p>
+    <p className="text-sm mt-3">{t(app, oauthKey(app, 'linkBody'))}</p>
     <div className="grid gap-2 mt-4 sm:grid-cols-3">
       <EmailButton app={app} label={t(app, 'linkEmail')} purpose="link" />
-      <Button variant="outline" onClick={() => void startSignIn(app, 'apple', 'link')}>{t(app, 'linkApple')}</Button>
-      <Button variant="outline" onClick={() => void startSignIn(app, 'google', 'link')}>{t(app, 'linkGoogle')}</Button>
+      {can(app, 'apple') && <Button variant="outline" onClick={() => void startSignIn(app, 'apple', 'link')}>{t(app, 'linkApple')}</Button>}
+      {can(app, 'google') && <Button variant="outline" onClick={() => void startSignIn(app, 'google', 'link')}>{t(app, 'linkGoogle')}</Button>}
     </div>
   </section>;
 }

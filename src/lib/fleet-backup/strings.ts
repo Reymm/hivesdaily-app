@@ -5,6 +5,11 @@
  */
 export type BackupStrings = typeof EN;
 const EN = {
+  /* When Apple and Google cannot finish here (phone apps, sites without the sign in service), only email and the code are offered. */
+  reminderBodyNoOAuth: "Link your email, or save a backup code, so your logs can come back on a new phone.",
+  linkBodyNoOAuth: "Link your email, and you can get your logs back by signing in.",
+  askBodyNoOAuth: "You have logged a few days now. Link your email, and your logs come back on any new phone when you sign in.",
+  askCodeFallbackNoOAuth: "No email? Use a backup code",
   codeTitle: 'Your backup code',
   codeBody: 'These 7 words bring your logs back on a new phone or if you lose this one. Keep them somewhere safe. {app} keeps only a scrambled copy, so we cannot read them or send them to you.',
   codeSave: 'Save my backup code',
@@ -58,6 +63,11 @@ const EN = {
   keychainNote: 'On a new phone signed in to the same Apple or Google account, your logs come back without a code.',
 };
 const FR: BackupStrings = {
+  /* When Apple and Google cannot finish here (phone apps, sites without the sign in service), only email and the code are offered. */
+  reminderBodyNoOAuth: "Associe ton courriel, ou sauvegarde un code, pour que tes notes reviennent sur un nouveau téléphone.",
+  linkBodyNoOAuth: "Associe ton courriel, et tu pourras récupérer tes notes en te connectant.",
+  askBodyNoOAuth: "Tu as noté quelques jours. Associe ton courriel, et tes notes reviennent sur n’importe quel nouveau téléphone quand tu te connectes.",
+  askCodeFallbackNoOAuth: "Pas de courriel? Utilise un code de sauvegarde",
   codeTitle: 'Ton code de sauvegarde',
   codeBody: 'Ces 7 mots ramènent tes notes sur un nouveau téléphone ou si tu perds celui-ci. Garde-les en lieu sûr. {app} garde seulement une copie brouillée : nous ne pouvons ni les lire ni te les envoyer.',
   codeSave: 'Sauvegarder mon code',
@@ -111,6 +121,11 @@ const FR: BackupStrings = {
   keychainNote: 'Sur un nouveau téléphone connecté au même compte Apple ou Google, tes notes reviennent sans code.',
 };
 const DE: BackupStrings = {
+  /* When Apple and Google cannot finish here (phone apps, sites without the sign in service), only email and the code are offered. */
+  reminderBodyNoOAuth: "Verknüpfe deine E-Mail oder speichere einen Sicherungscode, damit deine Einträge auf ein neues Handy zurückkommen.",
+  linkBodyNoOAuth: "Verknüpfe deine E-Mail, dann bekommst du deine Einträge durch Anmelden zurück.",
+  askBodyNoOAuth: "Du hast schon ein paar Tage eingetragen. Verknüpfe deine E-Mail, dann kommen deine Einträge auf jedem neuen Handy zurück, sobald du dich anmeldest.",
+  askCodeFallbackNoOAuth: "Keine E-Mail? Nimm einen Sicherungscode",
   codeTitle: 'Dein Sicherungscode',
   codeBody: 'Diese 7 Wörter bringen deine Einträge auf ein neues Handy zurück oder wenn du dieses verlierst. Bewahre sie sicher auf. {app} speichert nur eine verschlüsselte Kopie, deshalb können wir sie weder lesen noch dir schicken.',
   codeSave: 'Sicherungscode speichern',
@@ -164,6 +179,11 @@ const DE: BackupStrings = {
   keychainNote: 'Auf einem neuen Handy mit demselben Apple- oder Google-Konto kommen deine Einträge ohne Code zurück.',
 };
 const ES: BackupStrings = {
+  /* When Apple and Google cannot finish here (phone apps, sites without the sign in service), only email and the code are offered. */
+  reminderBodyNoOAuth: "Vincula tu correo, o guarda un código de copia, para que tus registros vuelvan en un teléfono nuevo.",
+  linkBodyNoOAuth: "Vincula tu correo, y podrás recuperar tus registros iniciando sesión.",
+  askBodyNoOAuth: "Ya llevas unos días registrando. Vincula tu correo, y tus registros vuelven en cualquier teléfono nuevo al iniciar sesión.",
+  askCodeFallbackNoOAuth: "¿Sin correo? Usa un código de copia",
   codeTitle: 'Tu código de copia',
   codeBody: 'Estas 7 palabras recuperan tus registros en un teléfono nuevo o si pierdes este. Guárdalas en un lugar seguro. {app} solo guarda una copia cifrada, así que no podemos leerlas ni enviártelas.',
   codeSave: 'Guardar mi código de copia',
@@ -218,6 +238,11 @@ const ES: BackupStrings = {
 };
 /** France French, vous (N-ERD Daily's French screens use vous). */
 const FR_VOUS: BackupStrings = {
+  /* When Apple and Google cannot finish here (phone apps, sites without the sign in service), only email and the code are offered. */
+  reminderBodyNoOAuth: "Associez votre e-mail, ou sauvegardez un code, pour que vos suivis reviennent sur un nouveau téléphone.",
+  linkBodyNoOAuth: "Associez votre e-mail, et vous pourrez récupérer vos suivis en vous connectant.",
+  askBodyNoOAuth: "Vous avez noté quelques jours. Associez votre e-mail, et vos suivis reviennent sur n’importe quel nouveau téléphone quand vous vous connectez.",
+  askCodeFallbackNoOAuth: "Pas d’e-mail ? Utilisez un code de sauvegarde",
   codeTitle: 'Votre code de sauvegarde',
   codeBody: 'Ces 7 mots ramènent vos suivis sur un nouveau téléphone ou si vous perdez celui-ci. Gardez-les en lieu sûr. {app} ne garde qu’une copie brouillée : nous ne pouvons ni les lire ni vous les envoyer.',
   codeSave: 'Sauvegarder mon code',
