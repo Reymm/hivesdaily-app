@@ -15,7 +15,9 @@ export const Route = createFileRoute('/api/public/delete-account')({
     POST: async ({ request }) => {
       const headers = cors(request.headers.get('origin'));
       const { deleteAccountData, userFromBearer, AccountDeleteError } = await import('@/lib/account-delete.server');
-      const userId = await userFromBearer(request.headers.get('authorization'));
+      // A missing server setting (for example the service role key) must answer with JSON, never an error page.
+      const userId = await userFromBearer(request.headers.get('authorization')).catch((e: unknown) => { console.error('auth check', e); return undefined; });
+      if (userId === undefined) return new Response(JSON.stringify({ ok: false, partial: false, message: 'This service is not available on this website yet. Your logs on this device are safe.' }), { status: 503, headers });
       if (!userId) return new Response(JSON.stringify({ ok: false, partial: false, message: 'Not signed in.' }), { status: 401, headers });
       try { await deleteAccountData(userId); return new Response(JSON.stringify({ ok: true }), { headers }); }
       catch (e) {
