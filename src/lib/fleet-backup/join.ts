@@ -131,3 +131,37 @@ export function logIds(v: unknown, out: string[] = []): string[] {
   else if (isObj(v)) for (const [k, x] of Object.entries(v)) { if (k === 'profiles') (x as Obj[]).forEach(p => logIds(p, out)); else logIds(x, out); }
   return out;
 }
+
+const unnamed = (p: Obj) => !(typeof p['name'] === 'string' && p['name'].trim());
+
+/**
+ * After a join, two profiles with no name may be one person who set up on two devices, or two people.
+ * The app never guesses: this only finds the pair to ask about (this phone's own profile first, then the
+ * one the join added). The person says yes before mergeProfiles runs.
+ */
+export function unnamedPair(store: unknown): { keep: string; drop: string } | null {
+  if (!isObj(store) || !Array.isArray(store['profiles']) || store['profiles'].length !== 2) return null;
+  const [a, b] = store['profiles'] as Obj[];
+  if (!isObj(a) || !isObj(b) || typeof a['id'] !== 'string' || typeof b['id'] !== 'string' || a['id'] === b['id']) return null;
+  return unnamed(a) && unnamed(b) ? { keep: a['id'], drop: b['id'] } : null;
+}
+
+/**
+ * Merges profile `drop` into profile `keep` with the join's own rules: every log kept once, a clash
+ * (same id or same day logged differently) stops it and changes nothing, settings come from `keep`
+ * and fill in from `drop` only where `keep` has nothing. Returns a new store.
+ */
+export function mergeProfiles<S>(store: S, keep: string, drop: string, opts: JoinOptions = {}): JoinResult<S> {
+  const s = store as unknown;
+  if (!isObj(s) || !Array.isArray(s['profiles'])) return { ok: false, reason: 'not-a-store', conflicts: [] };
+  const profiles = s['profiles'] as Obj[];
+  const k = profiles.find(p => p['id'] === keep), d = profiles.find(p => p['id'] === drop);
+  if (!k || !d || keep === drop) return { ok: false, reason: 'not-a-store', conflicts: [] };
+  const conflicts: JoinConflict[] = [];
+  const stats: JoinStats = { fromOther: 0, alreadyHere: 0 };
+  const merged = joinObjects(k, { ...d, id: keep }, { perDay: new Set(opts.perDay ?? []), settingsLists: new Set(opts.settingsLists ?? []), conflicts, stats, profile: keep });
+  if (conflicts.length) return { ok: false, reason: 'conflicts', conflicts };
+  const out: Obj = { ...s, profiles: profiles.filter(p => p['id'] !== drop).map(p => p['id'] === keep ? merged : p) };
+  if (out['active'] === drop) out['active'] = keep;
+  return { ok: true, store: out as unknown as S, stats };
+}

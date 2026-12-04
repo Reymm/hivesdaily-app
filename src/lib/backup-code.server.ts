@@ -15,6 +15,13 @@ export async function hivesAdmin(): Promise<{ admin: AdminApi; serviceKey: strin
       const { error: b } = await supabaseAdmin.from('user_backups').delete().eq('user_id', from); if (b) throw b;
       const { error: u } = await supabaseAdmin.auth.admin.deleteUser(from); if (u) throw u;
     },
+    async setEmail(id, email) { const { error } = await supabaseAdmin.auth.admin.updateUserById(id, { email, email_confirm: true }); if (error) throw error; },
+    async signInToken(email) {
+      // A one-time sign in, handed back to the device that proved the code. generateLink sends no email.
+      const { data, error } = await supabaseAdmin.auth.admin.generateLink({ type: 'magiclink', email });
+      if (error || !data.properties?.hashed_token) throw error ?? new Error('No sign in token');
+      return data.properties.hashed_token;
+    },
   };
   return { admin, serviceKey };
 }

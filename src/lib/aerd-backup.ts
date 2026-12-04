@@ -64,4 +64,5 @@ export function backupDecision(a: { userId: string; backedUpTo: string | null; r
 }
 
 /** Local "delete everything on this phone": forget this phone's backup state only. The cloud copy is never touched. */
-export function forgetLocalBackupState(s: Storage) { [LAST_BACKUP_KEY, BACKUP_USER_KEY, BACKUP_ERROR_KEY, RESTORE_OFFER_KEY, CLOUD_AT_KEY].forEach(k => s.removeItem(k)); }
+/** Also forgets the crossover's last agreed copy ('hives-sync-base'), so a phone wiped on purpose never reads as "all logs deleted" and wipes the account. */
+export function forgetLocalBackupState(s: Storage) { [LAST_BACKUP_KEY, BACKUP_USER_KEY, BACKUP_ERROR_KEY, RESTORE_OFFER_KEY, CLOUD_AT_KEY, 'hives-sync-base'].forEach(k => s.removeItem(k)); }

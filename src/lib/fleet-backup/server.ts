@@ -15,7 +15,7 @@ export const TRIES_PER_HOUR = 5;
 const CANONICAL = /^\d{3}(-\d{3}){6}$/;
 
 export type StoredCode = { v: 1; lookup: string; salt: string; hash: string };
-type User = { id: string; app_metadata?: Record<string, unknown> | null };
+type User = { id: string; email?: string | null; is_anonymous?: boolean; app_metadata?: Record<string, unknown> | null };
 /** The few admin calls this needs, so tests can stand in for Supabase. */
 export type AdminApi = {
   getUser(id: string): Promise<User | null>;
@@ -23,7 +23,18 @@ export type AdminApi = {
   setAppMetadata(id: string, meta: Record<string, unknown>): Promise<void>;
   readBackup(id: string): Promise<{ data: unknown; updated_at: string } | null>;
   moveAccount(from: string, to: string): Promise<void>;
+  /** Gives the account an address that can take a one-time sign in, if it has none (see CODE_EMAIL_DOMAIN). */
+  setEmail(id: string, email: string): Promise<void>;
+  /** A one-time sign in for the account with this address (hashed token for verifyOtp, type magiclink). Sends nothing. */
+  signInToken(email: string): Promise<string>;
 };
+/**
+ * An automatic account has no email, and a one-time sign in needs one, so the first device to enter by
+ * code gives the account an address on this reserved, undeliverable domain. Nothing is ever sent to it,
+ * and the screens never show it (isCodeEmail).
+ */
+import { CODE_EMAIL_DOMAIN, isCodeEmail } from './client';
+export { CODE_EMAIL_DOMAIN, isCodeEmail };
 export class BackupCodeError extends Error {
   constructor(readonly kind: 'bad-code' | 'no-match' | 'too-many-tries' | 'server', message: string) { super(message); }
 }
@@ -105,4 +116,28 @@ export async function claimCode(admin: AdminApi, serviceKey: string, callerId: s
   const fresh = await admin.getUser(callerId);
   await admin.setAppMetadata(callerId, { ...fresh?.app_metadata, backup_code: storedOf(owner) });
   return { ok: true as const, moved: true };
+}
+
+/**
+ * Opens the account behind a code on this device, so the website and the phone apps use one account
+ * (crossover). Nothing is moved away from that account and it is never removed: every device that
+ * entered by code keeps working. This device's own automatic account, if it was a fresh empty one with
+ * no email, Apple or Google, is retired after its research consent records move across; the device has
+ * already joined its logs into the account's logs before it calls this.
+ * Returns a one-time sign in (hashed token) that the device trades for a session (verifyOtp).
+ */
+export async function enterCode(admin: AdminApi, serviceKey: string, callerId: string, canonical: string, now = Date.now()) {
+  if (!CANONICAL.test(canonical)) throw new BackupCodeError('bad-code', 'That is not a backup code.');
+  const caller = await admin.getUser(callerId);
+  if (!caller) throw new BackupCodeError('server', 'Not signed in.');
+  await countTry(admin, caller, now);
+  const owner = await findOwner(admin, serviceKey, canonical);
+  if (!owner) throw new BackupCodeError('no-match', 'That code does not match an account.');
+  if (owner.id === callerId) return { ok: true as const, same: true };
+  let email = owner.email ?? '';
+  if (!email) { email = `${owner.id}@${CODE_EMAIL_DOMAIN}`; await admin.setEmail(owner.id, email); }
+  const token = await admin.signInToken(email);
+  // Retiring this device's fresh automatic account is tidying up: if it fails, the device still opens the account.
+  if (caller.is_anonymous && !caller.email) await admin.moveAccount(callerId, owner.id).catch(() => {});
+  return { ok: true as const, same: false, email, token };
 }

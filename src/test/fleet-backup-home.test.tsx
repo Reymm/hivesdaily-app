@@ -5,7 +5,7 @@ import { storedCode } from '@/lib/fleet-backup/backup-code';
 
 const app = (loggedDays: number, lang: FleetBackupApp<unknown>['lang'] = 'en'): FleetBackupApp<unknown> => ({
   key: 'h', name: 'N-ERD Daily', lang, origin: async () => '', token: async () => null, linked: async () => false, loggedDays,
-  store: null, parse: d => d, save: () => {}, push: async () => {}, join: {}, signIn: async () => {}, readOwnBackup: async () => null,
+  store: null, parse: d => d, save: () => {}, push: async () => {}, join: {}, signIn: async () => {}, readOwnBackup: async () => null, accountId: async () => null, enterAccount: async () => {}, verifyEmailCode: async () => {},
 });
 
 describe('Home safety ask (owner order: not at setup; later; Apple or Google first)', () => {

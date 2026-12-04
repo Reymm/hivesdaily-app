@@ -48,26 +48,24 @@ describe('backups never stop silently (H4)', () => {
   });
 });
 
-describe('a stale phone never overwrites a newer cloud backup (M16)', () => {
-  it('holds the push when another phone wrote the cloud copy after this phone did', async () => {
+describe('a stale phone never overwrites a newer cloud backup (M16; since the crossover it merges)', () => {
+  it('a phone whose copy is older merges the newer cloud copy in: nothing the other device logged is lost', async () => {
     const old = withLogs();
     expect(await ensureAutoBackup(old)).toBe('done');
-    const mine = localStorage.getItem(CLOUD_AT_KEY)!;
-    expect(mine).toBe(cloud.row!.updated_at);
-    // The new phone restores and logs more, writing a later copy.
-    const newer = withLogs();
-    cloud.row = { data: newer, updated_at: new Date(Date.parse(mine) + 60_000).toISOString() };
-    // The old phone opens once: it must not push its older store over the newer copy.
-    expect(await ensureAutoBackup(old)).toBe('held');
-    expect(cloud.row.data).toBe(newer);
-    expect(restoreOffer(localStorage)).toMatchObject({ newer: true, localFresh: false });
-    // Choosing "Keep this phone's data" still works on purpose.
-    expect(await ensureAutoBackup(old, { force: true })).toBe('done');
+    // The other device (the website or another phone on this account) logs more, writing a later copy.
+    const newer: Store = JSON.parse(JSON.stringify(old));
+    newer.profiles[0]!.flares.push({ id: 'from-other-device', date: today(), symptoms: [], antibiotic: '', care: [], note: 'other' });
+    cloud.row = { data: newer, updated_at: new Date(Date.parse(localStorage.getItem(CLOUD_AT_KEY)!) + 60_000).toISOString() };
+    // The old phone opens: it keeps its own logs and takes the other device's, and the cloud copy keeps them too.
+    expect(await ensureAutoBackup(old)).toBe('done');
+    const ids = (cloud.row.data as Store).profiles[0]!.flares.map(f => f.id);
+    expect(ids).toContain('from-other-device');
+    expect(ids).toContain(old.profiles[0]!.flares[0]!.id);
   });
-  it('keeps pushing normally when this phone wrote the latest copy', async () => {
+  it('an unchanged phone writes nothing new', async () => {
     const s = withLogs();
     expect(await ensureAutoBackup(s)).toBe('done');
     expect(await ensureAutoBackup(s)).toBe('done');
-    expect(cloud.upserts).toBe(2);
+    expect(cloud.upserts).toBe(1);
   });
 });

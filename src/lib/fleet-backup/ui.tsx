@@ -9,13 +9,15 @@ import { toast } from 'sonner';
 import { Camera, Download, KeyRound, Printer, RotateCcw, Merge, Mail } from 'lucide-react';
 import { canonicalCode, codeWords, homeSafety, markAskShown, markCodeSaved, newCode, parseCode, storeCode, storedCode, type CodeLanguage } from './backup-code';
 import { backupCodeCall, type BackupCodeAnswer } from './client';
-import { joinStores, type JoinOptions } from './join';
-import { backupText, type BackupStrings } from './strings';
+import { countLogs, joinStores, mergeProfiles, unnamedPair, type JoinOptions } from './join';
+import { BACKUP_STRINGS, backupText, type BackupStrings } from './strings';
 
 export type FleetBackupApp<S> = {
   key: string;                     // short app key for local storage, e.g. 'hives'
   name: string;                    // shown name, e.g. 'HivesDaily'
   lang: CodeLanguage;              // the screen's one language
+  /** The wording column when it differs from lang (N-ERD's French uses vous: 'fr-vous'). The code words still follow lang. */
+  textLang?: keyof typeof BACKUP_STRINGS;
   origin: () => Promise<string>;   // '' on the website (same server); the hosted site in the phone apps
   token: () => Promise<string | null>; // the signed-in (automatic) account's access token, creating it if needed
   linked: () => Promise<boolean>;  // an email, Apple or Google sign in is linked
@@ -31,9 +33,28 @@ export type FleetBackupApp<S> = {
   signIn: (how: 'email' | 'apple' | 'google', purpose: 'link' | 'restore', email?: string) => Promise<void>;
   /** The signed-in account's own backup, read after a sign in. */
   readOwnBackup: () => Promise<unknown | null>;
+  /** The signed-in account's id (null when signed out). */
+  accountId: () => Promise<string | null>;
+  /** Trades a one-time sign in from the server (backup code) for a session on this device. */
+  enterAccount: (tokenHash: string) => Promise<void>;
+  /** Signs in with the code from the sign in email. In the phone apps the emailed link opens the browser, not the app, so the code is how email sign in finishes there. */
+  verifyEmailCode: (email: string, code: string, purpose: 'link' | 'restore') => Promise<void>;
 };
+/** Which account this device last used, so a device whose account was folded into another one can follow it. */
+export const accountKey = (key: string) => `${key}-account`;
+async function rememberAccount(app: FleetBackupApp<unknown>) { const id = await app.accountId().catch(() => null); if (id) localStorage.setItem(accountKey(app.key), id); return id; }
 export const pendingSignInKey = (key: string) => `${key}-join-after-sign-in`;
-const t = (app: FleetBackupApp<unknown>, k: keyof BackupStrings, v: Record<string, string | number> = {}) => backupText(app.lang, k, { app: app.name, ...v });
+export const mergeOfferKey = (key: string) => `${key}-merge-offer`;
+const MERGE_EVENT = 'fleet-merge-offer';
+const profileIds = (store: unknown): string[] => { const p = (store as { profiles?: { id?: unknown }[] } | null)?.profiles; return Array.isArray(p) ? p.map(x => String(x?.id)) : []; };
+/** After a join: if this phone had one profile and the join left two with no name, ask (never merge on our own). */
+function offerMerge(app: FleetBackupApp<unknown>, before: unknown, after: unknown) {
+  const mine = profileIds(before), pair = unnamedPair(after);
+  if (mine.length !== 1 || !pair || pair.keep !== mine[0]) return;
+  localStorage.setItem(mergeOfferKey(app.key), JSON.stringify(pair));
+  window.dispatchEvent(new Event(MERGE_EVENT));
+}
+const t = (app: FleetBackupApp<unknown>, k: keyof BackupStrings, v: Record<string, string | number> = {}) => backupText(app.textLang ?? app.lang, k, { app: app.name, ...v });
 
 /** Makes the code once, on this phone, and saves its scrambled copy on the server (retried until it lands). */
 export async function ensureBackupCode(app: FleetBackupApp<unknown>): Promise<number[]> {
@@ -140,7 +161,8 @@ export async function restoreByCode<S>(app: FleetBackupApp<S>, typed: string, ca
   if (!peek.backup) return { ok: false, message: t(app as FleetBackupApp<unknown>, 'restoreBadCode') };
   const theirs = app.parse(peek.backup.data);
   let next: S, mode: 'restored' | 'joined', added = 0, same = 0;
-  if (!app.store) { next = theirs; mode = 'restored'; }
+  // No logs on this device yet (a fresh setup): restore the account's logs as they are.
+  if (!app.store || countLogs(app.store) === 0) { next = theirs; mode = 'restored'; }
   else {
     const j = joinStores(app.store, theirs, app.join);
     if (!j.ok) {
@@ -149,11 +171,17 @@ export async function restoreByCode<S>(app: FleetBackupApp<S>, typed: string, ca
     }
     next = app.parse(j.store); mode = 'joined'; added = j.stats.fromOther; same = j.stats.alreadyHere;
   }
+  // Keep the joined logs on this device first, then open the code's account here, then back them up into it.
+  const before = app.store;
   app.save(next);
-  await app.push(next);
-  const claim = await call(origin, token, 'claim', canonicalCode(code));
+  if (mode === 'joined') offerMerge(app as FleetBackupApp<unknown>, before, next);
+  const enter = await call(origin, token, 'enter', canonicalCode(code));
+  if (!enter.ok) return { ok: false, message: t(app as FleetBackupApp<unknown>, enter.kind === 'too-many-tries' ? 'errTooMany' : enter.kind === 'no-match' || enter.kind === 'bad-code' ? 'restoreBadCode' : 'errOffline') };
+  if (!enter.same && enter.token) await app.enterAccount(enter.token);
+  await rememberAccount(app as FleetBackupApp<unknown>);
   storeCode(localStorage, app.key, code); markCodeSaved(localStorage, app.key);
-  localStorage.setItem(`${app.key}-backup-code-set`, claim.ok ? '1' : '');
+  localStorage.setItem(`${app.key}-backup-code-set`, '1');
+  await app.push(next);
   return { ok: true, mode, added, same };
 }
 
@@ -183,6 +211,7 @@ export function RestoreLogs({ app, join = false, onDone }: { app: FleetBackupApp
       <textarea id={`${app.key}-code`} className="field min-h-24" autoComplete="off" autoCapitalize="none" spellCheck={false} value={typed} onChange={e => setTyped(e.target.value)} required />
       <Button type="submit" disabled={busy}>{t(app, join ? 'joinAction' : 'restoreTitle')}</Button>
     </form>}
+    <MergeProfilesAsk app={app} />
   </section>;
 }
 
@@ -201,7 +230,13 @@ export function LinkSignIn({ app }: { app: FleetBackupApp<unknown> }) {
 
 /** Starts a sign in, remembering to join this phone's logs into the account when it comes back. */
 export async function startSignIn(app: FleetBackupApp<unknown>, how: 'email' | 'apple' | 'google', purpose: 'link' | 'restore', email?: string) {
-  if (how !== 'email' || purpose === 'restore') localStorage.setItem(pendingSignInKey(app.key), '1');
+  if (how !== 'email' || purpose === 'restore') {
+    // Apple, Google and email restore sign in to that account; they do not link onto this one (that needs manual
+    // identity linking, which Lovable Cloud does not offer). So an automatic account gets a backup code first:
+    // after the sign in, finishSignIn claims it, which moves its research consent and deletes it with its old copy.
+    if (!(await app.linked().catch(() => true))) await ensureBackupCode(app).catch(() => null);
+    localStorage.setItem(pendingSignInKey(app.key), '1');
+  }
   try { await app.signIn(how, purpose, email); if (how === 'email') toast.success(t(app, 'emailSent')); }
   catch { localStorage.removeItem(pendingSignInKey(app.key)); toast.error(t(app, 'errOffline')); }
 }
@@ -209,8 +244,28 @@ export async function startSignIn(app: FleetBackupApp<unknown>, how: 'email' | '
 function EmailButton({ app, label, purpose }: { app: FleetBackupApp<unknown>; label: string; purpose: 'link' | 'restore' }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
+  const [sentTo, setSentTo] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (sentTo) return <form className="stack" data-testid="email-code" onSubmit={async e => {
+    e.preventDefault(); setBusy(true);
+    try {
+      await app.verifyEmailCode(sentTo, code.trim(), purpose);
+      if (purpose === 'restore') localStorage.setItem(pendingSignInKey(app.key), '1');
+      setSentTo(''); setCode('');
+      const r = await finishSignIn(app);
+      if (r && !r.ok) toast.error(r.message);
+      else if (r) toast.success(r.mode === 'restored' ? t(app, 'restoreDone') : t(app, 'joinDone', { added: r.added, same: r.same }));
+    } catch { toast.error(t(app, 'emailCodeWrong')); }
+    setBusy(false);
+  }}>
+    <p className="text-sm">{t(app, 'emailSent')}</p>
+    <label className="text-sm font-bold" htmlFor={`${app.key}-${purpose}-email-code`}>{t(app, 'emailCodeLabel')}</label>
+    <input id={`${app.key}-${purpose}-email-code`} className="field" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} required />
+    <Button type="submit" disabled={busy}><Mail />{t(app, 'emailCodeAction')}</Button>
+  </form>;
   if (!open) return <Button variant="outline" onClick={() => setOpen(true)}><Mail />{label}</Button>;
-  return <form className="stack" onSubmit={e => { e.preventDefault(); void startSignIn(app, 'email', purpose, email.trim()); setOpen(false); }}>
+  return <form className="stack" onSubmit={e => { e.preventDefault(); const to = email.trim(); void startSignIn(app, 'email', purpose, to).then(() => setSentTo(to)); setOpen(false); }}>
     <input className="field" type="email" required autoComplete="email" aria-label={t(app, 'emailLabel')} placeholder={t(app, 'emailLabel')} value={email} onChange={e => setEmail(e.target.value)} />
     <Button type="submit"><Mail />{label}</Button>
   </form>;
@@ -228,7 +283,7 @@ export async function finishSignIn<S>(app: FleetBackupApp<S>, call = backupCodeC
   const raw = await app.readOwnBackup();
   const theirs = raw ? app.parse(raw) : null;
   let next: S | null = app.store, mode: 'restored' | 'joined' = 'joined', added = 0, same = 0;
-  if (theirs && !app.store) { next = theirs; mode = 'restored'; }
+  if (theirs && (!app.store || countLogs(app.store) === 0)) { next = theirs; mode = 'restored'; }
   else if (theirs && app.store) {
     const j = joinStores(app.store, theirs, app.join);
     if (!j.ok) {
@@ -237,7 +292,7 @@ export async function finishSignIn<S>(app: FleetBackupApp<S>, call = backupCodeC
     }
     next = app.parse(j.store); added = j.stats.fromOther; same = j.stats.alreadyHere;
   }
-  if (next) { app.save(next); await app.push(next); }
+  if (next) { const before = app.store; app.save(next); if (mode === 'joined') offerMerge(app as FleetBackupApp<unknown>, before, next); await app.push(next); }
   const code = storedCode(localStorage, app.key);
   const token = await app.token();
   if (code && token) {
@@ -246,17 +301,76 @@ export async function finishSignIn<S>(app: FleetBackupApp<S>, call = backupCodeC
     const set = await call(origin, token, 'set', canonicalCode(code));
     localStorage.setItem(`${app.key}-backup-code-set`, set.ok ? '1' : '');
   }
+  await rememberAccount(app as FleetBackupApp<unknown>);
   return { ok: true, mode, added, same };
+}
+
+/**
+ * When another device signs this account in to Apple, Google or email, the account it had is folded into
+ * that one, and the backup code moves with it. A device that entered by code then finds itself on a new
+ * empty account; with the code it still holds, it opens the account the code now belongs to, and its logs
+ * join there on the next backup. Nothing happens on a device that signed in on purpose.
+ */
+export async function followAccount<S>(app: FleetBackupApp<S>, call = backupCodeCall): Promise<boolean> {
+  const before = localStorage.getItem(accountKey(app.key));
+  const now = await app.accountId().catch(() => null);
+  if (!now) return false;
+  localStorage.setItem(accountKey(app.key), now);
+  const code = storedCode(localStorage, app.key);
+  if (!before || before === now || !code || await app.linked()) return false;
+  const token = await app.token();
+  if (!token) return false;
+  const r = await call(await app.origin(), token, 'enter', canonicalCode(code));
+  if (!r.ok || r.same || !r.token) return false;
+  await app.enterAccount(r.token);
+  await rememberAccount(app as FleetBackupApp<unknown>);
+  if (app.store) await app.push(app.store);
+  return true;
 }
 
 /** Mount once (Home): finishes a sign in that just came back, and tells the person what happened. */
 export function FinishSignIn({ app }: { app: FleetBackupApp<unknown> }) {
   useEffect(() => {
-    void finishSignIn(app).then(r => {
+    void followAccount(app).catch(() => false).then(() => finishSignIn(app)).then(r => {
       if (!r) return;
       if (!r.ok) toast.error(r.message);
       else toast.success(r.mode === 'restored' ? t(app, 'restoreDone') : t(app, 'joinDone', { added: r.added, same: r.same }));
     }).catch(() => toast.error(t(app, 'errOffline')));
   }, [app.key]);
-  return null;
+  return <MergeProfilesAsk app={app} />;
+}
+
+/**
+ * "These two profiles are both yours; merge them?" Shown only after a join left this phone's profile and the
+ * joined one, both with no name. Nothing changes until the person says yes; a clash merges nothing.
+ */
+export function MergeProfilesAsk({ app }: { app: FleetBackupApp<unknown> }) {
+  const read = () => { try { return JSON.parse(localStorage.getItem(mergeOfferKey(app.key)) ?? 'null') as { keep: string; drop: string } | null; } catch { return null; } };
+  const [offer, setOffer] = useState<{ keep: string; drop: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { const on = () => setOffer(read()); on(); window.addEventListener(MERGE_EVENT, on); return () => window.removeEventListener(MERGE_EVENT, on); }, [app.key]);
+  const pair = unnamedPair(app.store);
+  if (!offer || !pair || pair.keep !== offer.keep || pair.drop !== offer.drop) return null;
+  const done = () => { localStorage.removeItem(mergeOfferKey(app.key)); window.dispatchEvent(new Event(MERGE_EVENT)); };
+  async function yes() {
+    setBusy(true);
+    const r = mergeProfiles(app.store, offer!.keep, offer!.drop, app.join);
+    if (!r.ok) {
+      const days = [...new Set(r.conflicts.map(c => c.date).filter(Boolean))].join(', ');
+      toast.error(t(app, 'mergeConflict', { days: days || '—' }));
+    } else {
+      const next = app.parse(r.store); app.save(next);
+      await app.push(next).catch(() => undefined);
+      toast.success(t(app, 'mergeDone'));
+    }
+    setBusy(false); done();
+  }
+  return <section className="surface mt-4" data-testid="merge-profiles" role="group" aria-label={t(app, 'mergeTitle')}>
+    <h2 className="text-xl">{t(app, 'mergeTitle')}</h2>
+    <p className="text-sm mt-3">{t(app, 'mergeBody')}</p>
+    <div className="grid gap-2 mt-4">
+      <Button onClick={() => void yes()} disabled={busy}><Merge />{t(app, 'mergeYes')}</Button>
+      <Button variant="outline" onClick={done} disabled={busy}>{t(app, 'mergeNo')}</Button>
+    </div>
+  </section>;
 }

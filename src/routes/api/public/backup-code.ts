@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 /**
- * Fleet backup code (set, peek, claim) for the website and the phone apps alike. The phone apps are static
+ * Fleet backup code (set, peek, enter, claim) for the website and the phone apps alike. The phone apps are static
  * files with no server, so they call this on the hosted HivesDaily site with the user's own token, like
  * Delete my account. The code itself is never stored or logged here.
  */
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/api/public/backup-code')({
       const userId = await userFromBearer(request.headers.get('authorization'));
       if (!userId) return reply(401, { ok: false, kind: 'server', message: 'Not signed in.' });
       const body = await request.json().catch(() => ({})) as { action?: string; code?: string };
-      const { BackupCodeError, claimCode, peekCode, setCode } = await import('@/lib/fleet-backup/server');
+      const { BackupCodeError, claimCode, enterCode, peekCode, setCode } = await import('@/lib/fleet-backup/server');
       const { hivesAdmin } = await import('@/lib/backup-code.server');
       try {
         const { admin, serviceKey } = await hivesAdmin();
@@ -27,6 +27,7 @@ export const Route = createFileRoute('/api/public/backup-code')({
         if (body.action === 'set') return reply(200, await setCode(admin, serviceKey, userId, code));
         if (body.action === 'peek') return reply(200, await peekCode(admin, serviceKey, userId, code));
         if (body.action === 'claim') return reply(200, await claimCode(admin, serviceKey, userId, code));
+        if (body.action === 'enter') return reply(200, await enterCode(admin, serviceKey, userId, code));
         return reply(400, { ok: false, kind: 'bad-code', message: 'Unknown action.' });
       } catch (e) {
         if (e instanceof BackupCodeError) return reply(e.kind === 'too-many-tries' ? 429 : e.kind === 'server' ? 500 : 404, { ok: false, kind: e.kind, message: e.message });
