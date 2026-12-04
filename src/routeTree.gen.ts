@@ -17,6 +17,7 @@ import { Route as NewsRouteImport } from './routes/news'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as SupporterRouteImport } from './routes/supporter'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ApiPublicBackupCodeRouteImport } from './routes/api/public/backup-code'
 import { Route as ApiPublicDeleteAccountRouteImport } from './routes/api/public/delete-account'
@@ -61,6 +62,11 @@ const SupporterRoute = SupporterRouteImport.update({
   path: '/supporter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrackRoute = TrackRouteImport.update({
   id: '/track',
   path: '/track',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/support': typeof SupportRoute
   '/supporter': typeof SupporterRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/support'
     | '/supporter'
+    | '/terms'
     | '/track'
     | '/api/public/backup-code'
     | '/api/public/delete-account'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/support'
     | '/supporter'
+    | '/terms'
     | '/track'
     | '/api/public/backup-code'
     | '/api/public/delete-account'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/support'
     | '/supporter'
+    | '/terms'
     | '/track'
     | '/api/public/backup-code'
     | '/api/public/delete-account'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SupportRoute: typeof SupportRoute
   SupporterRoute: typeof SupporterRoute
+  TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   ApiPublicBackupCodeRoute: typeof ApiPublicBackupCodeRoute
   ApiPublicDeleteAccountRoute: typeof ApiPublicDeleteAccountRoute
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupporterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/track': {
       id: '/track'
       path: '/track'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SupportRoute: SupportRoute,
   SupporterRoute: SupporterRoute,
+  TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   ApiPublicBackupCodeRoute: ApiPublicBackupCodeRoute,
   ApiPublicDeleteAccountRoute: ApiPublicDeleteAccountRoute,

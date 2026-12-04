@@ -11,7 +11,7 @@ import { SupportPage } from '@/components/aerd/public-pages';
 import { HomePage } from '@/components/aerd/pages';
 import { SupporterScreen } from '@/components/aerd/extras';
 
-const STD_EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const TERMS_PAGE = '/terms';
 
 // These screens link to the app's own privacy route, so they need a router in context.
 function withRouter(children: ReactNode) {
@@ -26,8 +26,8 @@ function withRouter(children: ReactNode) {
 
 function expectLegalLinks() {
   const terms = screen.getAllByRole('link', { name: 'Terms of Use' })[0];
-  expect(terms).toHaveAttribute('href', STD_EULA);
-  expect(terms).toHaveAttribute('target', '_blank');
+  expect(terms).toHaveAttribute('href', TERMS_PAGE);
+  expect(terms).not.toHaveAttribute('target'); // QA 2: the app's own Terms page opens in place.
 
   const privacy = screen.getAllByRole('link', { name: 'Privacy Policy' })[0];
   expect(privacy).toHaveAttribute('href', '/privacy');

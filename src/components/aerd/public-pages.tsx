@@ -3,14 +3,20 @@ import { StorePills, useNativeApp } from './extras';
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { PrivacyPolicy } from '@/components/aerd/extras';
+import { TermsBody } from './terms';
 import { ShareButton, ShareIconButton } from './share-button';
 import { SUPPORT_EMAIL } from '@/lib/aerd-data';
 import { WORDMARK_URL, LOGO_ALT } from './app-shell';
 
-export const PUBLIC_PATHS = ['/privacy', '/support'];
+export const PUBLIC_PATHS = ['/privacy', '/terms', '/support'];
 
 export function PublicShell({ children }: { children: ReactNode }) {const {text:readText,locale,template,number}=useReadingLanguage();
-  return <div className="app-shell"><header className="app-header"><a href="/" className="brand"><img src={WORDMARK_URL} alt={readText(LOGO_ALT)} className="brand-logo" width={2704} height={928}/></a><ShareIconButton/></header>{readText(children)}<footer className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground mt-7 pb-8"><Link to="/support">{readText("Support")}</Link><Link to="/privacy">{readText("Privacy policy")}</Link><a href="/">{readText("Open the app")}</a></footer></div>;
+  return <div className="app-shell"><header className="app-header"><a href="/" className="brand"><img src={WORDMARK_URL} alt={readText(LOGO_ALT)} className="brand-logo" width={2704} height={928}/></a><ShareIconButton/></header>{readText(children)}<footer className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground mt-7 pb-8"><Link to="/support">{readText("Support")}</Link><Link to="/privacy">{readText("Privacy policy")}</Link><Link to="/terms">{readText("Terms of Use")}</Link><a href="/">{readText("Open the app")}</a></footer></div>;
+}
+
+/** QA 2: the app's own Terms of use (the links used to open Apple's EULA); it links Apple's terms for App Store installs. */
+export function TermsPage() {const {locale}=useReadingLanguage();const fr=locale==='fr-CA';
+  return <TermsBody lang={fr?'fr':'en'} app={{app:'HivesDaily',condition:fr?"l'urticaire chronique":'chronic hives',maker:'Helping Groups',email:SUPPORT_EMAIL}}/>;
 }
 
 export function PrivacyPage() {const {text:readText,locale,template,number}=useReadingLanguage();

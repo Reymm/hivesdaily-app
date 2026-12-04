@@ -25,7 +25,7 @@ vi.mock('@/lib/aerd-purchases', async (importOriginal) => {
 import { SupporterScreen } from '@/components/aerd/extras';
 import { buyTier } from '@/lib/aerd-purchases';
 
-const STD_EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const TERMS_PAGE = '/terms';
 
 function withRouter(children: ReactNode) {
   const router = createRouter({
@@ -54,7 +54,7 @@ describe('Supporter screen inside the phone apps', () => {
     expect(screen.queryByText(/the card you pay with/)).toBeNull();
 
     const terms = screen.getAllByRole('link', { name: 'Terms of Use' })[0];
-    expect(terms).toHaveAttribute('href', STD_EULA);
+    expect(terms).toHaveAttribute('href', TERMS_PAGE);
     const privacy = screen.getAllByRole('link', { name: 'Privacy Policy' })[0];
     expect(privacy).toHaveAttribute('href', '/privacy');
   });
