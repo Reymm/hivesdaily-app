@@ -62,6 +62,14 @@ describe('a stale phone never overwrites a newer cloud backup (M16; since the cr
     expect(ids).toContain('from-other-device');
     expect(ids).toContain(old.profiles[0]!.flares[0]!.id);
   });
+  it('an account copy this version cannot read is held, never written over', async () => {
+    expect(await ensureAutoBackup(withLogs())).toBe('done');
+    const unreadable = { version: 1, profiles: 'from a newer version' };
+    cloud.row = { data: unreadable as never, updated_at: '2099-01-01T00:00:00.000Z' };
+    expect(await ensureAutoBackup(withLogs())).toBe('held');
+    expect(cloud.row!.data).toBe(unreadable);
+    expect(restoreOffer(localStorage)).toMatchObject({ localFresh: false });
+  });
   it('an unchanged phone writes nothing new', async () => {
     const s = withLogs();
     expect(await ensureAutoBackup(s)).toBe('done');
