@@ -39,6 +39,9 @@ jobs:
       - name: Build static web app
         run: bun run build
 
+      - name: Full-name gate (first name only, fleet rule)
+        run: node scripts/check-no-full-name.mjs .output/public
+
       - name: Check image assets are in the build
         run: node scripts/check-assets.mjs .output/public
 
