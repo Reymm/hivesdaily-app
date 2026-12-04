@@ -329,3 +329,81 @@ a.tap { display:inline-flex; align-items:center; min-height:44px; }
 /* Profile switch on Home (AERDaily QA 4). */
 .chip { border:1px solid var(--border); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; background:transparent; color:var(--foreground); cursor:pointer; min-height:44px; }
 .chip-active { background:var(--primary); border-color:var(--primary); color:var(--primary-foreground); }
+
+/* Fleet store badges (websites only): light cream pills in the familiar store layout, coloured from this app's
+   own theme so the pair looks native to the site. Same block in every app; see store-badges.tsx. */
+.store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+@media (max-width: 420px) {
+  .store-badge { gap: 7px; padding: 6px 13px 6px 11px; min-height: 48px; }
+  .store-badge-logo { width: 21px; height: 21px; }
+  .store-badge-top { font-size: 0.625rem; }
+  .store-badge-name { font-size: 1rem; }
+}
+.store-badges[data-variant="hero"] {
+  justify-content: flex-start;
+}
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 7px 18px 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in oklab, var(--primary) 55%, white);
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in oklab, var(--primary) 6%, #fffdf8) 100%);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 18px color-mix(in oklab, var(--primary) 14%, transparent);
+  text-decoration: none;
+  line-height: 1.1;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+a.store-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.06), 0 10px 24px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+a.store-badge:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.store-badge[data-live="false"] {
+  cursor: default;
+  opacity: 0.86;
+}
+.store-badge-logo {
+  flex: none;
+  fill: var(--primary);
+}
+.store-badge-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.store-badge-top {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: color-mix(in oklab, var(--primary) 70%, var(--foreground));
+}
+.store-badge-name {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: color-mix(in oklab, var(--primary) 25%, #111);
+}
+.store-badges-hero {
+  margin: -8px 0 24px;
+}
+.store-badges-soon {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.store-badges-hero .store-badges-soon {
+  text-align: left;
+}
