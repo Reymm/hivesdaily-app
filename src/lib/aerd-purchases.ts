@@ -3,6 +3,20 @@
 export const RC_KEYS = { ios: 'appl_qCaUMnbBQCZrRzHcHCmWStuJrod', android: 'goog_asWLVANkqcvkNKgTBNqZafPXCaG' } as const;
 export const TIER_PACKAGES: Record<string, string> = { '1.99': '', '4.99': '', '9.99': '' };
 export const ENTITLEMENT = 'supporter';
+// Capacitor plugin proxies answer every property, including .then, so awaiting
+// one (thenable adoption) hangs forever. shieldPurchases answers .then with
+// undefined and binds methods to the real plugin, so no promise ever
+// resolves with the raw proxy. (Ported from AERDaily f5604a2, as in N-ERD Daily.)
+function shieldPurchases<T extends object>(raw: T): T {
+  return new Proxy(raw, {
+    get(target, prop, receiver) {
+      if (prop === 'then') return undefined;
+      const value = Reflect.get(target, prop, receiver);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
 let ready: Promise<typeof import('@revenuecat/purchases-capacitor').Purchases | null> | null = null;
 
 export function initPurchases() {
@@ -12,8 +26,9 @@ export function initPurchases() {
       const platform = Capacitor.getPlatform();
       if (!Capacitor.isNativePlatform() || (platform !== 'ios' && platform !== 'android')) return null;
       const { Purchases } = await import('@revenuecat/purchases-capacitor');
-      await Purchases.configure({ apiKey: RC_KEYS[platform] });
-      return Purchases;
+      const shielded = shieldPurchases(Purchases);
+      await shielded.configure({ apiKey: RC_KEYS[platform] });
+      return shielded;
     } catch { return null; }
   })();
   return ready;
