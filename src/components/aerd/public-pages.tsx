@@ -1,5 +1,5 @@
 import { useReadingLanguage } from './reading-language';
-import { StorePills } from './extras';
+import { StorePills, useNativeApp } from './extras';
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { PrivacyPolicy } from '@/components/aerd/extras';
@@ -21,13 +21,13 @@ function Block({ title, children }: { title: string; children: ReactNode }) {con
   return <section className="surface"><h2 className="text-xl">{readText(title)}</h2><div className="text-muted-foreground mt-3 stack">{readText(children)}</div></section>;
 }
 
-export function SupportPage() {const {text:readText}=useReadingLanguage();
+export function SupportPage() {const {text:readText}=useReadingLanguage();const native=useNativeApp();
   return <main className="stack">
     <Block title={readText("Support")}><p>{readText("The fastest way to reach us is email: ")}<a className="text-primary font-bold" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>{readText(". Replies can take a day or two.")}</p></Block>
-    <Block title={readText("Is HivesDaily free?")}><p>{readText("Yes. Free for everyone, and it will stay free. Supporter sign ups open soon, and nothing will ever be locked behind them.")}</p></Block>
+    <Block title={readText("Is HivesDaily free?")}><p>{readText("Yes. Free for everyone, and it will stay free. Support is optional, and nothing will ever be locked behind it.")}</p></Block>
     <Block title={readText("Where does my data live?")}><p>{readText("On your phone, and backed up automatically to your own private account storage so you do not lose it if something happens to your phone. Your data is private, and it is only ever shared if you choose to share it for research. Read our ")}<Link to="/privacy" className="text-primary font-bold underline">{readText("privacy policy")}</Link>{readText(".")}</p></Block>
     <Block title={readText("Is this medical advice?")}><p>{readText("No. HivesDaily is an education and tracking tool. It never tells you to start, stop, or change a medication. Talk to your own doctor about treatment decisions.")}</p></Block>
     <Block title={readText("How do I delete my data?")}><p>{readText("In the app, Settings has two options: Delete my account, and Delete everything on this phone. Either one works right away. You never need to email us to delete your data.")}</p></Block>
-    <Block title={readText("Support HivesDaily")}><p>{readText("HivesDaily is free, and it will stay free. It was built with the chronic hives community, for people who live with itch, hives and swelling every day and had no daily app of their own.")}</p><p>{readText("Supporter sign ups open soon. Every feature in HivesDaily is free either way.")}</p><p>{readText("And if you share it with someone who needs it, that is support enough.")}</p><p>{readText("Thank you.")}</p><ShareButton/><StorePills/></Block>
+    <Block title={readText("Support HivesDaily")}><p>{readText("HivesDaily is free, and it will stay free. It was built with the chronic hives community, for people who live with itch, hives and swelling every day and had no daily app of their own.")}</p><p>{readText(native?"Supporter sign ups open soon. Every feature in HivesDaily is free either way.":"If HivesDaily helps you, you can support it for $1.99, $4.99 or $9.99 a month, or with one time support. Every feature in HivesDaily is free either way.")}</p>{!native&&<p><Link to="/supporter" className="text-primary font-bold underline">{readText("Become a supporter")}</Link></p>}<p>{readText("And if you share it with someone who needs it, that is support enough.")}</p><p>{readText("Thank you.")}</p><ShareButton/><StorePills/></Block>
   </main>;
 }

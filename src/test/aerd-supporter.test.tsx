@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { QueryClient } from '@tanstack/react-query';
@@ -39,7 +39,7 @@ describe('HivesDaily Supporter screen', () => {
     expect(screen.getByRole('heading', { name: 'HivesDaily Supporter' })).toBeInTheDocument();
     for (const line of [
       'HivesDaily is free, and it will stay free. It was built with the chronic hives community, for people who live with itch, hives and swelling every day and had no daily app of their own.',
-      'If the app helps you, you will be able to support it for $1.99, $4.99 or $9.99 a month. Support keeps HivesDaily running and growing, and it helps build the next free app for the next group that has been overlooked.',
+      'If the app helps you, you can support it for $1.99, $4.99 or $9.99 a month, or with one time support. Support keeps HivesDaily running and growing, and it helps build the next free app for the next group that has been overlooked.',
       'And if you never pay a cent, nothing changes. The app is yours either way.',
     ]) expect(screen.getByText(line)).toBeInTheDocument();
     expect(screen.getByText('Thank you.')).toBeInTheDocument();
@@ -53,12 +53,20 @@ describe('HivesDaily Supporter screen', () => {
     expect(screen.getByText(SHARE_LINE)).toBeInTheDocument();
   });
 
-  it('shows the three tiers and gives the opens soon line instead of a purchase', () => {
+  it('on the web, shows three monthly tiers plus one time, and each opens its own Stripe page', () => {
     const { container } = withRouter(<SupporterScreen />);
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(screen.getAllByRole('radio')).toHaveLength(4);
     expect([...container.querySelectorAll('[data-product-id]')].map(e => e.getAttribute('data-product-id'))).toEqual(['com.hivesdaily.app.supporter.monthly', 'com.hivesdaily.app.supporter.tier499', 'com.hivesdaily.app.supporter.tier999']);
-    fireEvent.click(screen.getByRole('button', { name: 'Become a supporter' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Supporter sign ups open soon. Every feature in HivesDaily is free either way.');
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const radios = screen.getAllByRole('radio');
+    for (const [i, key] of (['1.99', '4.99', '9.99', 'once'] as const).entries()) {
+      fireEvent.click(radios[i]!);
+      fireEvent.click(screen.getByRole('button', { name: 'Become a supporter' }));
+      expect(open).toHaveBeenLastCalledWith(WEB_SUPPORT_LINKS[key], '_blank', 'noopener,noreferrer');
+    }
+    expect(open).toHaveBeenCalledTimes(4);
+    expect(screen.queryByRole('status')).toBeNull();
+    open.mockRestore();
   });
 
   it('takes no payment and names no checkout', () => {
@@ -80,14 +88,16 @@ describe('Supporter mentions elsewhere in the app', () => {
   it('shows the owner’s share line word for word on the /support page, with no payment link', () => {
     const { container } = withRouter(<SupportPage />);
     expect(screen.getByText('And if you share it with someone who needs it, that is support enough.')).toBeInTheDocument();
+    expect(screen.getByText('If HivesDaily helps you, you can support it for $1.99, $4.99 or $9.99 a month, or with one time support. Every feature in HivesDaily is free either way.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Become a supporter' })).toHaveAttribute('href', '/supporter');
     expect(container.innerHTML).not.toMatch(/stripe/i);
   });
 
-  it('the Home supporter card says sign ups open soon', () => {
+  it('the Home supporter card on the web says how to support', () => {
     const p = blankProfile();
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, active: p.id, profiles: [p] }));
     withRouter(<AerdProvider><HomePage /></AerdProvider>);
-    expect(screen.getByText(/Supporter sign ups open soon\./)).toBeInTheDocument();
+    expect(screen.getByText(/you can support it for as little as \$1\.99 a month, or with one time support\./)).toBeInTheDocument();
     localStorage.removeItem(STORAGE_KEY);
   });
 });
@@ -95,9 +105,9 @@ describe('Supporter mentions elsewhere in the app', () => {
 import { WEB_SUPPORT_LINKS, SUPPORTER_OPEN } from '@/components/aerd/extras';
 import { RC_KEYS } from '@/lib/aerd-purchases';
 describe('v1 supporter gate', () => {
-  it('uses HivesDaily RevenueCat keys only, no payment links, and sign ups closed', () => {
+  it('uses HivesDaily RevenueCat keys only, keeps store sign ups closed, and has the four live Stripe links for the web', () => {
     expect(SUPPORTER_OPEN).toBe(false);
-    expect(Object.values(WEB_SUPPORT_LINKS).every(v => v === '')).toBe(true);
+    expect(WEB_SUPPORT_LINKS).toEqual({ '1.99': 'https://buy.stripe.com/dRm8wP28tbqIc6M7zjenS0l', '4.99': 'https://buy.stripe.com/dRm9ATeVf7as0o4dXHenS0m', '9.99': 'https://buy.stripe.com/fZuaEXcN7bqI8UAaLvenS0n', once: 'https://buy.stripe.com/eVq9ATfZjbqI0o4bPzenS0o' });
     expect(RC_KEYS).toEqual({ ios: 'appl_qCaUMnbBQCZrRzHcHCmWStuJrod', android: 'goog_asWLVANkqcvkNKgTBNqZafPXCaG' });
   });
 });
