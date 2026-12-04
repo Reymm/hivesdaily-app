@@ -1287,5 +1287,14 @@
  "Replace": "Remplacer",
  "Cancel": "Annuler",
  "Calendar file saved: {name}. Open it from your downloads to add the reminder to your calendar.": "Fichier de calendrier enregistré : {name}. Ouvre-le depuis tes téléchargements pour ajouter le rappel à ton calendrier.",
- "Could not make the calendar file. Please try again.": "Impossible de créer le fichier de calendrier. Réessaie."
+ "Could not make the calendar file. Please try again.": "Impossible de créer le fichier de calendrier. Réessaie.",
+ "Add a second profile": "Ajouter un deuxième profil",
+ "For someone else whose hives you track on this phone. {name}’s logs stay just as they are, and you can switch between the two profiles any time.": "Pour une autre personne dont tu suis l’urticaire sur ce téléphone. Les journaux de {name} restent tels quels, et tu peux passer d’un profil à l’autre en tout temps.",
+ "Their first name": "Son prénom",
+ "Who is this profile for?": "Pour qui est ce profil?",
+ "Create this profile": "Créer ce profil",
+ "Profile 2": "Profil 2",
+ "Now showing {name}. Switch back to {other} any time from Home or Settings.": "Profil affiché : {name}. Reviens à {other} en tout temps depuis l’accueil ou les réglages.",
+ "Showing": "Profil affiché",
+ "Profile": "Profil"
 }

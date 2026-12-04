@@ -325,3 +325,7 @@ a.source { display:flex; align-items:center; min-height:44px; margin-top:4px; }
 a.tap { display:inline-flex; align-items:center; min-height:44px; }
 /* Fine print: disclaimer boxes 12 to 14px, source lines 11 to 13px, other fine print 12 to 13px. */
 .fine-print { font-size:12px; line-height:1.5; }
+
+/* Profile switch on Home (AERDaily QA 4). */
+.chip { border:1px solid var(--border); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; background:transparent; color:var(--foreground); cursor:pointer; min-height:44px; }
+.chip-active { background:var(--primary); border-color:var(--primary); color:var(--primary-foreground); }
