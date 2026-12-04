@@ -30,6 +30,12 @@ function match(source: string, depth: number): string | undefined {
   return undefined;
 }
 
+let appLanguage: ReadingLanguage = 'en-CA';
+/** The reading language the app is showing now, set by the reading language provider, for text that lib code shows (toasts). */
+export function setAppLanguage(language: ReadingLanguage) { appLanguage = language; }
+/** Translate text shown from lib code, such as a toast, into the reading language the app is showing. */
+export function appText(source: string): string { return translate(source, appLanguage); }
+
 /** Exact source lookup, then {v1} pattern keys for text built with data inside. English is never rewritten. */
 export function translate(source: string, language: ReadingLanguage): string {
   if (language !== 'fr-CA') return source;

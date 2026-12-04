@@ -72,7 +72,7 @@ const SHARE_TITLE = "HivesDaily";
 const SHARE_DESC = "Your Daily Chronic Hives Companion. A free, private app for your daily hives and itch check in, weekly hive score, swelling and treatments. Built with the chronic hives community.";
 // No HivesDaily website yet (hivesdaily.com not bought): the share card is a packaged local file,
 // rendered from the unchanged transparent lockup on white.
-const SHARE_IMAGE = "/hivesdaily-share-card-1200x630.png";
+const SHARE_IMAGE = "https://hivesdaily.com/hivesdaily-share-card-1200x630.png";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -86,6 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Helping Groups" },
       { property: "og:title", content: SHARE_TITLE },
       { property: "og:description", content: SHARE_DESC },
+      { property: "og:url", content: "https://hivesdaily.com" },
       { property: "og:site_name", content: "HivesDaily" },
       { property: "og:type", content: "website" },
       { property: "og:image", content: SHARE_IMAGE },
