@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,7 +56,6 @@ jobs:
         run: |
           cp assets/icon.png "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
           ls -la ios/App/App/Assets.xcassets/AppIcon.appiconset/
-
       # The generated template ships Capacitor's placeholder launch screen;
       # replace its three Splash images with the HivesDaily mark (scripts/make-splash.py).
       - name: Apply HivesDaily launch screen
@@ -65,7 +64,6 @@ jobs:
           for f in splash-2732x2732.png splash-2732x2732-1.png splash-2732x2732-2.png; do
             cp assets/splash/ios-2732.png "$splash/$f"
           done
-          ls -la "$splash"
 
       # Signing settings must live on the App target ONLY. Passing
       # PROVISIONING_PROFILE_SPECIFIER (etc.) on the xcodebuild command
@@ -93,25 +91,49 @@ jobs:
           CERT_PATH="$RUNNER_TEMP/distribution.p12"
           KEYCHAIN_PATH="$RUNNER_TEMP/aerdaily-signing.keychain-db"
           KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
-          echo "$IOS_P12_B64" | base64 --decode > "$CERT_PATH"
+          [ -n "$IOS_P12_B64" ] || { echo "::error::IOS_P12_B64 is empty: add the fleet distribution certificate (DistributionCertificate-nopass.p12) as one line of base64"; exit 1; }
+          # Repackaged first (scripts/repack-p12.py): macOS refuses a .p12 in the modern OpenSSL format, or with an
+          # empty password, as "passphrase not correct". The new copy has a throwaway password, masked in the log.
+          echo "$IOS_P12_B64" | base64 --decode > "$RUNNER_TEMP/original.p12"
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install --quiet cryptography
+          P12_TMP_PASSWORD="$(openssl rand -hex 16)"
+          echo "::add-mask::$P12_TMP_PASSWORD"
+          echo "P12_TMP_PASSWORD=$P12_TMP_PASSWORD" >> "$GITHUB_ENV"
+          P12_TMP_PASSWORD="$P12_TMP_PASSWORD" "$RUNNER_TEMP/asc/bin/python" scripts/repack-p12.py "$RUNNER_TEMP/original.p12" "$CERT_PATH"
+          rm -f "$RUNNER_TEMP/original.p12"
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security import "$CERT_PATH" -P "$IOS_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$P12_TMP_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
-          rm "$CERT_PATH"
+          # Kept until the profile step: asc-profile.py matches the profile's certificate to this .p12's serial.
 
       - name: Install provisioning profile
         env:
           IOS_PROFILE_B64: ${{ secrets.IOS_PROFILE_B64 }}
+          IOS_P12_PASSWORD: ${{ env.P12_TMP_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          PROFILE_PATH="$RUNNER_TEMP/aerdaily.mobileprovision"
-          echo "$IOS_PROFILE_B64" | base64 --decode > "$PROFILE_PATH"
+          # The profile "HivesDaily App Store": from IOS_PROFILE_B64 when set, otherwise created or fetched in CI
+          # through the App Store Connect API (scripts/asc-profile.py) on the same certificate as the .p12.
+          PROFILE_PATH="$RUNNER_TEMP/hivesdaily.mobileprovision"
+          if [ -n "$IOS_PROFILE_B64" ]; then
+            echo "$IOS_PROFILE_B64" | base64 --decode > "$PROFILE_PATH"
+          elif [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
+            P12_PATH="$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/asc/bin/python" scripts/asc-profile.py "$PROFILE_PATH"
+          else
+            echo "::error::No provisioning profile: set IOS_PROFILE_B64, or ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 so CI makes it"; exit 1
+          fi
+          rm -f "$RUNNER_TEMP/distribution.p12"
           PROFILE_UUID=$(security cms -D -i "$PROFILE_PATH" | plutil -extract UUID raw -)
+          PROFILE_NAME=$(security cms -D -i "$PROFILE_PATH" | plutil -extract Name raw -)
+          [ "$PROFILE_NAME" = "HivesDaily App Store" ] || { echo "::error::profile is named $PROFILE_NAME"; exit 1; }
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
-          echo "Installed profile UUID: $PROFILE_UUID"
+          echo "Installed profile $PROFILE_NAME, UUID: $PROFILE_UUID"
           rm "$PROFILE_PATH"
 
       # No signing settings on the command line: they are set on the App
@@ -154,11 +176,33 @@ jobs:
             -exportPath "$RUNNER_TEMP/export"
           ls -la "$RUNNER_TEMP/export"
 
+      - name: Verify IPA and record SHA-256
+        run: |
+          # The IPA must carry this run's build number (run + 100), the HivesDaily bundle id, her own
+          # backend and her French, and its web bundle must have no never-sell wording.
+          set -e
+          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
+          rm -rf "$RUNNER_TEMP/ipa-check" && mkdir -p "$RUNNER_TEMP/ipa-check" && unzip -q "$IPA" -d "$RUNNER_TEMP/ipa-check"
+          APP=$(ls -d "$RUNNER_TEMP"/ipa-check/Payload/*.app | head -1)
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "IPA $(basename "$IPA") size $(stat -f %z "$IPA") bytes, version $VERSION build $BUILD bundle $BUNDLE"
+          [ "$BUILD" = "$(( ${{ github.run_number }} + 100 ))" ] || { echo "::error::IPA build number is $BUILD, expected $(( ${{ github.run_number }} + 100 ))"; exit 1; }
+          [ "$BUNDLE" = "com.hivesdaily.app" ] || { echo "::error::bundle id is $BUNDLE"; exit 1; }
+          grep -rlaqF "hfuhzuwzogycjtwosbck" "$APP/public" || { echo "::error::HivesDaily backend missing from the web bundle"; exit 1; }
+          grep -rlaq 'Obtenir l’application' "$APP/public" || { echo "::error::French strings missing from the web bundle"; exit 1; }
+          HITS=$(find "$APP/public" -type f \( -name '*.js' -o -name '*.html' -o -name '*.json' \) -exec perl -0777 -ne 'print "$ARGV: $&\n" while /\b(?:never|not|won.t|don.t|will not|do not)\s+(?:be\s+)?(?:sell|sold|selling)\b|\bjamais\s+vend/gi' {} +)
+          if [ -n "$HITS" ]; then echo "::error::never-sell wording inside the web bundle"; echo "$HITS"; exit 1; fi
+          shasum -a 256 "$IPA" | tee "$RUNNER_TEMP/export/SHA256.txt"
+
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: hivesdaily-ios
-          path: ${{ runner.temp }}/export/*.ipa
+          path: |
+            ${{ runner.temp }}/export/*.ipa
+            ${{ runner.temp }}/export/SHA256.txt
           if-no-files-found: error
 
   # --- Simulator gate -------------------------------------------------
@@ -169,7 +213,7 @@ jobs:
   # Simulator builds need no certificate or profile and never touch
   # the App Store signing path.
   build-ios-simulator:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v4
