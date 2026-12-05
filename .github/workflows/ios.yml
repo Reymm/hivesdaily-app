@@ -117,20 +117,23 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          # The profile "HivesDaily App Store": from IOS_PROFILE_B64 when set, otherwise created or fetched in CI
-          # through the App Store Connect API (scripts/asc-profile.py) on the same certificate as the .p12.
+          # The profile "HivesDaily App Store", made or fetched in CI through the App Store Connect API (scripts/asc-profile.py)
+          # on the same certificate as the .p12: the route that signed the builds Apple accepted. IOS_PROFILE_B64 is used
+          # only when the API keys are absent, and must hold a profile of that exact name (the signing settings and the
+          # export options name it).
           PROFILE_PATH="$RUNNER_TEMP/hivesdaily.mobileprovision"
-          if [ -n "$IOS_PROFILE_B64" ]; then
-            echo "$IOS_PROFILE_B64" | base64 --decode > "$PROFILE_PATH"
-          elif [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
+            [ -z "$IOS_PROFILE_B64" ] || echo "IOS_PROFILE_B64 is set but not used: the App Store Connect route takes priority"
             P12_PATH="$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/asc/bin/python" scripts/asc-profile.py "$PROFILE_PATH"
+          elif [ -n "$IOS_PROFILE_B64" ]; then
+            echo "$IOS_PROFILE_B64" | base64 --decode > "$PROFILE_PATH"
           else
-            echo "::error::No provisioning profile: set IOS_PROFILE_B64, or ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 so CI makes it"; exit 1
+            echo "::error::No provisioning profile: set ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 so CI makes it, or IOS_PROFILE_B64"; exit 1
           fi
           rm -f "$RUNNER_TEMP/distribution.p12"
           PROFILE_UUID=$(security cms -D -i "$PROFILE_PATH" | plutil -extract UUID raw -)
           PROFILE_NAME=$(security cms -D -i "$PROFILE_PATH" | plutil -extract Name raw -)
-          [ "$PROFILE_NAME" = "HivesDaily App Store" ] || { echo "::error::profile is named $PROFILE_NAME"; exit 1; }
+          [ "$PROFILE_NAME" = "HivesDaily App Store" ] || { echo "::error::profile is named $PROFILE_NAME, expected HivesDaily App Store (the name the signing settings and export options use)"; exit 1; }
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
           echo "Installed profile $PROFILE_NAME, UUID: $PROFILE_UUID"
