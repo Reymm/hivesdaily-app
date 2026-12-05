@@ -118,8 +118,9 @@ export function countryProfile<T extends { country?: CountryPreference | undefin
  return { ...profile, country };
 }
 
-/** Countries whose research consent age gate applies (unchanged from the fixed family app rules). US and Canada keep their original behaviour. */
-export const RESEARCH_GATED: readonly CountryCode[] = ['GB', 'IE', 'AU', 'NZ'];
+/** Countries whose research consent age gate applies. US and Canada keep their original behaviour (as in AERDaily).
+ * Fleet rule (5 December 2026): the "Other country" path is gated too, adults only, because its own consent age is unknown. */
+export const RESEARCH_GATED: readonly CountryPick[] = ['GB', 'IE', 'AU', 'NZ', 'other'];
 export function researchGated(country: CountryPreference | undefined) { return Boolean(country && (RESEARCH_GATED as readonly string[]).includes(country)); }
 export const RESEARCH_AGE_BANDS = ['under13', '13to14', '15', '16to17', 'adult'] as const;
 export type ResearchAgeBand = typeof RESEARCH_AGE_BANDS[number];
