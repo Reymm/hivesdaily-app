@@ -4,9 +4,17 @@ name: iOS (wrapper IPA)
 # TestFlight-bound IPA, so they run when deliberately dispatched.
 on:
   workflow_dispatch:
+    inputs:
+      store_listing:
+        description: 'Leave as none to build. readback (read only) or fill (write copy and panels, never submit) runs only the App Store page job.'
+        required: false
+        default: none
+        type: choice
+        options: [none, readback, fill]
 
 jobs:
   build-ios:
+    if: ${{ inputs.store_listing == 'none' || inputs.store_listing == '' }}
     runs-on: macos-26
     steps:
       - name: Checkout
@@ -219,6 +227,7 @@ jobs:
   # Simulator builds need no certificate or profile and never touch
   # the App Store signing path.
   build-ios-simulator:
+    if: ${{ inputs.store_listing == 'none' || inputs.store_listing == '' }}
     runs-on: macos-26
     steps:
       - name: Checkout
@@ -296,3 +305,24 @@ jobs:
           name: ios-simulator-log
           path: ${{ runner.temp }}/DerivedData/Logs/Build/
           if-no-files-found: ignore
+
+  # The App Store page (store/README.md): readback is read only; fill writes the copy and the approved panels.
+  # Neither selects a build nor submits anything. Runs instead of the build, never with it.
+  store-listing:
+    if: ${{ inputs.store_listing == 'readback' || inputs.store_listing == 'fill' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store Connect client
+        run: python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install --quiet cryptography
+      - name: App Store page ${{ inputs.store_listing }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE_ID: com.hivesdaily.app
+        run: |
+          "$RUNNER_TEMP/asc/bin/python" scripts/asc-listing.py "${{ inputs.store_listing }}"
