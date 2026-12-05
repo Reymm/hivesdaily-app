@@ -1,0 +1,91 @@
+{
+  "_readme": "HivesDaily store listing copy, English (Canada and U.S.) and French (Canada, tu). Every field is checked against the store limit by check-listing.mjs. Plain wording, personal tracking only, no medical promise, no sell wording, first name only. URLs are her own site. App Store app id 6840961764.",
+  "urls": {
+    "marketing": "https://hivesdaily.com",
+    "support": "https://hivesdaily.com/support",
+    "privacy": "https://hivesdaily.com/privacy",
+    "terms": "https://hivesdaily.com/terms",
+    "supportEmail": "help@hivesdaily.com",
+    "appStore": "https://apps.apple.com/app/id6840961764",
+    "googlePlay": "https://play.google.com/store/apps/details?id=com.hivesdaily.app"
+  },
+  "appStore": {
+    "en": {
+      "name": "HivesDaily",
+      "subtitle": "Daily chronic hives companion",
+      "promotionalText": "A thirty-second daily check-in for chronic hives: hives, itch, swelling and sleep, with your weekly UAS7 score added up for you.",
+      "keywords": "hives,urticaria,CSU,chronic hives,itch,angioedema,UAS7,antihistamine,symptom diary,skin,tracker",
+      "description": "HivesDaily is a free daily companion for people living with chronic hives (chronic spontaneous urticaria).\n\nA thirty-second check-in records what your specialist asks about: how many hives, how itchy, any swelling and where, how itch touched your sleep, and the antihistamine doses you took. Over the weeks your own patterns start to show, so a change is easier to spot early.\n\nWHAT IT DOES\n• Daily check-in: hives and itch in plain words, swelling (angioedema) and where it was, sleep, antihistamine doses, mood and energy.\n• Your weekly hive score (UAS7): seven days add up on their own from your check-ins, so you know your number before the appointment.\n• Monthly control check: three short questions about the last four weeks, kept next to your scores.\n• Treatments: antihistamines, biologics and other medicines, with reminders on your own schedule and the date of your next injection.\n• Flare ups and triggers: what changed and what you noticed, on one timeline.\n• Doctor report: your scores and logs on one page, ready to print or send before an appointment.\n• Emergency card and Learn: your important details always close, and plain language cards on chronic hives with their sources.\n\nPRIVATE BY DEFAULT\nYour logs live on your phone and back up to your own private account, so they come back on a new phone. No ads and no trackers. Sharing de-identified logs for research stays off unless you turn it on.\n\nFREE FOR EVERYONE\nEvery feature is free. Supporters can choose a monthly amount to help keep HivesDaily and its sister apps running; supporting changes nothing in the app.\n\nPERSONAL TRACKING, NOT A DIAGNOSIS\nHivesDaily is for your own records. It does not diagnose, and it does not replace your care team. Never start, stop or change a medicine because of the app. If your throat or tongue swells, or breathing is hard, call your local emergency number.\n\nMade by Matt and the Helping Groups family of apps, with the chronic hives community.\nQuestions: help@hivesdaily.com",
+      "whatsNew": "First release."
+    },
+    "fr": {
+      "name": "HivesDaily",
+      "subtitle": "Ton suivi de l’urticaire",
+      "promotionalText": "Un bilan quotidien de trente secondes pour l’urticaire chronique : plaques, démangeaisons, enflure et sommeil, avec ton score UAS7 de la semaine calculé pour toi.",
+      "keywords": "urticaire,urticaire chronique,UCS,démangeaison,angio-œdème,UAS7,antihistaminique,journal,peau",
+      "description": "HivesDaily est un compagnon quotidien gratuit pour les personnes qui vivent avec l’urticaire chronique (urticaire chronique spontanée).\n\nUn bilan de trente secondes note ce que ton spécialiste te demande : le nombre de plaques, la démangeaison, l’enflure et son endroit, l’effet sur ton sommeil et les doses d’antihistaminique prises. Au fil des semaines, tes propres tendances apparaissent, et un changement est plus facile à repérer tôt.\n\nCE QUE L’APPLI FAIT\n• Bilan quotidien : plaques et démangeaisons en mots simples, enflure (angio-œdème) et son endroit, sommeil, doses d’antihistaminique, humeur et énergie.\n• Ton score d’urticaire de la semaine (UAS7) : sept jours s’additionnent à partir de tes bilans, pour connaître ton chiffre avant le rendez-vous.\n• Bilan de contrôle mensuel : trois courtes questions sur les quatre dernières semaines, gardées à côté de tes scores.\n• Traitements : antihistaminiques, biologiques et autres médicaments, avec des rappels selon ton horaire et la date de ta prochaine injection.\n• Poussées et déclencheurs : ce qui a changé et ce que tu as remarqué, sur une même chronologie.\n• Rapport pour le médecin : tes scores et tes notes sur une page, prêt à imprimer ou à envoyer avant un rendez-vous.\n• Carte d’urgence et Apprendre : tes renseignements importants toujours à portée de main, et des fiches en langage simple sur l’urticaire chronique, avec leurs sources.\n\nPRIVÉ PAR DÉFAUT\nTes données restent sur ton téléphone et sont sauvegardées dans ton propre compte privé, pour les retrouver sur un nouveau téléphone. Aucune publicité et aucun traqueur. Le partage de données dépersonnalisées pour la recherche reste désactivé à moins que tu l’actives.\n\nGRATUIT POUR TOUT LE MONDE\nToutes les fonctions sont gratuites. Si tu le veux, tu peux choisir un montant mensuel pour aider à faire vivre HivesDaily et ses applis sœurs; soutenir ne change rien dans l’appli.\n\nSUIVI PERSONNEL, PAS UN DIAGNOSTIC\nHivesDaily sert à tes propres notes. L’appli ne pose pas de diagnostic et ne remplace pas ton équipe soignante. Ne commence, n’arrête ni ne change jamais un médicament à cause de l’appli. Si ta gorge ou ta langue enfle, ou si tu as du mal à respirer, appelle le numéro d’urgence local.\n\nFait par Matt et la famille d’applis Helping Groups, avec la communauté de l’urticaire chronique.\nQuestions : help@hivesdaily.com",
+      "whatsNew": "Première version."
+    }
+  },
+  "subscriptions": {
+    "_readme": "Auto-renewable, one group 'HivesDaily Supporter'. Product ids are the ones in the app; RevenueCat default offering packages: $rc_monthly, supporter_monthly_499, supporter_monthly_999, entitlement 'supporter'. Review screenshot: the Supporter screen with the purchase sheet open, taken from TestFlight build 103.",
+    "group": {
+      "en": "HivesDaily Supporter",
+      "fr": "Soutien HivesDaily"
+    },
+    "products": [
+      {
+        "id": "com.hivesdaily.app.supporter.monthly",
+        "price": "1.99",
+        "en": {
+          "name": "Supporter",
+          "description": "Help keep HivesDaily free for everyone."
+        },
+        "fr": {
+          "name": "Soutien",
+          "description": "Aide à garder HivesDaily gratuite."
+        }
+      },
+      {
+        "id": "com.hivesdaily.app.supporter.tier499",
+        "price": "4.99",
+        "en": {
+          "name": "Supporter Plus",
+          "description": "Help keep HivesDaily free for everyone."
+        },
+        "fr": {
+          "name": "Soutien Plus",
+          "description": "Aide à garder HivesDaily gratuite."
+        }
+      },
+      {
+        "id": "com.hivesdaily.app.supporter.tier999",
+        "price": "9.99",
+        "en": {
+          "name": "Supporter Champion",
+          "description": "Help keep HivesDaily free for everyone."
+        },
+        "fr": {
+          "name": "Soutien Champion",
+          "description": "Aide à garder HivesDaily gratuite."
+        }
+      }
+    ],
+    "reviewNote": "All features are free. The subscription is an optional monthly support amount and unlocks nothing. Restore purchases is on the Supporter screen."
+  },
+  "googlePlay": {
+    "en": {
+      "title": "HivesDaily",
+      "shortDescription": "Daily check-ins for chronic hives: itch, swelling and your weekly UAS7 score.",
+      "fullDescription": "@appStore.en.description"
+    },
+    "fr": {
+      "title": "HivesDaily",
+      "shortDescription": "Ton bilan quotidien pour l’urticaire : démangeaisons, enflure et score UAS7.",
+      "fullDescription": "@appStore.fr.description"
+    },
+    "category": "Medical",
+    "contentRating": "Everyone (no user-to-user content, no ads)",
+    "managedPublishing": true
+  }
+}

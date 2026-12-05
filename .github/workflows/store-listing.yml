@@ -1,0 +1,32 @@
+name: Store listing (App Store)
+
+# Manual only. readback is read only; fill writes the page's copy and panels. Neither submits anything.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: readback (read only) or fill (write copy and panels, never submit)
+        required: true
+        default: readback
+        type: choice
+        options: [readback, fill]
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store Connect client
+        run: python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install --quiet cryptography
+      - name: ${{ inputs.mode }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE_ID: com.hivesdaily.app
+        run: |
+          "$RUNNER_TEMP/asc/bin/python" scripts/asc-listing.py "${{ inputs.mode }}"
