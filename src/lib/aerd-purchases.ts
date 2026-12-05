@@ -1,7 +1,7 @@
 // RevenueCat supporter purchases. Native apps only; every function is a quiet no-op on the web.
-// Product IDs for later wiring: com.hivesdaily.app.supporter.monthly / com.hivesdaily.app.supporter.tier499 / com.hivesdaily.app.supporter.tier999. HivesDaily's own RevenueCat public keys; buying stays closed while SUPPORTER_OPEN is false.
+// Product IDs for later wiring: com.hivesdaily.app.supporter.monthly / com.hivesdaily.app.supporter.tier499 / com.hivesdaily.app.supporter.tier999. HivesDaily's own RevenueCat public keys; buying is on (SUPPORTER_OPEN in extras.tsx), the same state as AERDaily.
 export const RC_KEYS = { ios: 'appl_qCaUMnbBQCZrRzHcHCmWStuJrod', android: 'goog_asWLVANkqcvkNKgTBNqZafPXCaG' } as const;
-export const TIER_PACKAGES: Record<string, string> = { '1.99': '', '4.99': '', '9.99': '' };
+export const TIER_PACKAGES: Record<string, string> = { '1.99': '$rc_monthly', '4.99': 'supporter_monthly_499', '9.99': 'supporter_monthly_999' };
 export const ENTITLEMENT = 'supporter';
 // Capacitor plugin proxies answer every property, including .then, so awaiting
 // one (thenable adoption) hangs forever. shieldPurchases answers .then with

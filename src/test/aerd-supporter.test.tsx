@@ -105,9 +105,16 @@ describe('Supporter mentions elsewhere in the app', () => {
 import { WEB_SUPPORT_LINKS, SUPPORTER_OPEN } from '@/components/aerd/extras';
 import { RC_KEYS } from '@/lib/aerd-purchases';
 describe('v1 supporter gate', () => {
-  it('uses HivesDaily RevenueCat keys only, keeps store sign ups closed, and has the four live Stripe links for the web', () => {
-    expect(SUPPORTER_OPEN).toBe(false);
+  it('uses HivesDaily RevenueCat keys only, has store buying on (as AERDaily), and the four live Stripe links for the web', () => {
+    expect(SUPPORTER_OPEN).toBe(true);
     expect(WEB_SUPPORT_LINKS).toEqual({ '1.99': 'https://buy.stripe.com/dRm8wP28tbqIc6M7zjenS0l', '4.99': 'https://buy.stripe.com/dRm9ATeVf7as0o4dXHenS0m', '9.99': 'https://buy.stripe.com/fZuaEXcN7bqI8UAaLvenS0n', once: 'https://buy.stripe.com/eVq9ATfZjbqI0o4bPzenS0o' });
     expect(RC_KEYS).toEqual({ ios: 'appl_qCaUMnbBQCZrRzHcHCmWStuJrod', android: 'goog_asWLVANkqcvkNKgTBNqZafPXCaG' });
+  });
+});
+
+describe('store buying, as AERDaily', () => {
+  it('maps every tier to the same RevenueCat package ids AERDaily uses, so no tier is a dead button', async () => {
+    const { TIER_PACKAGES } = await import('@/lib/aerd-purchases');
+    expect(TIER_PACKAGES).toEqual({ '1.99': '$rc_monthly', '4.99': 'supporter_monthly_499', '9.99': 'supporter_monthly_999' });
   });
 });

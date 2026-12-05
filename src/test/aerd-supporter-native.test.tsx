@@ -58,13 +58,14 @@ describe('Supporter screen inside the phone apps', () => {
     const privacy = screen.getAllByRole('link', { name: 'Privacy Policy' })[0];
     expect(privacy).toHaveAttribute('href', '/privacy');
   });
-  it('never opens a purchase sheet in v1, shows the opens soon line, and has no Restore button', async () => {
+  it('buys through the store, as AERDaily does, and offers Restore purchases', async () => {
     withRouter(<SupporterScreen />);
     await waitFor(() => expect(screen.getByText(/App Store account settings/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Restore purchases' })).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Become a supporter' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Supporter sign ups open soon. Every feature in HivesDaily is free either way.');
-    expect(buyTier).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Restore purchases' })).toBeNull();
+    await waitFor(() => expect(buyTier).toHaveBeenCalledWith('1.99'));
+    expect(screen.queryByText(/Supporter sign ups open soon/)).toBeNull();
+    expect(screen.getByText('If the app helps you, you can support it for $1.99, $4.99 or $9.99 a month. Support keeps HivesDaily running and growing, and it helps build the next free app for the next group that has been overlooked.')).toBeInTheDocument();
     expect(screen.getByText('And if you share it with someone who needs it, that is support enough.')).toBeInTheDocument();
   });
 });

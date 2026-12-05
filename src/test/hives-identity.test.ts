@@ -32,9 +32,9 @@ describe('HivesDaily identity and backend (conversion pack sections 1 and 2)', (
     });
     expect(offenders).toEqual([]);
   });
-  it('uses the exact supporter product ids, store buying off, and the four live Stripe links on the web', () => {
+  it('uses the exact supporter product ids, store buying on (as AERDaily), and the four live Stripe links on the web', () => {
     expect(SUPPORTER_TIERS.map(t => t.id)).toEqual(['com.hivesdaily.app.supporter.monthly', 'com.hivesdaily.app.supporter.tier499', 'com.hivesdaily.app.supporter.tier999']);
-    expect(SUPPORTER_OPEN).toBe(false);
+    expect(SUPPORTER_OPEN).toBe(true);
     expect(WEB_SUPPORT_LINKS).toEqual({ '1.99': 'https://buy.stripe.com/dRm8wP28tbqIc6M7zjenS0l', '4.99': 'https://buy.stripe.com/dRm9ATeVf7as0o4dXHenS0m', '9.99': 'https://buy.stripe.com/fZuaEXcN7bqI8UAaLvenS0n', once: 'https://buy.stripe.com/eVq9ATfZjbqI0o4bPzenS0o' });
   });
   it('uses the hives research wording version, headline, bundle id and placeholder support email', () => {
