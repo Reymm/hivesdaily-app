@@ -61,16 +61,18 @@ describe('About page', () => {
 
   it('carries no family photo or AERDaily-only details', () => {
     const { container } = openAbout();
-    expect(container.querySelector('img.about-photo')).toBeNull();
-    expect(container.innerHTML).not.toContain('family-photo');
+    // Muse, 5 Dec: the family photo lives on About, as in AERDaily 133; the AERDaily-only details still do not.
+    const photo = container.querySelector('img.about-photo');
+    expect(photo).toHaveAttribute('src', '/family-photo-about-clean.jpg');
     expect(container.textContent).not.toMatch(/Kayla|electrician|My name|bronch|lung/i);
   });
 
-  it('puts the HivesDaily lockup at the top, above the About text', () => {
+  it('puts the HivesDaily lockup at the top, under the family photo and above the About text', () => {
     const { container } = openAbout();
     const order = Array.from(container.querySelectorAll('img, h2'));
-    expect(order[0]?.tagName).toBe('IMG');
-    expect(order[0]).toHaveAttribute('src', '/hivesdaily-logo-full.png');
+    expect(order[0]).toHaveClass('about-photo');
+    expect(order[1]?.tagName).toBe('IMG');
+    expect(order[1]).toHaveAttribute('src', '/hivesdaily-logo-full.png');
   });
 
   it('lists the family of apps, with HivesDaily as this app, and closes with the support address', () => {

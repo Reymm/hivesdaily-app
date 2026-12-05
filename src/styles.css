@@ -246,7 +246,7 @@ article h3, article p, section h2, .surface h2, .surface h3, .surface p, .modal-
 .stack { display:grid; gap:16px; }
 .two-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
 .meal-photo { width:100%; height:150px; object-fit:cover; border-radius:12px; }
-.about-photo { display:block; width:calc(100% + 48px); margin:-24px -24px 28px; aspect-ratio:16/10; object-fit:cover; object-position:50% 38%; border-radius:15px; }
+.about-photo { display:block; height:auto; max-width:none; background:var(--muted); width:calc(100% + 48px); margin:-24px -24px 28px; aspect-ratio:16/10; object-fit:cover; object-position:50% 38%; border-radius:15px; }
 @media(max-width:700px) { .about-photo { width:calc(100% + 40px); margin:-20px -20px 24px; } }
 @media(min-width:900px) { .about-photo { aspect-ratio:2/1; } }
 .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; text-align:center; }
@@ -412,5 +412,3 @@ span.store-badge[data-live="false"] {
 }
 
 /* Home About: Matt's family photo above the supporter section. */
-.home-about-photo { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; object-position:50% 38%; border-radius:15px; background:var(--muted); margin:0 0 16px; }
-@media(min-width:900px) { .home-about-photo { aspect-ratio:2/1; } }
