@@ -1,5 +1,5 @@
 // HivesDaily's own mark: three welts settling on a line of skin. Never the AERDaily three circles (owner rule, 5 December 2026).
-// The same drawing as assets/icon.png and every icon file, made from fleet-sites/app-icons/marks.cjs.
+// The same drawing as the app icon and every other icon file, made from fleet-sites/app-icons/marks.cjs.
 import type { CSSProperties } from 'react';
 
 /** The mark alone, in one colour (defaults to the text colour). */
