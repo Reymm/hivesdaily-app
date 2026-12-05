@@ -312,7 +312,9 @@ jobs:
       # Launcher icon gate, read back from the AAB that ships: a transparent mark-only foreground at 432 px, inside
       # 66% of the canvas, on a full-bleed background, no inset. Writes circle and squircle launcher renders.
       - name: Launcher icon gate and renders (from the AAB)
-        run: python3 scripts/check-launcher-icon.py android/app/build/outputs/bundle/release/*.aab "$RUNNER_TEMP/launcher-icon-views.png"
+        run: |
+          python3 -m pip install --quiet numpy pillow
+          python3 scripts/check-launcher-icon.py android/app/build/outputs/bundle/release/*.aab "$RUNNER_TEMP/launcher-icon-views.png"
       - name: Upload launcher icon renders
         if: always()
         uses: actions/upload-artifact@v4
