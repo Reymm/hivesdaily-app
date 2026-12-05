@@ -67,14 +67,13 @@ jobs:
       - name: Check the app icon is the approved mark
         run: node scripts/check-app-icon.mjs
 
+      # Android launcher icon: the adaptive layers in assets/android-icon (mark-only transparent foreground,
+      # full-bleed background, monochrome, legacy icons, plain anydpi-v26 XML), made by
+      # aerdaily-app fleet-sites/app-icons/android/android-icons.py. Never the square store icon.
       - name: Apply HivesDaily app icon
         run: |
-          for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do
-            cp assets/icon.png "$dir/ic_launcher.png"
-            cp assets/icon.png "$dir/ic_launcher_round.png"
-            cp assets/icon.png "$dir/ic_launcher_foreground.png"
-          done
-          ls -la android/app/src/main/res/mipmap-xxxhdpi/
+          cp -r assets/android-icon/res/. android/app/src/main/res/
+          ls -la android/app/src/main/res/mipmap-xxxhdpi/ android/app/src/main/res/mipmap-anydpi-v26/
       # The generated template ships Capacitor's placeholder launch screen;
       # replace every splash.png with the HivesDaily mark (scripts/make-splash.py).
       - name: Apply HivesDaily launch screen
@@ -310,6 +309,17 @@ jobs:
           sys.exit(0 if ok else 1)
           PYEOF
 
+      # Launcher icon gate, read back from the AAB that ships: a transparent mark-only foreground at 432 px, inside
+      # 66% of the canvas, on a full-bleed background, no inset. Writes circle and squircle launcher renders.
+      - name: Launcher icon gate and renders (from the AAB)
+        run: python3 scripts/check-launcher-icon.py android/app/build/outputs/bundle/release/*.aab "$RUNNER_TEMP/launcher-icon-views.png"
+      - name: Upload launcher icon renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-icon-views
+          path: ${{ runner.temp }}/launcher-icon-views.png
+          if-no-files-found: ignore
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
