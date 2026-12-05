@@ -64,6 +64,9 @@ jobs:
 
       - name: Sync web app into Android project
         run: npx cap sync android
+      - name: Check the app icon is the approved mark
+        run: node scripts/check-app-icon.mjs
+
       - name: Apply HivesDaily app icon
         run: |
           for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do

@@ -52,6 +52,9 @@ jobs:
 
       # The generated template ships a placeholder icon; replace its single
       # 1024x1024 AppIcon with the HivesDaily icon from assets/icon.png.
+      - name: Check the app icon is the approved mark
+        run: node scripts/check-app-icon.mjs
+
       - name: Apply HivesDaily app icon
         run: |
           cp assets/icon.png "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
