@@ -1,4 +1,4 @@
-"""Builds the native launch-screen images from the approved app icon (assets/icon.png).
+"""Builds the native launch-screen images from the app's own mark (assets/splash-mark.png).
 
 The icon is placed unchanged (only scaled) in the centre of a white canvas at the exact sizes the
 Capacitor templates ship, so CI can copy them over the placeholder splash after `cap sync`.
@@ -9,7 +9,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-ICON = Image.open(ROOT / 'assets/icon.png').convert('RGB')
+# The app's own mark alone (assets/splash-mark.png, transparent), on white: never a square tile, never the triad.
+MARK = Image.open(ROOT / 'assets/splash-mark.png').convert('RGBA')
 OUT = ROOT / 'assets/splash'
 # (file name, width, height); the Android names map to res/drawable*/splash.png in the CI step.
 SIZES = [('ios-2732.png', 2732, 2732), ('android-drawable.png', 480, 320)]
@@ -21,6 +22,7 @@ for name, w, h in SIZES:
     # The icon covers 40% of the short side (the circles about 32%); on iOS that stays inside the portrait crop.
     side = round(0.40 * min(w, h))
     canvas = Image.new('RGB', (w, h), (255, 255, 255))
-    canvas.paste(ICON.resize((side, side), Image.LANCZOS), ((w - side) // 2, (h - side) // 2))
+    m = MARK.resize((side, side), Image.LANCZOS)
+    canvas.paste(m, ((w - side) // 2, (h - side) // 2), m)
     canvas.save(OUT / name, optimize=True)
     print(name, w, h)

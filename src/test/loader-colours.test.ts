@@ -1,4 +1,5 @@
-// Fleet checklist: the loading screen's three balls are this app's own --primary, --sky and --coral.
+// Fleet checklist: the loading screen shows this app's own mark (Muse, icon defects: never the AERDaily triad),
+// and the palette's --primary, --sky and --coral stay this app's own.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 const css = readFileSync('src/styles.css', 'utf8');
@@ -14,10 +15,11 @@ const FLEET: Record<string, string[]> = {
 };
 const SELF = 'hivesdaily';
 describe('loading screen colours', () => {
-  it('three orbiting balls, one per palette colour', () => {
+  it('the loader shows this app\'s own mark, never the AERDaily three circles', () => {
     const loader = shell.match(/<main className="triad-loader"[^>]*>.*?<\/main>/)?.[0] ?? '';
-    for (const c of ['tb1" cx="40" cy="44" r="20" fill="var(--primary)"', 'tb2" cx="60" cy="44" r="20" fill="var(--sky)"', 'tb3" cx="50" cy="61" r="20" fill="var(--coral)"']) expect(loader).toContain(c);
-    expect(css).toContain('@keyframes triad-orbit');
+    expect(loader).toContain('<AppTile className="app-mark-pulse"');
+    expect(loader).not.toMatch(/tb[123]"|<circle/);
+    expect(css).toContain('.app-mark-pulse');
   });
   it("no ball colour is another app's", () => {
     const others = Object.entries(FLEET).filter(([k]) => k !== SELF).flatMap(([, xs]) => xs);
