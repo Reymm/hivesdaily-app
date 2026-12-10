@@ -72,8 +72,8 @@ describe('Canadian French reading language', () => {
     for (const [en, f] of Object.entries(FR)) for (const d of DRUGS) if (en.toLowerCase().includes(d.toLowerCase())) expect(f.toLowerCase(), `${d} in ${en}`).toContain(d.toLowerCase());
   });
   it('never translates or changes the research wording version', () => {
-    expect(RESEARCH_WORDING_VERSION).toBe('research-v2-hives-2026-12-01');
-    expect(fr(`Research wording version: ${RESEARCH_WORDING_VERSION}.`)).toBe('Version du texte sur la recherche : research-v2-hives-2026-12-01.');
+    expect(RESEARCH_WORDING_VERSION).toBe('research-v3-hives-2026-12-10');
+    expect(fr(`Research wording version: ${RESEARCH_WORDING_VERSION}.`)).toBe('Version du texte sur la recherche : research-v3-hives-2026-12-10.');
     expect(Object.values(FR).join(' ')).not.toMatch(/research-v[0-9]-(?!hives-2026-11-29)/);
   });
   it('defaults older profiles to English without requiring new fields', () => {

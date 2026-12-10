@@ -26,7 +26,7 @@ describe('research wording no longer says chronic hives has no known cause (M11)
     expect(extras).toContain('Chronic hives has no cure yet, and why it starts is only partly understood.');
   });
   it('the wording change has a new version', () => {
-    expect(RESEARCH_WORDING_VERSION).toBe('research-v2-hives-2026-12-01');
+    expect(RESEARCH_WORDING_VERSION).toBe('research-v3-hives-2026-12-10');
   });
 });
 

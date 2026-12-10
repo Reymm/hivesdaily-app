@@ -38,7 +38,7 @@ describe('HivesDaily identity and backend (conversion pack sections 1 and 2)', (
     expect(WEB_SUPPORT_LINKS).toEqual({ '1.99': 'https://buy.stripe.com/dRm8wP28tbqIc6M7zjenS0l', '4.99': 'https://buy.stripe.com/dRm9ATeVf7as0o4dXHenS0m', '9.99': 'https://buy.stripe.com/fZuaEXcN7bqI8UAaLvenS0n', once: 'https://buy.stripe.com/eVq9ATfZjbqI0o4bPzenS0o' });
   });
   it('uses the hives research wording version, headline, bundle id and placeholder support email', () => {
-    expect(RESEARCH_WORDING_VERSION).toBe('research-v2-hives-2026-12-01');
+    expect(RESEARCH_WORDING_VERSION).toBe('research-v3-hives-2026-12-10');
     expect(HEADLINE).toBe('Your Daily Chronic Hives Companion.');
     expect(SUPPORT_EMAIL).toBe('help@hivesdaily.com');
     expect(readFileSync(join(root, 'capacitor.config.ts'), 'utf8')).toContain("appId: 'com.hivesdaily.app'");

@@ -1,7 +1,7 @@
 import { countryResearchAllowed } from './aerd-countries';
 import { addDays, format } from 'date-fns';
 import { setResearch, today, type Store, type Profile } from './aerd-store';
-import { emptyConsentMeta, RESEARCH_WORDING_VERSION, type ConsentEvent } from './aerd-consent-schema';
+import { emptyConsentMeta, RESEARCH_WORDING_VERSION, RESEARCH_MIN_WORDING, type ConsentEvent } from './aerd-consent-schema';
 
 export function appendConsent(store:Store,type:ConsentEvent['type'],surface:ConsentEvent['surface'],at=new Date().toISOString()):Store {
  const event:ConsentEvent={id:crypto.randomUUID(),type,at,appVersion:'1.0',wordingVersion:RESEARCH_WORDING_VERSION,country:store.profiles.find(p=>p.id===store.active)?.country||'unknown',language:store.profiles.find(p=>p.id===store.active)?.readingLanguage??(typeof navigator==='undefined'?'unknown':navigator.language),shareAfter:Boolean(store.research?.share),inviteAfter:Boolean(store.research?.invite),surface};
@@ -39,7 +39,8 @@ export function answerPopup(store:Store,yes:boolean,invite=Boolean(store.researc
  if((yes||invite)&&!countryResearchAllowed(store.profiles.find(p=>p.id===store.active)))return store;
  const meta=store.consentMeta??emptyConsentMeta();
  const withInvite=yes?changeResearch(store,'invite',invite,'popup'):store;
- const next=yes?changeResearch(withInvite,'share',true,'popup',new Date().toISOString(),true):appendConsent(withInvite,'popup_declined','popup');
+ /* Already sharing (asked again after a wording change): a yes records a fresh yes under the current wording. */
+ const next=yes?(withInvite.research?.share?appendConsent(withInvite,'popup_accepted','popup'):changeResearch(withInvite,'share',true,'popup',new Date().toISOString(),true)):appendConsent(withInvite,'popup_declined','popup');
  return {...next,consentMeta:{...meta,popupOutcome:yes?'accepted':'declined',wordingVersion:RESEARCH_WORDING_VERSION}};
 }
 export function consentRows(events:ConsentEvent[],userId:string){return events.map(e=>({id:e.id,user_id:userId,event_type:e.type,occurred_at:e.at,app:'HivesDaily',app_version:e.appVersion,wording_version:e.wordingVersion,country:e.country,language:e.language,share_after:e.shareAfter,invite_after:e.inviteAfter,surface:e.surface}));}
@@ -50,4 +51,25 @@ export async function deliverConsent(events:ConsentEvent[],userId:string,insert:
   try {const {error}=await insert(row);if(error&&error.code!=='23505')return {delivered,complete:false};delivered++;}catch{return {delivered,complete:false};}
  }
  return {delivered,complete:true};
+}
+
+/** Wording version number from an id such as 'research-v3-...', or 0 when it cannot be read. */
+export function wordingNumber(version:string){const m=/^research-v(\d+)-/.exec(version);return m?Number(m[1]):0;}
+/** Sharing is on and the latest yes was given under the current wording. Only these people's logs may be shared (contribution sync must check this). */
+export function consentCurrent(store:Store|null|undefined){
+ if(!store?.research?.share)return false;
+ const yes=[...(store.consentEvents??[])].reverse().find(e=>(e.type==='popup_accepted'||e.type==='share_enabled')&&e.shareAfter);
+ return Boolean(yes)&&wordingNumber(yes!.wordingVersion)>=RESEARCH_MIN_WORDING;
+}
+/** Sharing is on, but the latest yes was under older wording: asked again, not shared until yes. */
+export function needsNewConsent(store:Store|null|undefined){return Boolean(store?.research?.share)&&!consentCurrent(store);}
+/** The one-time Home card that asks again, once per wording version. */
+export function reaskEligible(store:Store,profile:Profile){return countryResearchAllowed(profile)&&needsNewConsent(store)&&(store.consentMeta?.reaskShownFor??'')!==RESEARCH_WORDING_VERSION;}
+export function markReaskShown(store:Store):Store {
+ const meta=store.consentMeta??emptyConsentMeta();
+ return appendConsent({...store,consentMeta:{...meta,reaskShownFor:RESEARCH_WORDING_VERSION}},'popup_shown','popup');
+}
+/** Asked again: yes records a fresh yes under the current wording; no turns sharing off. */
+export function answerReask(store:Store,yes:boolean,invite=Boolean(store.research?.invite)):Store {
+ return yes?answerPopup(store,true,invite):changeResearch(store,'share',false,'popup');
 }
