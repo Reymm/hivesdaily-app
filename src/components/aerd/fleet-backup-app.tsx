@@ -9,7 +9,7 @@ import { lovable } from '@/integrations/lovable';
 import { backupSchema, type Store } from '@/lib/aerd-store';
 import { HOSTED_ORIGIN } from '@/lib/aerd-account';
 import { isNativeApp } from '@/lib/aerd-reminders';
-import { BackupCodeCard, FinishSignIn, HomeSafety, LinkSignIn, RestoreLogs, type FleetBackupApp } from '@/lib/fleet-backup/ui';
+import { BackupCodeExtra, FinishSignIn, HomeSafety, SignInSettings, type FleetBackupApp } from '@/lib/fleet-backup/ui';
 import { useAerd } from './app-shell';
 import { useReadingLanguage } from './reading-language';
 import { isCodeEmail } from '@/lib/fleet-backup/client';
@@ -63,5 +63,5 @@ export function useHivesBackupApp(): FleetBackupApp<Store> {
 export function HivesBackupReminder() { const app = useHivesBackupApp(); return <><FinishSignIn app={app as FleetBackupApp<unknown>} /><HomeSafety app={app as FleetBackupApp<unknown>} /></>; }
 export function HivesBackupSettings() {
   const app = useHivesBackupApp() as FleetBackupApp<unknown>;
-  return <div className="stack"><LinkSignIn app={app} /><BackupCodeCard app={app} compact /><RestoreLogs app={app} /><RestoreLogs app={app} join /></div>;
+  return <div className="stack"><SignInSettings app={app} /><BackupCodeExtra app={app} /></div>;
 }

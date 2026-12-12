@@ -65,18 +65,26 @@ export function storedCode(s: Storage, app: string): number[] | null {
 }
 export function storeCode(s: Storage, app: string, code: readonly number[]) { s.setItem(codeKeys(app).code, JSON.stringify(code)); }
 export function markCodeSaved(s: Storage, app: string, at = new Date()) { s.setItem(codeKeys(app).savedAt, at.toISOString()); }
-/** The safety ask comes once, after the person has logged this many days. Never at setup. */
-export const ASK_AFTER_DAYS = 3;
+/** The sign in ask comes right after the first check in (owner decision, Dec 11: sign in early, never block). Never at setup. */
+export const ASK_AFTER_DAYS = 1;
+/** After "Not now" the full ask waits this many days; the small card stays on Home meanwhile. */
+export const REASK_AFTER_DAYS = 7;
 const askKey = (app: string) => `${app}-safety-ask-shown`;
+const notNowKey = (app: string) => `${app}-safety-not-now`;
 export function markAskShown(s: Storage, app: string, at = new Date()) { if (!s.getItem(askKey(app))) s.setItem(askKey(app), at.toISOString()); }
 export function askShown(s: Storage, app: string) { return Boolean(s.getItem(askKey(app))); }
-/** Done means a sign in is linked or the code is saved; then nothing about keys shows again on Home. */
-export function safetyDone(s: Storage, app: string, linkedSignIn: boolean) { return linkedSignIn || Boolean(s.getItem(codeKeys(app).savedAt)); }
-/** Home, in order: nothing (too early or done), the one calm ask, then the gentle reminder until done. */
-export function homeSafety(s: Storage, app: string, linkedSignIn: boolean, loggedDays: number): 'none' | 'ask' | 'reminder' {
-  if (safetyDone(s, app, linkedSignIn)) return 'none';
-  if (askShown(s, app)) return 'reminder';
-  return loggedDays >= ASK_AFTER_DAYS ? 'ask' : 'none';
+export function markNotNow(s: Storage, app: string, at = new Date()) { s.setItem(notNowKey(app), at.toISOString()); }
+/** Done means a sign in is linked. A saved backup code is a quiet extra in Settings, not a reason to stop asking. */
+export function safetyDone(_s: Storage, _app: string, linkedSignIn: boolean) { return linkedSignIn; }
+/**
+ * Home, in order: nothing (no check in yet, or signed in), the full ask, or the small card that stays until a sign in
+ * is linked. The full ask shows after the first check in, and again calmly a week after each "Not now". Never a popup.
+ */
+export function homeSafety(s: Storage, app: string, linkedSignIn: boolean, loggedDays: number, now = new Date()): 'none' | 'ask' | 'reminder' {
+  if (safetyDone(s, app, linkedSignIn) || loggedDays < ASK_AFTER_DAYS) return 'none';
+  const notNow = Date.parse(s.getItem(notNowKey(app)) ?? '');
+  if (Number.isFinite(notNow)) return now.getTime() - notNow >= REASK_AFTER_DAYS * 86_400_000 ? 'ask' : 'reminder';
+  return 'ask';
 }
 /** Kept for callers of the first design: the reminder only after the ask has been shown. */
 export function showBackupReminder(s: Storage, app: string, linkedSignIn: boolean): boolean {

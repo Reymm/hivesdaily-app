@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ASK_AFTER_DAYS, CODE_WORDS, WORDS, canonicalCode, fold, formatCode, homeSafety, markAskShown, markCodeSaved, newCode, parseCode, showBackupReminder, storeCode, storedCode } from '@/lib/fleet-backup/backup-code';
+import { ASK_AFTER_DAYS, CODE_WORDS, WORDS, canonicalCode, fold, formatCode, homeSafety, markAskShown, markCodeSaved, markNotNow, newCode, parseCode, showBackupReminder, storeCode, storedCode } from '@/lib/fleet-backup/backup-code';
 
 describe('fleet backup code', () => {
   it('has four aligned lists of 128 distinct plain words', () => {
@@ -41,17 +41,21 @@ describe('fleet backup code', () => {
     storeCode(localStorage, 'nerd', [1, 2, 3, 4, 5, 6, 7]);
     expect(storedCode(localStorage, 'nerd')).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
-  it('Home: nothing at setup, the calm ask once after a few logged days, then the reminder until linked or saved', () => {
+  it('Home: nothing before the first check in, the ask right after it, then the small card until a sign in is linked', () => {
     localStorage.clear();
+    expect(ASK_AFTER_DAYS).toBe(1);
     expect(homeSafety(localStorage, 'nerd', false, 0)).toBe('none');
-    expect(homeSafety(localStorage, 'nerd', false, ASK_AFTER_DAYS - 1)).toBe('none');
-    expect(showBackupReminder(localStorage, 'nerd', false)).toBe(false);
     expect(homeSafety(localStorage, 'nerd', false, ASK_AFTER_DAYS)).toBe('ask');
     markAskShown(localStorage, 'nerd');
-    expect(homeSafety(localStorage, 'nerd', false, ASK_AFTER_DAYS)).toBe('reminder');
+    expect(homeSafety(localStorage, 'nerd', false, ASK_AFTER_DAYS)).toBe('ask');
+    const t0 = new Date('2026-12-12T10:00:00Z');
+    markNotNow(localStorage, 'nerd', t0);
+    expect(homeSafety(localStorage, 'nerd', false, 2, new Date('2026-12-15T10:00:00Z'))).toBe('reminder');
+    expect(homeSafety(localStorage, 'nerd', false, 2, new Date('2026-12-19T10:00:00Z'))).toBe('ask');
     expect(homeSafety(localStorage, 'nerd', true, ASK_AFTER_DAYS)).toBe('none');
     markCodeSaved(localStorage, 'nerd');
-    expect(homeSafety(localStorage, 'nerd', false, 30)).toBe('none');
+    expect(homeSafety(localStorage, 'nerd', false, 30, new Date('2026-12-15T10:00:00Z'))).toBe('reminder');
+    expect(showBackupReminder(localStorage, 'nerd', false)).toBe(true);
   });
   it('a person who linked a sign in early never sees the ask', () => {
     localStorage.clear();
