@@ -8,6 +8,7 @@ import { TermsBody } from './terms';
 import { ShareButton, ShareIconButton } from './share-button';
 import { SUPPORT_EMAIL } from '@/lib/aerd-data';
 import { WORDMARK_URL, LOGO_ALT } from './app-shell';
+import { HUB_APP_URL } from '@/lib/site-seo';
 
 export const PUBLIC_PATHS = ['/privacy', '/terms', '/support'];
 
@@ -36,5 +37,6 @@ export function SupportPage() {const {text:readText}=useReadingLanguage();const 
     <Block title={readText("Is this medical advice?")}><p>{readText("No. HivesDaily is an education and tracking tool. It never tells you to start, stop, or change a medication. Talk to your own doctor about treatment decisions.")}</p></Block>
     <Block title={readText("How do I delete my data?")}><p>{readText("In the app, Settings has two options: Delete my account, and Delete everything on this phone. Either one works right away. You never need to email us to delete your data.")}</p></Block>
     <Block title={readText("Support HivesDaily")}><p>{readText("HivesDaily is free, and it will stay free. It was built with the chronic hives community, for people who live with itch, hives and swelling every day and had no daily app of their own.")}</p><p>{readText(native?"Supporter sign ups open soon. Every feature in HivesDaily is free either way.":"If HivesDaily helps you, you can support it for $1.99, $4.99 or $9.99 a month, or with one time support. Every feature in HivesDaily is free either way.")}</p>{!native&&<p><Link to="/supporter" className="text-primary font-bold underline">{readText("Become a supporter")}</Link></p>}<p>{readText("And if you share it with someone who needs it, that is support enough.")}</p><p>{readText("Thank you.")}</p><ShareButton/><StorePills/></Block>
+    <p className="text-xs text-center"><a className="underline" href={HUB_APP_URL}>{readText("Part of a family of apps")}</a></p>
   </main>;
 }

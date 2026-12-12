@@ -19,7 +19,8 @@ describe('HivesDaily audit fixes', () => {
   it('link previews use full addresses and shares carry the website', () => {
     const root = readFileSync('src/routes/__root.tsx', 'utf8');
     expect(root).toContain('const SHARE_IMAGE = "https://hivesdaily.com/');
-    expect(root).toContain('{ property: "og:url", content: "https://hivesdaily.com" }');
+    // og:url and the canonical link are per page now (SEO pass, 11 Dec), built from SITE.
+    expect(readFileSync('src/lib/site-seo.ts', 'utf8')).toContain("export const SITE = 'https://hivesdaily.com';");
     expect(SHARE_URL).toBe('https://hivesdaily.com');
     expect(fr['Share this link: ']).toBeTruthy();
   });

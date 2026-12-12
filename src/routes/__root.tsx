@@ -7,6 +7,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AerdProvider, AppShell } from "@/components/aerd/app-shell";
 import { PublicShell, PUBLIC_PATHS } from "@/components/aerd/public-pages";
 import { PublicReadingLanguage } from "@/components/aerd/public-reading-language";
+import { APP_DESC, NOSCRIPT } from '@/lib/site-seo';
 
 function NotFoundComponent() {
   return (
@@ -86,7 +87,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Helping Groups" },
       { property: "og:title", content: SHARE_TITLE },
       { property: "og:description", content: SHARE_DESC },
-      { property: "og:url", content: "https://hivesdaily.com" },
       { property: "og:site_name", content: "HivesDaily" },
       { property: "og:type", content: "website" },
       { property: "og:image", content: SHARE_IMAGE },
@@ -122,6 +122,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <noscript><p>{NOSCRIPT.text} {APP_DESC} <a href="/support">{NOSCRIPT.support}</a> · <a href="/privacy">{NOSCRIPT.privacy}</a></p></noscript>
         {children}
         <Scripts />
       </body>
