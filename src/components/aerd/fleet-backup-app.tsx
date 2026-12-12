@@ -9,7 +9,7 @@ import { lovable } from '@/integrations/lovable';
 import { backupSchema, type Store } from '@/lib/aerd-store';
 import { HOSTED_ORIGIN } from '@/lib/aerd-account';
 import { isNativeApp } from '@/lib/aerd-reminders';
-import { BackupCodeExtra, FinishSignIn, HomeSafety, SignInSettings, type FleetBackupApp } from '@/lib/fleet-backup/ui';
+import { BackupCodeExtra, FinishSignIn, HomeSafety, SignInSettings, emailTaken, pendingSignInKey, type FleetBackupApp } from '@/lib/fleet-backup/ui';
 import { useAerd } from './app-shell';
 import { useReadingLanguage } from './reading-language';
 import { isCodeEmail } from '@/lib/fleet-backup/client';
@@ -64,4 +64,16 @@ export function HivesBackupReminder() { const app = useHivesBackupApp(); return 
 export function HivesBackupSettings() {
   const app = useHivesBackupApp() as FleetBackupApp<unknown>;
   return <div className="stack"><SignInSettings app={app} /><BackupCodeExtra app={app} /></div>;
+}
+
+/** Setup's optional email: the same one door as the sign in card. A new email is added to this device's account;
+ *  an email that already has an account (a second device) gets a sign in email instead, and this device's logs join
+ *  that account when the sign in finishes. */
+export async function setupEmailSignIn(email: string) {
+  try { await attachEmail(email); return; }
+  catch (e) { if (!emailTaken(e)) throw e; }
+  const back = (await isNativeApp()) ? HOSTED_ORIGIN || window.location.origin : window.location.origin;
+  localStorage.setItem(pendingSignInKey(FLEET_KEY), '1');
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false, emailRedirectTo: back } });
+  if (error) { localStorage.removeItem(pendingSignInKey(FLEET_KEY)); throw error; }
 }
