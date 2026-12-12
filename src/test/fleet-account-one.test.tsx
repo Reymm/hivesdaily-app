@@ -16,36 +16,27 @@ const answer = (body: unknown, status = 200) => vi.fn(async (_u: string, _i?: Re
 describe('one account system (owner decision, Dec 12)', () => {
   beforeEach(() => localStorage.clear());
 
-  it('every language has Sign up, Sign in, Forgot password and Sign out, and never a password field', () => {
-    for (const col of Object.values(BACKUP_STRINGS)) for (const k of ['signUp', 'signIn', 'forgot', 'forgotHelp', 'sendCode', 'byGoogle', 'byApple', 'signOut'] as const) expect(col[k]).toBeTruthy();
+  it('every language has Continue, "or", Google, Apple and Sign out; no Forgot password anywhere, and never a password field', () => {
+    for (const col of Object.values(BACKUP_STRINGS)) {
+      for (const k of ['sendCode', 'or', 'byGoogle', 'byApple', 'signOut'] as const) expect(col[k]).toBeTruthy();
+      expect(Object.keys(col).some(k => /forgot/i.test(k))).toBe(false);
+    }
     render(<KeepSafe app={base()} onDone={() => {}} />);
-    fireEvent.click(screen.getByTestId('door-sign-up'));
     expect(document.querySelector('input[type=password]')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/forgot|password/i);
   });
 
   it("the app's own code email: a code box, even on a backend whose own emails carry a link only", async () => {
     const f = answer({ ok: true, sent: true }); globalThis.fetch = f as unknown as typeof fetch;
     const signIn = vi.fn(async () => {});
     render(<KeepSafe app={base({ emailCode: false, signIn })} onDone={() => {}} />);
-    fireEvent.click(screen.getByTestId('door-sign-up'));
     fireEvent.change(screen.getByRole('textbox', { name: 'Your email' }), { target: { value: 'new@b.c' } });
-    fireEvent.click(screen.getByText('Email me a code'));
+    fireEvent.click(screen.getByText('Continue'));
     expect(await screen.findByLabelText('The code from the email')).toBeTruthy();
     expect(signIn).not.toHaveBeenCalled();
     const sent = JSON.parse(String(f.mock.calls[0]![1]!.body));
-    expect(sent).toEqual({ action: 'email-code', email: 'new@b.c', mode: 'signup', lang: 'en' });
+    expect(sent).toEqual({ action: 'email-code', email: 'new@b.c', mode: 'signin', lang: 'en' });
     expect(f.mock.calls[0]![1]!.headers).not.toHaveProperty('authorization');
-  });
-
-  it('Forgot password: there is none; it sends the same code', async () => {
-    const f = answer({ ok: true }); globalThis.fetch = f as unknown as typeof fetch;
-    const { container } = render(<KeepSafe app={base()} onDone={() => {}} />);
-    fireEvent.click(screen.getByTestId('door-forgot'));
-    expect(container.textContent).toContain('There is no password to forget.');
-    fireEvent.change(screen.getByRole('textbox', { name: 'Your email' }), { target: { value: 'a@b.c' } });
-    fireEvent.click(screen.getByText('Email me a code'));
-    expect(await screen.findByLabelText('The code from the email')).toBeTruthy();
-    expect(JSON.parse(String(f.mock.calls[0]![1]!.body)).mode).toBe('reset');
   });
 
   it("too many emails: says so, and does not fall back to the backend's own email", async () => {

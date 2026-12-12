@@ -15,7 +15,7 @@ export function DoctorReportView({ profile: p }: { profile: Profile }) {const {t
       <div className="surface"><h3 className="text-lg">{p.name || readText('My profile')}</h3><p className="text-sm text-muted-foreground">{readText("Last 90 days · ")}{readText(today())}</p><p className="text-sm mt-2">{readText("Diagnosed: ")}{readText(p.year || 'Not recorded')}<br />{readText("Specialist: ")}{p.specialist || readText('Not recorded')}</p></div>
       <div className="grid grid-cols-2 gap-3">
         {stat(r.current.partial ? 'Weekly hive score so far (partial), last 7 days' : 'Weekly hive score (UAS7) /42, last 7 days', r.current.days ? String(r.current.score) : '—')}
-        {stat('Check ins, last 90 days', String(r.checks.length))}
+        {stat('Check-ins, last 90 days', String(r.checks.length))}
         {stat('Swelling days, last 90 days', String(r.swellingDays))}
         {stat('Throat or tongue swelling days, last 90 days', String(r.throatDays))}
         {stat('Avg hive activity /6, last 90 days', one(r.activity))}

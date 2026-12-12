@@ -1,4 +1,4 @@
-// M2, M6, M7, M14 and the check in plural: what the report, Home, Track and the emergency card show.
+// M2, M6, M7, M14 and the check-in plural: what the report, Home, Track and the emergency card show.
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
@@ -37,7 +37,7 @@ describe('swelling logged as a reaction or a flare counts (M6)', () => {
     expect(reactionText(r.reactions[0]!)).toContain('Where: Throat');
     expect(swellingDays(p, today())).toBe(1);
   });
-  it('a flare with swelling and a check in on the same day count once', () => {
+  it('a flare with swelling and a check-in on the same day count once', () => {
     const p = { ...blankProfile(), checks: [check({ values: [1, 1, 1, 0, 0, 2, 1, 6], swelling: ['Lips'] })], flares: [{ id: 'f', date: today(), symptoms: ['Swelling'], antibiotic: '', care: [], note: '' }] };
     expect(reportSummary(p).swellingDays).toBe(1);
   });
@@ -75,22 +75,22 @@ describe('the emergency card values read in French (M2)', () => {
   });
 });
 
-describe('mood, energy and overall from the check in are shown on Track (M7)', () => {
-  it('turns answered check ins into chart points and skips unanswered ones', () => {
+describe('mood, energy and overall from the check-in are shown on Track (M7)', () => {
+  it('turns answered check-ins into chart points and skips unanswered ones', () => {
     const data = checkInFeelings([check({}), check({ date: '2000-01-01' }), check({ date: today(), skipped: [5, 6, 7] })]);
     expect(data).toHaveLength(1);
     expect(data[0]).toMatchObject({ mood: 3, energy: 2, overall: 7 });
   });
-  it('Track → Flare ups & mood shows the check in section', () => {
+  it('Track → Flare ups & mood shows the check-in section', () => {
     mount({ ...blankProfile(), checks: [check({})] }, <FlaresMood />);
-    expect(screen.getByTestId('checkin-feelings')).toHaveTextContent('From your daily check ins');
-    expect(screen.queryByText('Answer mood, energy or how the day went in your daily check in, and they show here.')).toBeNull();
+    expect(screen.getByTestId('checkin-feelings')).toHaveTextContent('From your daily check-ins');
+    expect(screen.queryByText('Answer mood, energy or how the day went in your daily check-in, and they show here.')).toBeNull();
   });
 });
 
-describe('check in counts use the right plural', () => {
-  it('1 check in, 2 check ins, in English and French', () => {
-    expect(fr('Last 30 days by date · 1 check in. Days without a check in are gaps, not zeros.')).toBe('30 derniers jours par date · 1 bilan. Les jours sans bilan sont des trous, pas des zéros.');
-    expect(fr('Last 30 days by date · 2 check ins. Days without a check in are gaps, not zeros.')).toBe('30 derniers jours par date · 2 bilans. Les jours sans bilan sont des trous, pas des zéros.');
+describe('check-in counts use the right plural', () => {
+  it('1 check-in, 2 check-ins, in English and French', () => {
+    expect(fr('Last 30 days by date · 1 check-in. Days without a check-in are gaps, not zeros.')).toBe('30 derniers jours par date · 1 bilan. Les jours sans bilan sont des trous, pas des zéros.');
+    expect(fr('Last 30 days by date · 2 check-ins. Days without a check-in are gaps, not zeros.')).toBe('30 derniers jours par date · 2 bilans. Les jours sans bilan sont des trous, pas des zéros.');
   });
 });

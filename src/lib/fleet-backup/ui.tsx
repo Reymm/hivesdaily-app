@@ -150,67 +150,70 @@ export function useLinked(app: FleetBackupApp<unknown>): boolean | null {
   return linked;
 }
 
-/** Which email door was opened: all three send the same one-time code (a new email gets its account, a known one opens). */
+/** Which email door was opened: both send the same one-time code (a new email gets its account, a known one opens). */
 export type EmailDoor = 'signup' | 'signin' | 'reset';
+
+/** The official multicolour Google "G" (Google sign-in branding guidelines). */
+const GOOGLE_G = <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" className="shrink-0">
+  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+</svg>;
+/** The Apple logo, in the button's text colour. */
+const APPLE_LOGO = <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className="shrink-0" fill="currentColor">
+  <path d="M16.37 12.78c-.03-2.6 2.13-3.86 2.23-3.92-1.22-1.78-3.11-2.02-3.78-2.05-1.6-.16-3.13.95-3.95.95-.82 0-2.07-.93-3.4-.9-1.75.03-3.37 1.02-4.27 2.58-1.82 3.16-.47 7.83 1.31 10.39.87 1.25 1.9 2.66 3.26 2.61 1.31-.05 1.8-.85 3.38-.85 1.58 0 2.02.85 3.4.82 1.41-.02 2.3-1.27 3.16-2.53.99-1.45 1.4-2.86 1.43-2.93-.03-.01-2.74-1.05-2.77-4.17zM13.77 5.16c.72-.88 1.21-2.09 1.08-3.31-1.04.04-2.31.7-3.05 1.57-.67.77-1.26 2.01-1.1 3.2 1.16.09 2.35-.59 3.07-1.46z" />
+</svg>;
+
 /**
- * One account system for the whole fleet (owner decision, Dec 12): Sign up and Sign in side by side, the email code as the
- * main way in, Google and Apple where they can finish on this device, and Forgot password (there is none: it emails the
- * same code). Every app shows exactly this, in its own one language.
+ * One account screen for the whole fleet (owner decision, Dec 12, the Guava pattern): Continue with Apple and Continue with
+ * Google at the top, full width with their logos, only where they can finish on this device; an "or" divider; then the
+ * email and one Continue button, which emails a 6-digit code. One word, Continue, for new and returning people alike, so
+ * there is no sign up / sign in choice and no password (so no Forgot password). No paragraphs.
  */
-function SignInChoices({ app }: { app: FleetBackupApp<unknown>; emailOpen?: boolean }) {
-  const [door, setDoor] = useState<EmailDoor | null>(null);
-  return <div className="grid gap-2 mt-4" data-testid="sign-in-choices">
-    <div className="grid grid-cols-2 gap-2">
-      <Button variant={door === 'signup' ? 'default' : 'outline'} data-testid="door-sign-up" aria-pressed={door === 'signup'} onClick={() => setDoor('signup')}>{t(app, 'signUp')}</Button>
-      <Button variant={door === 'signin' ? 'default' : 'outline'} data-testid="door-sign-in" aria-pressed={door === 'signin'} onClick={() => setDoor('signin')}>{t(app, 'signIn')}</Button>
-    </div>
-    {door && <EmailCodeForm key={door} app={app} door={door} />}
-    {can(app, 'google') && <Button variant="outline" data-testid="door-google" onClick={() => void startSignIn(app, 'google', 'restore')}>{t(app, 'byGoogle')}</Button>}
-    {can(app, 'apple') && <Button variant="outline" data-testid="door-apple" onClick={() => void startSignIn(app, 'apple', 'restore')}>{t(app, 'byApple')}</Button>}
-    {door !== 'reset' && <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" data-testid="door-forgot" onClick={() => setDoor('reset')}>{t(app, 'forgot')}</button>}
+function SignInChoices({ app }: { app: FleetBackupApp<unknown>; emailOpen?: boolean; start?: EmailDoor }) {
+  const google = can(app, 'google'), apple = can(app, 'apple');
+  return <div className="account-choices" data-testid="sign-in-choices">
+    {(google || apple) && <div className="account-providers">
+      {apple && <Button type="button" className="account-provider account-apple" data-testid="door-apple" onClick={() => void startSignIn(app, 'apple', 'restore')}>{APPLE_LOGO}<span>{t(app, 'byApple')}</span></Button>}
+      {google && <Button type="button" variant="outline" className="account-provider" data-testid="door-google" onClick={() => void startSignIn(app, 'google', 'restore')}>{GOOGLE_G}<span>{t(app, 'byGoogle')}</span></Button>}
+      <div className="account-or" aria-hidden="true"><span>{t(app, 'or')}</span></div>
+    </div>}
+    <EmailCodeForm app={app} door="signin" />
+  </div>;
+}
+
+/** The one account panel (owner decision, Dec 12: one screen, like real apps). Home, Settings and setup all show it. */
+function AccountPanel({ app, title = true, onNotNow }: { app: FleetBackupApp<unknown>; title?: boolean; onNotNow?: () => void }) {
+  return <div className="account-panel" data-testid="account-panel">
+    {title && <h2 className="text-xl text-center">{t(app, 'reminderTitle')}</h2>}
+    <SignInChoices app={app} />
+    {onNotNow && <Button type="button" variant="ghost" className="w-full min-h-11" data-testid="account-not-now" onClick={onNotNow}>{t(app, 'askNotNow')}</Button>}
   </div>;
 }
 
 /**
- * Home (owner decision, Dec 11: sign in early, never block). Nothing blocks the app and nothing pops up.
- * Before the first check in: one quiet line for someone who used the app before. Right after the first check in:
- * the sign in ask, email first. "Not now" folds it into a small card that stays on Home until a sign in is linked;
- * the full ask comes back once a week. Signing in on a second device joins that device's logs into the account.
+ * Home (owner decision, Dec 12: one screen). Nothing blocks the app and nothing pops up: until a sign in is linked, one
+ * small card says the logs are on this device only, and its Sign in button opens the same account panel in place.
  */
 export function HomeSafety({ app }: { app: FleetBackupApp<unknown> }) {
   const linked = useLinked(app);
-  const [, redraw] = useState(0);
   const [open, setOpen] = useState(false);
-  const state = linked === null || linked ? 'none' : homeSafety(localStorage, app.key, false, app.loggedDays);
-  const full = linked === false && (state === 'ask' || (state === 'reminder' && open) || (state === 'none' && open));
-  useEffect(() => { if (state === 'ask') markAskShown(localStorage, app.key); }, [state, app.key]);
-  useEffect(() => { if (linked !== null) reportAsk(full); }, [linked, full]);
+  useEffect(() => { if (linked !== null) reportAsk(linked === false && open); }, [linked, open]);
   useEffect(() => () => { askShowing = null; window.dispatchEvent(new Event(ASK_EVENT)); }, []);
   if (linked === null || linked) return null;
-  if (state === 'none') return open
-    ? <section className="surface mt-3" data-testid="safety-returning"><SignInChoices app={app} emailOpen /></section>
-    : <button type="button" className="block text-sm underline text-muted-foreground mt-3 min-h-11 text-left" data-testid="safety-returning" onClick={() => setOpen(true)}>{t(app, 'signReturning')}</button>;
-  if (state === 'reminder' && !open) return <section className="surface mt-3 flex flex-wrap items-center gap-3" data-testid="safety-reminder">
-    <p className="text-sm flex-1 min-w-[12rem]">{t(app, 'signCardBody')}</p>
-    <Button variant="outline" onClick={() => setOpen(true)}><Mail />{t(app, 'signOpen')}</Button>
+  if (!open) return <section className="account-strip mt-3" data-testid="safety-reminder">
+    <p>{t(app, 'signCardBody')}</p>
+    <Button variant="outline" size="sm" onClick={() => setOpen(true)}>{t(app, 'signOpen')}</Button>
   </section>;
-  return <section className="surface mt-3" data-testid="safety-ask">
-    <h2 className="text-xl">{t(app, 'reminderTitle')}</h2>
-    <p className="text-sm mt-3">{t(app, 'signAskBody')}</p>
-    <SignInChoices app={app} emailOpen />
-    <button type="button" className="block text-sm text-muted-foreground mt-3 min-h-11" onClick={() => { markNotNow(localStorage, app.key); setOpen(false); redraw(n => n + 1); }}>{t(app, 'askNotNow')}</button>
-  </section>;
+  return <section className="surface mt-3" data-testid="safety-ask"><AccountPanel app={app} onNotNow={() => { markNotNow(localStorage, app.key); setOpen(false); }} /></section>;
 }
 
-/** Settings: the same sign in, until one is linked. */
+/** Settings: the same account panel, until a sign in is linked. */
 export function SignInSettings({ app }: { app: FleetBackupApp<unknown> }) {
   const linked = useLinked(app);
   if (linked !== false) return null;
-  return <section className="surface" data-testid="sign-in-settings">
-    <h2 className="text-xl">{t(app, 'reminderTitle')}</h2>
-    <p className="text-sm mt-3">{t(app, 'signAskBody')}</p>
-    <SignInChoices app={app} />
-  </section>;
+  return <section className="surface" data-testid="sign-in-settings"><AccountPanel app={app} /></section>;
 }
 
 /** Wrap another Home ask (research) in this: it waits while the full sign in ask is showing, so two asks with two
@@ -390,15 +393,14 @@ function EmailCodeForm({ app, door }: { app: FleetBackupApp<unknown>; door: Emai
     </> : <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" onClick={() => setPasteOpen(true)}>{t(app, 'pasteToggle')}</button>}
     <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" onClick={() => { setSentTo(''); setTyped(''); setPasteOpen(false); }}>{t(app, 'sendAgain')}</button>
   </form>;
-  return <form className="stack" data-testid={`email-door-${door}`} onSubmit={async e => {
+  return <form className="account-email" data-testid={`email-door-${door}`} onSubmit={async e => {
     e.preventDefault(); const to = email.trim(); if (!to) return; setBusy(true);
     try { setCodeFirst(await sendEmailDoor(app, to, door)); setSentTo(to); }
     catch (x) { toast.error(x instanceof Error && x.message && x.name === 'EmailDoorError' ? x.message : t(app, 'errOffline')); }
     setBusy(false);
   }}>
-    <p className="text-sm">{t(app, door === 'signup' ? 'signUpHelp' : door === 'signin' ? 'signInHelp' : 'forgotHelp')}</p>
     <input className="field" type="email" required autoComplete="email" aria-label={t(app, 'emailLabel')} placeholder={t(app, 'emailLabel')} value={email} onChange={e => setEmail(e.target.value)} />
-    <Button type="submit" disabled={busy}><Mail />{t(app, 'sendCode')}</Button>
+    <Button type="submit" className="account-send" disabled={busy}>{t(app, 'sendCode')}</Button>
   </form>;
 }
 
@@ -430,11 +432,7 @@ export function KeepSafe({ app, onDone }: { app: FleetBackupApp<unknown>; onDone
   const signed = useRef(false);
   useEffect(() => { markAskShown(localStorage, app.key); return () => { if (!signed.current) markNotNow(localStorage, app.key); }; }, [app.key]);
   useEffect(() => { if (linked) { signed.current = true; onDone(); } }, [linked]);
-  return <div className="stack" data-testid="keep-safe">
-    <p className="text-sm">{t(app, 'setupBody')}</p>
-    <SignInChoices app={app} emailOpen />
-    <Button variant="ghost" className="min-h-11" onClick={onDone}>{t(app, 'askNotNow')}</Button>
-  </div>;
+  return <div data-testid="keep-safe"><AccountPanel app={app} title={false} onNotNow={onDone} /></div>;
 }
 export const keepSafeTitle = (app: FleetBackupApp<unknown>) => t(app, 'setupTitle');
 

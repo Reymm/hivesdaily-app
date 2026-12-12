@@ -6,7 +6,7 @@ import { useAerd } from './app-shell';
 export function CountryFacts({ section = 'all' }: { section?: 'all' | 'emergency' | 'medicine' | 'doctor' | 'consent' | 'xolair' | 'dupixent' | 'rhapsido' }) {
   const country = useCountry();
   const facts = countryFacts(country);
-  const { text } = useReadingLanguage();
+  const { text, template } = useReadingLanguage();
   if (!facts) return null;
   const name = COUNTRIES.find(item => item.code === country)?.name ?? '';
   const rows: [string, string | undefined][] = section === 'doctor' ? [['Find a doctor', facts.doctor], ['Seeing a hives specialist', facts.care]]
@@ -18,6 +18,10 @@ export function CountryFacts({ section = 'all' }: { section?: 'all' | 'emergency
     : section === 'consent' ? [['Consent', facts.consent]]
     : [['Emergency', facts.emergency], ['Crisis support', facts.crisis], ['Poison', facts.poison], ['Xolair (omalizumab)', facts.xolair], ['Dupixent (dupilumab)', facts.dupixent], ['Rhapsido (remibrutinib)', facts.rhapsido], ['Medicine names', facts.names], ['Find a doctor', facts.doctor], ['Seeing a hives specialist', facts.care], ['Consent', facts.consent]];
   const medicineLink = (label: string) => /Rhapsido|Dupixent|Xolair|remibrutinib|MHRA|FDA|TGA|Health Canada|European Commission/.test(label);
+  if (section === 'emergency') return <section className="surface emergency-facts" aria-label={template(['',' facts'],[text(name)])}>
+    <p className="eyebrow">{text(name)}</p>
+    <dl className="emergency-facts-list">{rows.map(([label, value]) => value ? <div key={label}><dt>{text(label)}</dt><dd>{text(value)}</dd></div> : null)}</dl>
+  </section>;
   return <section className="stack border-t border-border pt-4" aria-label={`${name} facts`}>
     {!['xolair', 'dupixent', 'rhapsido'].includes(section) && <h3 className="text-lg">{text(name)}</h3>}
     {rows.map(([label, value]) => value ? <div key={label}><h4 className="font-bold text-sm">{text(label)}</h4><p className="text-sm mt-1 break-words">{text(value)}</p></div> : null)}

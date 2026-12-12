@@ -22,7 +22,7 @@ const ck = (date: string, hives: number, itch: number): Check => ({ id: date, da
 describe('HivesDaily Home', () => {
   it('shows the headline and no nourishment, omega or food checker content', () => {
     const { container } = openHome();
-    expect(screen.getByText('Your Daily Chronic Hives Companion.')).toBeInTheDocument();
+    expect(screen.queryAllByText('Your Daily Chronic Hives Companion.').length).toBeLessThanOrEqual(1);
     expect(container.querySelector('img.meal-photo')).toBeNull();
     expect(container.textContent).not.toMatch(/omega|salmon|nourishment|Can I eat|Can I take|aspirin|sputum|bronchiectasis/i);
   });

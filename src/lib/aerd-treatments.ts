@@ -146,7 +146,7 @@ export function presetTreatment(name: string, on = today()): Treatment {
   notes: [], history: [] };
 }
 
-/** Record a dose on a date; a simple interval schedule (for example every 4 weeks) moves its next date on. Shared by Log treatment and the daily check in. */
+/** Record a dose on a date; a simple interval schedule (for example every 4 weeks) moves its next date on. Shared by Log treatment and the daily check-in. */
 /** An interval treatment (every N days, no weekdays or cycle, e.g. Xolair every 4 weeks) keeps its next date in `next`. */
 export function isIntervalTreatment(t: Pick<Treatment, 'days' | 'weekdays' | 'cycle'>) { return t.days > 1 && !t.weekdays?.length && !t.cycle; }
 
@@ -191,7 +191,7 @@ export function nextDue(t: Pick<Treatment, 'days' | 'next' | 'weekdays' | 'cycle
  return nextScheduled(t, dosesOn(t, on) >= dosesPerDay(t) ? addDays(on, 1) : on);
 }
 /**
- * The treatment after logging a dose on `date`. One function for the dose form preview, its save and the check in,
+ * The treatment after logging a dose on `date`. One function for the dose form preview, its save and the check-in,
  * so the next date the form shows is the next date that is saved. A dose already logged is not logged twice:
  * once a day treatments log one dose per date, as before; a treatment taken N times a day logs up to N, each in
  * its own slot (`slot`, or the first free one).
@@ -214,7 +214,7 @@ export function logDose(t: Treatment, date: string, logId: string = id(), nextOv
 }
 /**
  * Set exactly which of the day's doses are logged on a date: adds the missing ones and removes the ones
- * no longer ticked. Used by the daily check in, so un-ticking a treatment removes its dose (M5).
+ * no longer ticked. Used by the daily check-in, so un-ticking a treatment removes its dose (M5).
  * Removing an interval dose that had moved the next date puts the next date back to that day, because
  * the dose is due again.
  */
@@ -229,11 +229,11 @@ export function setDosesOn(t: Treatment, date: string, slots: readonly number[])
  for (const s of [...want].sort((a, b) => a - b)) if (!have.has(s)) out = logDose(out, date, id(), undefined, n > 1 ? s : undefined);
  return out;
 }
-/** Doses logged on a date for every antihistamine treatment, the count the check in shows and saves. */
+/** Doses logged on a date for every antihistamine treatment, the count the check-in shows and saves. */
 export function antihistamineDosesOn(treatments: Treatment[], date: string) {
  return treatments.filter(t => infoFor(t.name)?.key === 'antihistamine').reduce((n, t) => n + dosesOn(t, date), 0);
 }
-/** True when the person tracks at least one antihistamine with a schedule, so the check in counts its logged doses instead of asking. */
+/** True when the person tracks at least one antihistamine with a schedule, so the check-in counts its logged doses instead of asking. */
 export function tracksAntihistamine(treatments: Pick<Treatment, 'name' | 'days'>[]) { return treatments.some(t => t.days > 0 && infoFor(t.name)?.key === 'antihistamine'); }
 
 /** Schedule fields a person can change after creating a treatment. */

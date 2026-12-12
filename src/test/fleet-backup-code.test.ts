@@ -41,7 +41,7 @@ describe('fleet backup code', () => {
     storeCode(localStorage, 'nerd', [1, 2, 3, 4, 5, 6, 7]);
     expect(storedCode(localStorage, 'nerd')).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
-  it('Home: nothing before the first check in, the ask right after it, then the small card until a sign in is linked', () => {
+  it('Home: nothing before the first check-in, the ask right after it, then the small card until a sign in is linked', () => {
     localStorage.clear();
     expect(ASK_AFTER_DAYS).toBe(1);
     expect(homeSafety(localStorage, 'nerd', false, 0)).toBe('none');
@@ -57,7 +57,7 @@ describe('fleet backup code', () => {
     expect(homeSafety(localStorage, 'nerd', false, 30, new Date('2026-12-15T10:00:00Z'))).toBe('reminder');
     expect(showBackupReminder(localStorage, 'nerd', false)).toBe(true);
     localStorage.clear();
-    // Not now at setup (owner decision, Dec 12): the small card on Home before any check in.
+    // Not now at setup (owner decision, Dec 12): the small card on Home before any check-in.
     markNotNow(localStorage, 'nerd', t0);
     expect(homeSafety(localStorage, 'nerd', false, 0, new Date('2026-12-13T10:00:00Z'))).toBe('reminder');
   });

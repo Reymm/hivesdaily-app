@@ -31,14 +31,14 @@ describe('layout', () => {
     expect(screen.queryByRole('button', { name: /Scroll topics/ })).toBeNull();
     expect(screen.getAllByRole('button')).toHaveLength(7);
   });
-  it('first open shows a two column grid of the six flag cards plus a neutral Other country card', () => {
+  it('first open shows a two column grid of the six flag cards plus a neutral Other country card, and one tap opens the check-in', () => {
     app(null);
     const grid = screen.getByTestId('country-grid');
     expect(grid.className).toContain('grid-cols-2');
     const cards = within(grid).getAllByRole('button');
     expect(cards.map(c => c.textContent?.replace(/\p{Regional_Indicator}/gu, ''))).toEqual([...COUNTRIES.map(c => c.name), 'Other country']);
     fireEvent.click(within(grid).getByRole('button', { name: 'Other country' }));
-    expect(screen.getByRole('dialog')).toHaveTextContent('A little about you');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Your daily check-in');
   });
   it('Other country shows no country emergency or crisis numbers', () => {
     const { container } = render(<CountryProvider country="other"><CrisisNote /></CountryProvider>);

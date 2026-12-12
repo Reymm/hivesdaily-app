@@ -36,7 +36,7 @@ describe('fleet join: no log lost, none duplicated', () => {
     expect(r.ok && r.stats).toEqual({ fromOther: 0, alreadyHere: 2 });
   });
 
-  it('two phones with different days: every check in from both, once each', () => {
+  it('two phones with different days: every check-in from both, once each', () => {
     const p = person(); p.checks = [check('2026-12-01')];
     const q = { ...clone(p), checks: [check('2026-12-02'), check('2026-12-03')] };
     const a = store(p), b = store(q);

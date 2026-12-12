@@ -19,5 +19,6 @@ export function GetTheApp({ variant = 'section' }: { variant?: 'hero' | 'section
     googleTop: readText('Get it on'),
     googleName: 'Google Play',
     comingSoon: readText('Coming soon to the App Store and Google Play.'),
+    soonTop: readText('Coming soon'),
   }} />;
 }

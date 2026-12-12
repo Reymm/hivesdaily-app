@@ -45,12 +45,12 @@ describe('a 4 times a day cetirizine day', () => {
     expect(nextDue(t, day)).toBe(addDays(day, 1));
     expect(logDose(t, day)).toBe(t);
   });
-  it('the check in logs each ticked dose and its antihistamine count is the number of logged doses', () => {
+  it('the check-in logs each ticked dose and its antihistamine count is the number of logged doses', () => {
     mount([cetirizine4()], <Open modal="checkin" />);
     expect(screen.queryByText('Antihistamine doses taken today', { selector: 'legend' })).toBeNull();
     for (const n of [1, 2, 3, 4]) fireEvent.click(screen.getByRole('button', { name: `Cetirizine, dose ${n}` }));
     expect(screen.getByTestId('antihistamine-count')).toHaveTextContent('4 logged');
-    fireEvent.click(screen.getByRole('button', { name: /Save check in/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save check-in/ }));
     const p = saved().profiles[0]!;
     expect(dosesOn(p.treatments[0]!, today())).toBe(4);
     expect(p.checks[0]!.values[IDX.antihistamine]).toBe(4);
@@ -113,14 +113,14 @@ describe('once a day treatments stay exactly as they were', () => {
   });
 });
 
-describe('un-ticking in the check in removes the logged dose (M5)', () => {
+describe('un-ticking in the check-in removes the logged dose (M5)', () => {
   it('a daily treatment ticked by mistake loses its dose when un-ticked', () => {
     const t = logDose(tr({ id: 'd', name: 'Cetirizine' }), today());
     mount([t], <Open modal="checkin" />);
     const button = screen.getByRole('button', { name: 'Cetirizine' });
     expect(button).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(button);
-    fireEvent.click(screen.getByRole('button', { name: /Save check in/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save check-in/ }));
     expect(saved().profiles[0]!.treatments[0]!.history).toEqual([]);
   });
   it('an interval injection un-ticked is due again that day, not 4 weeks out', () => {
@@ -133,17 +133,17 @@ describe('un-ticking in the check in removes the logged dose (M5)', () => {
   });
 });
 
-describe('unanswered check in questions are never saved as None or 0 (M3)', () => {
+describe('unanswered check-in questions are never saved as None or 0 (M3)', () => {
   it('saving only a trigger records the rest as skipped, and the day does not count toward the UAS7', () => {
     mount([], <Open modal="checkin" />);
     fireEvent.click(screen.getByRole('button', { name: 'Stress' }));
-    fireEvent.click(screen.getByRole('button', { name: /Save check in/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save check-in/ }));
     const c = saved().profiles[0]!.checks[0]!;
     expect(c.triggers).toEqual(['Stress']);
     expect(c.skipped).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(uas7([c]).days).toBe(0);
   });
-  it('older check ins with no skipped list still count as before', () => {
+  it('older check-ins with no skipped list still count as before', () => {
     const c: Check = { id: 'c', date: today(), values: [2, 1, 0, 0, 0, 2, 0, 4], swelling: [], taken: [], pills: {}, triggers: [], note: '' };
     expect(uas7([c])).toMatchObject({ days: 1, score: 3 });
   });

@@ -36,7 +36,7 @@ export const SOURCE_TITLES: Record<string, string> = {
  dermographism: 'DermNet — dermographism',
 };
 
-/** One daily check in field. Stored as the picked option index, in this order. */
+/** One daily check-in field. Stored as the picked option index, in this order. */
 export type CheckField = { key: string; label: string; options: readonly string[]; help?: string };
 /**
  * Stored check shape: `values` holds 8 numbers.
@@ -114,8 +114,8 @@ export const MYTHS: [string, string, string, string, string][] = [
 
 /** Eat and drink: four short Learn style cards, each with a named source. No recipes, no food checker, nothing stamped safe. */
 export const EAT_CARDS: { title: string; body: string[]; source?: { label: string; url: string }; general?: boolean }[] = [
- { title: 'Alcohol and hives', body: ['Alcohol widens blood vessels in the skin and can make hives and itch worse for some people.', 'If you notice a pattern, tick Alcohol in your check in. Over a few weeks you can see whether your score is higher on those days.'], source: { label: 'British Association of Dermatologists — urticaria and angioedema patient leaflet', url: SOURCES.bad } },
+ { title: 'Alcohol and hives', body: ['Alcohol widens blood vessels in the skin and can make hives and itch worse for some people.', 'If you notice a pattern, tick Alcohol in your check-in. Over a few weeks you can see whether your score is higher on those days.'], source: { label: 'British Association of Dermatologists — urticaria and angioedema patient leaflet', url: SOURCES.bad } },
  { title: 'Painkillers and hives', body: ['Aspirin, ibuprofen, naproxen and other NSAID painkillers can flare hives in some people with chronic hives. Not everyone reacts, and some people react to one but not another.', 'Before you take a painkiller, ask a pharmacist which one suits you. HivesDaily never marks a medicine as safe for you.', 'Do not stop a medicine your doctor prescribed, such as low dose aspirin for your heart, without talking to them first.'], source: { label: 'The incidence of reactions to NSAID painkillers in people with chronic urticaria (PMC)', url: SOURCES.nsaid } },
  { title: 'The low histamine diet, honestly', body: ['Some people try a low histamine or low additive diet. A systematic review found only small studies, with mixed results.', 'If you want to try it, agree a short, set trial with your doctor or a dietitian, and keep logging so you can see whether your weekly score changes. Do not cut out foods long term without a plan.'], source: { label: 'Effect of diet in chronic spontaneous urticaria: a systematic review, Acta Dermato-Venereologica', url: SOURCES.diet } },
- { title: 'Keeping a simple food and symptom note', body: ['You do not need a detailed food diary. If a food or drink seems to matter, write it in the note on your daily check in, and tick the possible triggers that fit.', 'Patterns shows how often you ticked each trigger next to your hive score. A tick is your own note, not proof of a cause, so bring it to your doctor rather than cutting foods on your own.'], source: { label: 'British Association of Dermatologists — urticaria and angioedema patient leaflet', url: SOURCES.bad } },
+ { title: 'Keeping a simple food and symptom note', body: ['You do not need a detailed food diary. If a food or drink seems to matter, write it in the note on your daily check-in, and tick the possible triggers that fit.', 'Patterns shows how often you ticked each trigger next to your hive score. A tick is your own note, not proof of a cause, so bring it to your doctor rather than cutting foods on your own.'], source: { label: 'British Association of Dermatologists — urticaria and angioedema patient leaflet', url: SOURCES.bad } },
 ];

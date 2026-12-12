@@ -20,7 +20,7 @@ export function countsText(list: readonly (readonly [string, number])[], tr: (s:
 /** A flare as app text items (translated one by one) plus the person's own note (never translated). */
 export function flareItems(f: Pick<Flare, 'symptoms' | 'antibiotic' | 'care'>) { return [...f.symptoms, ...(f.antibiotic ? [f.antibiotic] : []), ...f.care]; }
 
-/** Days with swelling between two dates (inclusive): from the check in, a swelling reaction or a flare up with swelling, once per day (M6). */
+/** Days with swelling between two dates (inclusive): from the check-in, a swelling reaction or a flare up with swelling, once per day (M6). */
 export function swellingDays(p: Pick<Profile, 'checks' | 'reactions' | 'flares'>, from: string, to = today()) {
  const inRange = (d: string) => d >= from && d <= to;
  return new Set([...p.checks.filter(c => inRange(c.date) && answer(c, IDX.swelling) === 1).map(c => c.date), ...p.reactions.filter(r => inRange(r.date) && isSwellingReaction(r)).map(r => r.date), ...p.flares.filter(f => inRange(f.date) && f.symptoms.includes('Swelling')).map(f => f.date)]).size;
@@ -29,13 +29,13 @@ export function swellingDays(p: Pick<Profile, 'checks' | 'reactions' | 'flares'>
 export function reportSummary(p: Profile, on = today()) {
  const cutoff = addDays(on, -89); const yearAgo = addDays(on, -365);
  const checks = p.checks.filter(c => c.date >= cutoff && c.date <= on);
- // Averages only over check ins where that question was answered (M3).
+ // Averages only over check-ins where that question was answered (M3).
  const avg = (f: (c: Check) => number | null) => { const xs = checks.map(f).filter((x): x is number => x !== null); return xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null; };
  const swellingChecks = checks.filter(c => answer(c, IDX.swelling) === 1);
  const reactions = p.reactions.filter(r => r.date >= cutoff && r.date <= on).sort((a, b) => b.date.localeCompare(a.date));
  const swellingReactions = reactions.filter(isSwellingReaction);
  const flares90 = p.flares.filter(f => f.date >= cutoff && f.date <= on).sort((a, b) => b.date.localeCompare(a.date));
- // Swelling from the check in, a logged reaction or a flare up all count, once per day (M6).
+ // Swelling from the check-in, a logged reaction or a flare up all count, once per day (M6).
  const swellingDates = new Set([...swellingChecks.map(c => c.date), ...swellingReactions.map(r => r.date), ...flares90.filter(f => f.symptoms.includes('Swelling')).map(f => f.date)]);
  const throatDates = new Set([...swellingChecks.filter(c => emergencySwelling(c.swelling)).map(c => c.date), ...swellingReactions.filter(r => emergencySwelling(r.sites ?? [])).map(r => r.date)]);
  const sites = new Map<string, number>(); for (const x of [...swellingChecks.map(c => c.swelling), ...swellingReactions.map(r => r.sites ?? [])]) for (const s of x) sites.set(s, (sites.get(s) ?? 0) + 1);
@@ -62,8 +62,8 @@ export function reportSummary(p: Profile, on = today()) {
   treatments: treatmentSummaries(p, cutoff, on),
  };
 }
-/** "N check ins in the last 90 days…", with "1 check in" for one. */
-export function checkInsLine(n: number) { return n === 1 ? '1 check in in the last 90 days. Each week adds up the daily hives (0 to 3) and itch (0 to 3) answers, 0 to 42. A week with missing days is marked partial.' : `${n} check ins in the last 90 days. Each week adds up the daily hives (0 to 3) and itch (0 to 3) answers, 0 to 42. A week with missing days is marked partial.`; }
+/** "N check-ins in the last 90 days…", with "1 check-in" for one. */
+export function checkInsLine(n: number) { return n === 1 ? '1 check-in in the last 90 days. Each week adds up the daily hives (0 to 3) and itch (0 to 3) answers, 0 to 42. A week with missing days is marked partial.' : `${n} check-ins in the last 90 days. Each week adds up the daily hives (0 to 3) and itch (0 to 3) answers, 0 to 42. A week with missing days is marked partial.`; }
 /** One reaction on one line: date, what happened, symptoms and where, cause, how long; app labels translated, the person's own words kept. */
 export function reactionText(x: { date: string; type: string; symptoms: string[]; sites: string[]; cause: string; detail: string; duration: string; note: string }, tr: (s: string) => string = s => s) {
  return [`${x.date}: ${tr(x.type)}`, x.symptoms.map(tr).join(', '), x.sites.length ? `${tr('Where: ')}${x.sites.map(tr).join(', ')}` : '', `${tr(x.cause)}${x.detail ? `: ${x.detail}` : ''}`, tr(x.duration), x.note].filter(Boolean).join(' · ');
@@ -88,7 +88,7 @@ export async function doctorReport(p: Profile) {
  line('Weekly hive scores (UAS7), last 12 weeks', 13); line(checkInsLine(r.checks.length));
  line(r.weeks.map(w => w.text).join('; ') || 'None recorded');
  line('Daily averages, last 90 days', 13); line(`Hive activity: ${one(r.activity)} of 6. Sleep disturbed by itch: ${one(r.sleep)} of 3. Antihistamine doses a day: ${one(r.antihistamine)}.`);
- line('Swelling (angioedema), last 90 days', 13); line(`${r.swellingDays} days with swelling in the last 90 days${r.swellingSiteCounts.length ? ` (${countsText(r.swellingSiteCounts, tr)})` : ''}. Throat or tongue: ${r.throatDays} days.`); line('Counts swelling from daily check ins, logged reactions and flare ups, once per day.', 8);
+ line('Swelling (angioedema), last 90 days', 13); line(`${r.swellingDays} days with swelling in the last 90 days${r.swellingSiteCounts.length ? ` (${countsText(r.swellingSiteCounts, tr)})` : ''}. Throat or tongue: ${r.throatDays} days.`); line('Counts swelling from daily check-ins, logged reactions and flare ups, once per day.', 8);
  line('Possible triggers ticked, last 90 days', 13); line(countsText(r.triggerCounts, tr) || 'None recorded');
  line('Monthly control checks, last 12 months', 13); line(r.controls.join('; ') || 'None recorded'); line('Four questions in our own words, each 0 to 4, higher means better controlled.', 8);
  line('Flare ups, last 12 months', 13); line(`${r.flareCount} logged flare ups in the last 12 months.`); if (r.flareRows.length) line(`Logged in the last 90 days: ${r.flareRows.map(f => `${f.date}: ${[list(f.items), f.note].filter(Boolean).join('; ') || tr('no details')}`).join('; ')}`);

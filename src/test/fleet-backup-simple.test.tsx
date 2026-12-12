@@ -14,10 +14,10 @@ const LINK = 'https://abc.supabase.co/auth/v1/verify?token=0123456789abcdef01234
 
 /** The app's own code email is not set up in these tests (the backend's own email is used), unless a test says so. */
 const noMailer = () => vi.fn(async () => new Response(JSON.stringify({ ok: false, kind: 'no-mailer', message: 'no mailer' }), { status: 503 }));
-const door = (name: 'sign-up' | 'sign-in' | 'forgot', email = 'a@b.c') => {
-  fireEvent.click(screen.getByTestId(`door-${name}`));
+/** The one account screen (Dec 12, Guava pattern): type the email, tap Continue. */
+const door = (_name?: 'sign-in', email = 'a@b.c') => {
   fireEvent.change(screen.getByRole('textbox', { name: 'Your email' }), { target: { value: email } });
-  fireEvent.click(screen.getByText('Email me a code'));
+  fireEvent.click(screen.getByText('Continue'));
 };
 
 describe('simplified account pattern (owner decision, Dec 12)', () => {
@@ -64,14 +64,12 @@ describe('simplified account pattern (owner decision, Dec 12)', () => {
     for (const col of Object.values(BACKUP_STRINGS)) for (const v of Object.values(col)) expect(v).not.toMatch(/back(ed|s)? up automatically|automatisch gesichert|respaldan automáticamente|sauvegardent automatiquement/i);
   });
 
-  it('setup ends with the ask: email first, Not now always; Not now leaves the small card on Home', async () => {
+  it('the account screen after the first check-in: email and Continue, Not now always, no paragraphs; Not now leaves the small card on Home', async () => {
     const done = vi.fn();
     const { container, unmount } = render(<KeepSafe app={base()} onDone={done} />);
-    expect(container.textContent).toContain('Right now your logs are saved on this device only.');
-    expect(container.textContent).toContain('Used AERDaily before? Sign in and your logs come back.');
-    expect(screen.getByText('Sign up')).toBeTruthy();
-    expect(screen.getByText('Sign in')).toBeTruthy();
-    expect(screen.getByText('Forgot password?')).toBeTruthy();
+    expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Continue', 'Not now']);
+    expect(container.querySelectorAll('p')).toHaveLength(0);
+    expect(container.textContent).not.toMatch(/Sign up|Forgot|password/i);
     expect(screen.queryByText('Continue with Google')).toBeNull();
     fireEvent.click(screen.getByText('Not now'));
     expect(done).toHaveBeenCalled();
@@ -90,7 +88,7 @@ describe('simplified account pattern (owner decision, Dec 12)', () => {
     const done = vi.fn();
     const verifyEmailCode = vi.fn(async () => { signedIn = true; });
     render(<KeepSafe app={base({ emailCode: true, linked: async () => signedIn, verifyEmailCode })} onDone={done} />);
-    door('sign-in');
+    door();
     fireEvent.change(await screen.findByLabelText('The code from the email'), { target: { value: '12 34 56' } });
     fireEvent.click(screen.getByText('Sign in with the code'));
     await waitFor(() => expect(verifyEmailCode).toHaveBeenCalledWith('a@b.c', '123456', 'restore'));
@@ -102,7 +100,7 @@ describe('simplified account pattern (owner decision, Dec 12)', () => {
     const heard = vi.fn(); window.addEventListener(SIGNED_IN_EVENT, heard);
     const verifyEmailLink = vi.fn(async () => { signedIn = true; });
     const { container } = render(<KeepSafe app={base({ linked: async () => signedIn, verifyEmailLink })} onDone={() => {}} />);
-    door('sign-up');
+    door();
     expect(await screen.findByText(/confirm your sign-up: that button signs you in too/)).toBeTruthy();
     expect(screen.queryByLabelText('The code from the email')).toBeNull();
     fireEvent.click(screen.getByText('Did the link open somewhere else? Paste it here'));
@@ -116,7 +114,7 @@ describe('simplified account pattern (owner decision, Dec 12)', () => {
   it('a pasted link with no token says so and changes nothing', async () => {
     const verifyEmailLink = vi.fn(async () => {});
     render(<KeepSafe app={base({ verifyEmailLink })} onDone={() => {}} />);
-    door('sign-in');
+    door();
     fireEvent.click(await screen.findByText('Did the link open somewhere else? Paste it here'));
     fireEvent.change(screen.getByLabelText('The link from the email'), { target: { value: 'https://aerdaily.com/' } });
     fireEvent.click(screen.getAllByRole('button', { name: 'Sign in' }).at(-1)!);

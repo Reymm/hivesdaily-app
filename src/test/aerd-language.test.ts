@@ -24,7 +24,7 @@ describe('Canadian French reading language', () => {
     expect(translate('Home', 'en-CA')).toBe('Home');
     expect(fr('Unlisted source 123')).toBe('Unlisted source 123');
   });
-  it('translates every piece of app content: check in, triggers, presets notes, myths, Eat and drink, treatments, Learn, news, daily lines, countries', () => {
+  it('translates every piece of app content: check-in, triggers, presets notes, myths, Eat and drink, treatments, Learn, news, daily lines, countries', () => {
     const all: string[] = [HEADLINE, DISCLAIMER, URGENT_LINE, UAS7_EXPLAINER, PRESET_NOTE, ...TRIGGERS, ...SWELLING_SITES, ...UAS7_BANDS.map(b => b.label), ...CONTROL_QUESTIONS.flatMap(q => [q.q, ...q.options]), ...CHECK_FIELDS.flatMap(f => [f.label, ...f.options, ...(f.help ? [f.help] : [])]), ...PRESETS.map(p => p.note),
       ...MYTHS.flatMap(m => [m[0], m[1], m[2], m[3]]), ...EAT_CARDS.flatMap(c => [c.title, ...c.body, ...(c.source ? [c.source.label] : [])]), ...Object.values(SOURCE_TITLES),
       ...Object.values(TREATMENT_INFO).flatMap(i => [i.brand, i.summary, ...(i.giving ? [i.giving] : []), ...(i.missed ? [i.missed] : []), ...i.warnings, ...(i.notes ?? []), i.source.label]),

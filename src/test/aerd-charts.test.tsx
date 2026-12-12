@@ -26,7 +26,7 @@ describe('honest chart labels', () => {
     p.moods = [{ id: 'm1', date: addDays(today(), -40), mood: 2, feelings: [], note: '' }, { id: 'm2', date: today(), mood: 4, feelings: [], note: '' }];
     open(<TrackPage />, p);
     expect(screen.getByRole('button', { name: 'Last 30 days' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('trend-window')).toHaveTextContent('Last 30 days by date · 0 check ins');
+    expect(screen.getByTestId('trend-window')).toHaveTextContent('Last 30 days by date · 0 check-ins');
     fireEvent.click(screen.getByRole('button', { name: 'Flare ups & mood' }));
     expect(screen.getByTestId('mood-window')).toHaveTextContent(`Last 30 entries · ${addDays(today(), -40)} to ${today()}`);
   });
@@ -39,7 +39,7 @@ describe('honest chart labels', () => {
     const p = blankProfile();
     open(<DoctorReportView profile={p} />, p);
     expect(screen.getByText(/^Weekly hive score.*, last 7 days$/)).toBeInTheDocument();
-    for (const label of ['Check ins, last 90 days', 'Swelling days, last 90 days', 'Weekly hive scores (UAS7), last 12 weeks', 'Monthly control checks, last 12 months', 'Flare ups, last 90 days']) expect(screen.getByText(label)).toBeInTheDocument();
+    for (const label of ['Check-ins, last 90 days', 'Swelling days, last 90 days', 'Weekly hive scores (UAS7), last 12 weeks', 'Monthly control checks, last 12 months', 'Flare ups, last 90 days']) expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.getAllByText(/^Avg .*, last 90 days$/).length).toBe(2);
   });
 });

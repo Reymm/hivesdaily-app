@@ -9,7 +9,7 @@ vi.mock('@/lib/aerd-reminders', async (importOriginal) => ({ ...(await importOri
 import { StoreBadges } from '@/components/aerd/store-badges';
 
 const links = { appStore: 'https://apps.apple.com/app/id1', googlePlay: 'https://play.google.com/store/apps/details?id=x' };
-const copy = { heading: 'Get the app', appleTop: 'Download on the', appleName: 'App Store', googleTop: 'Get it on', googleName: 'Google Play', comingSoon: 'Coming soon.' };
+const copy = { heading: 'Get the app', appleTop: 'Download on the', appleName: 'App Store', googleTop: 'Get it on', googleName: 'Google Play', comingSoon: 'Coming soon.', soonTop: 'Coming soon' };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('store badges', () => {
@@ -20,13 +20,16 @@ describe('store badges', () => {
     await flush();
     expect(container.innerHTML).toBe('');
   });
-  it('link to the real listings with Coming soon underneath while the app is in review', async () => {
+  it('while the app is in review: inactive, unlinked pills that say Coming soon, both the same (audit 12 Dec)', async () => {
     render(<StoreBadges variant="hero" links={links} live={{ appStore: false, googlePlay: false }} copy={copy} />);
     await waitFor(() => expect(screen.getByTestId('badges-coming-soon')).toBeTruthy());
-    expect(screen.getByTestId('badge-app-store').tagName).toBe('A');
-    expect(screen.getByTestId('badge-app-store').getAttribute('href')).toBe(links.appStore);
-    expect(screen.getByTestId('badge-google-play').getAttribute('href')).toBe(links.googlePlay);
-    expect(screen.getByTestId('badge-google-play').getAttribute('data-live')).toBe('false');
+    for (const id of ['badge-app-store', 'badge-google-play']) {
+      const badge = screen.getByTestId(id);
+      expect(badge.tagName).toBe('SPAN');
+      expect(badge.getAttribute('href')).toBeNull();
+      expect(badge.getAttribute('data-live')).toBe('false');
+      expect(badge.textContent).toContain('Coming soon');
+    }
   });
   it('light up and link to the listings once live', async () => {
     render(<StoreBadges variant="section" links={links} live={{ appStore: true, googlePlay: true }} copy={copy} />);

@@ -4,6 +4,8 @@
 // Owner decision, 4 December 2026 (~17:10): a badge links to the app's REAL store listing as soon as the address is
 // known, even before release (the listing opens by itself on release day). The "Coming soon" caption stays under the
 // pair until both stores are live. A badge with no address stays a plain, unlinked pill.
+// Audit of 12 December 2026: a store that is not live yet shows an inactive pill ("Coming soon" over the store name),
+// unlinked, so the pair is always symmetrical; both pills share one width.
 import { useEffect, useState, type ReactNode } from 'react';
 import { isNativeApp } from '@/lib/aerd-reminders';
 
@@ -17,6 +19,8 @@ export type StoreCopy = {
   googleTop: string;
   googleName: string;
   comingSoon: string;
+  /** Short line over the store name while that store is not live, e.g. "Coming soon". */
+  soonTop: string;
 };
 
 const APPLE =
@@ -35,7 +39,9 @@ export function useWebsiteOnly(): boolean {
   return web;
 }
 
-function Badge({ href, live, icon, top, name, testId }: { href: string; live: boolean; icon: string; top: string; name: string; testId: string }) {
+function Badge({ href: link, live, icon, top: liveTop, soonTop, name, testId }: { href: string; live: boolean; icon: string; top: string; soonTop: string; name: string; testId: string }) {
+  const href = live ? link : '';
+  const top = live ? liveTop : soonTop;
   const inner: ReactNode = <>
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" className="store-badge-logo"><path d={icon} /></svg>
     <span className="store-badge-text"><span className="store-badge-top">{top}</span><span className="store-badge-name">{name}</span></span>
@@ -52,10 +58,11 @@ export function StoreBadges({ links, live, copy, variant, lang }: { links: Store
   if (!web) return null;
   const soon = !(live.appStore && links.appStore) || !(live.googlePlay && links.googlePlay);
   const pair = <div className="store-badges" data-variant={variant}>
-    <Badge testId="badge-app-store" href={links.appStore} live={live.appStore} icon={APPLE} top={copy.appleTop} name={copy.appleName} />
-    <Badge testId="badge-google-play" href={links.googlePlay} live={live.googlePlay} icon={PLAY} top={copy.googleTop} name={copy.googleName} />
+    <Badge testId="badge-app-store" href={links.appStore} live={live.appStore} icon={APPLE} top={copy.appleTop} soonTop={copy.soonTop} name={copy.appleName} />
+    <Badge testId="badge-google-play" href={links.googlePlay} live={live.googlePlay} icon={PLAY} top={copy.googleTop} soonTop={copy.soonTop} name={copy.googleName} />
   </div>;
-  const note = soon ? <p className="store-badges-soon" data-testid="badges-coming-soon">{copy.comingSoon}</p> : null;
+  /* Each pill already says Coming soon (audit 12 Dec): the caption under the pair stays only as a screen reader line. */
+  const note = soon ? <p className="sr-only" data-testid="badges-coming-soon">{copy.comingSoon}</p> : null;
   if (variant === 'hero') return <div className="store-badges-hero" lang={lang} aria-label={copy.heading}>{pair}{note}</div>;
   return <section className="surface" lang={lang} aria-label={copy.heading}>
     <h2 className="text-lg font-semibold text-center">{copy.heading}</h2>

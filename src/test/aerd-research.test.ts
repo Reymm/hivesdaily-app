@@ -54,7 +54,7 @@ describe('HivesDaily Eat and drink (shrunk)', () => {
     expect(EAT_CARDS.map(c => c.title)).toEqual(['Alcohol and hives', 'Painkillers and hives', 'The low histamine diet, honestly', 'Keeping a simple food and symptom note']);
     for (const c of EAT_CARDS) expect(Object.values(SOURCES)).toContain(c.source?.url);
   });
-  it('never stamps a painkiller or food as safe, and points at the check in trigger chips', () => {
+  it('never stamps a painkiller or food as safe, and points at the check-in trigger chips', () => {
     const text = JSON.stringify(EAT_CARDS);
     expect(text).toMatch(/ask a pharmacist/i);
     expect(text).not.toMatch(/is safe|are safe|safe to take|recipe/i);

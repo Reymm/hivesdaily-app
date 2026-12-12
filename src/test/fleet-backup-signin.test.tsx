@@ -30,13 +30,12 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
     expect(src).not.toContain('shouldCreateUser: false');
     expect(src).toContain('backupOnForSignIn();');
   });
-  it('the words match a sign in by email: a link, and a code only if the email has one', async () => {
-    render(<HomeSafety app={base()} />);
-    const { container } = { container: document.body };
+  it('the words match a sign in by email: one Continue, no sign up / sign in choice, no password', async () => {
+    const { container } = render(<HomeSafety app={base()} />);
+    fireEvent.click(await screen.findByText('Sign in'));
     await screen.findByTestId('safety-ask');
-    fireEvent.click(screen.getByTestId('door-sign-in'));
-    expect(container.textContent).toContain('Sign in with your email. We email you a code. No password.');
-    expect(container.textContent).not.toMatch(/link and a code/);
+    expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Continue', 'Not now']);
+    expect(container.textContent).not.toMatch(/Sign up|Forgot|password/i);
   });
   it('second device, end to end on Home: email, then the code, the account\'s logs come in, Home stops asking', async () => {
     let signedIn = false;
@@ -47,9 +46,9 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
     const heard = vi.fn(); window.addEventListener(SIGNED_IN_EVENT, heard);
     globalThis.fetch = vi.fn(async () => new Response('{"ok":false,"kind":"no-mailer","message":"x"}', { status: 503 })) as unknown as typeof fetch;
     render(<HomeSafety app={app} />);
-    fireEvent.click(await screen.findByTestId('door-sign-in'));
+    fireEvent.click(await screen.findByText('Sign in'));
     fireEvent.change(await screen.findByRole('textbox', { name: 'Your email' }), { target: { value: 'a@b.c' } });
-    fireEvent.click(screen.getByText('Email me a code'));
+    fireEvent.click(screen.getByText('Continue'));
     expect(await screen.findByText('We sent a code to a@b.c. Type it here. You can also tap the link in the email.')).toBeTruthy();
     fireEvent.change(await screen.findByLabelText('The code from the email'), { target: { value: '123456' } });
     fireEvent.click(screen.getByText('Sign in with the code'));
@@ -75,8 +74,9 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
     await new Promise(r => setTimeout(r, 30));
     expect(read).not.toHaveBeenCalled();
   });
-  it('one ask at a time: the research card waits while the full sign in ask shows, and returns with the small card', async () => {
+  it('one ask at a time: the research card waits while the account screen is open on Home, and returns with the small strip', async () => {
     render(<><HomeSafety app={base()} /><OneAskAtATime><p>research ask</p></OneAskAtATime></>);
+    fireEvent.click(await screen.findByText('Sign in'));
     await screen.findByTestId('safety-ask');
     expect(screen.queryByText('research ask')).toBeNull();
     fireEvent.click(screen.getByText('Not now'));
@@ -84,8 +84,8 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
   });
   it('no ask says logs back up automatically before a sign in', async () => {
     const { container } = render(<HomeSafety app={base({ backupOn: false })} />);
-    await screen.findByTestId('safety-ask');
-    expect(container.textContent).toContain('Your logs are saved on this device only.');
+    await screen.findByTestId('safety-reminder');
+    expect(container.textContent).toContain('Your logs are only on this device.');
     expect(container.textContent).not.toMatch(/back(ed)? up automatically/i);
   });
 });

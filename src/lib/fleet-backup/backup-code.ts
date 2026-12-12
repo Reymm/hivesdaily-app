@@ -65,7 +65,7 @@ export function storedCode(s: Storage, app: string): number[] | null {
 }
 export function storeCode(s: Storage, app: string, code: readonly number[]) { s.setItem(codeKeys(app).code, JSON.stringify(code)); }
 export function markCodeSaved(s: Storage, app: string, at = new Date()) { s.setItem(codeKeys(app).savedAt, at.toISOString()); }
-/** For someone who never saw the setup ask (they set up before Dec 12): the sign in ask comes after the first check in. */
+/** For someone who never saw the setup ask (they set up before Dec 12): the sign in ask comes after the first check-in. */
 export const ASK_AFTER_DAYS = 1;
 /** After "Not now" the full ask waits this many days; the small card stays on Home meanwhile. */
 export const REASK_AFTER_DAYS = 7;
@@ -77,9 +77,9 @@ export function markNotNow(s: Storage, app: string, at = new Date()) { s.setItem
 /** Done means a sign in is linked. A saved backup code is a quiet extra in Settings, not a reason to stop asking. */
 export function safetyDone(_s: Storage, _app: string, linkedSignIn: boolean) { return linkedSignIn; }
 /**
- * Home, in order: nothing (signed in, or no check in yet and no answer to the setup ask), the full ask, or the small
+ * Home, in order: nothing (signed in, or no check-in yet and no answer to the setup ask), the full ask, or the small
  * card that stays until a sign in is linked. "Not now" (at setup, on Home or in Settings) shows the small card, and the
- * full ask comes back calmly a week later. Someone who never saw the setup ask (an update) gets it after a check in.
+ * full ask comes back calmly a week later. Someone who never saw the setup ask (an update) gets it after a check-in.
  */
 export function homeSafety(s: Storage, app: string, linkedSignIn: boolean, loggedDays: number, now = new Date()): 'none' | 'ask' | 'reminder' {
   if (safetyDone(s, app, linkedSignIn)) return 'none';

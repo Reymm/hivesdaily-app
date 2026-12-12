@@ -12,7 +12,7 @@ const noteSchema = z.object({id:z.string(),date:z.string(),text:z.string()});
 const cycleSchema = z.object({on:z.number().int().min(1).max(365),off:z.number().int().min(0).max(365),start:z.string()});
 const treatmentSchema=z.object({id:z.string(),name:z.string(),kind:z.string(),days:z.number().min(0).max(365),next:z.string(),dose:z.string(),reminder:z.boolean(),time:z.string().default('09:00'),times:z.array(z.string()).max(6).optional(),started:z.string().default(''),weekdays:z.array(z.number().int().min(0).max(6)).optional(),perDay:z.number().int().min(1).max(6).optional(),cycle:cycleSchema.optional(),notes:z.array(noteSchema).default([]),history:z.array(doseSchema)});
 /** values: 8 picked option indexes, see CHECK_FIELDS in aerd-data. swelling: where (only when values[2] is yes). taken: ids of treatments taken today. */
-/** skipped: indexes of questions left unanswered (their `values` entry is a 0 placeholder and never counts). Older check ins have none. */
+/** skipped: indexes of questions left unanswered (their `values` entry is a 0 placeholder and never counts). Older check-ins have none. */
 const checkSchema=z.object({id:z.string(),date:z.string(),values:z.array(z.number().int().min(0).max(10)).length(CHECK_VALUE_COUNT),skipped:z.array(z.number().int().min(0).max(CHECK_VALUE_COUNT-1)).optional(),swelling:z.array(z.string()).default([]),taken:z.array(z.string()).default([]),pills:z.record(z.string(),z.number().int().min(0).max(2)).default({}),triggers:z.array(z.string()),note:z.string()});
 /** Monthly control check: four answers, each 0 to 4, higher is better controlled. */
 const controlSchema=z.object({id:z.string(),date:z.string(),answers:z.array(z.number().int().min(0).max(4)).length(CONTROL_QUESTIONS.length)});
@@ -44,9 +44,9 @@ export function parseBackup(text:string) { return backupSchema.parse(JSON.parse(
 
 /** Daily hive activity: hives (0 to 3) plus itch (0 to 3), 0 to 6. */
 export function dailyActivity(values:number[]){return Math.min(3,values[IDX.hives]??0)+Math.min(3,values[IDX.itch]??0);}
-/** The answer to one check in question, or null when it was left unanswered. */
+/** The answer to one check-in question, or null when it was left unanswered. */
 export function answer(c:Pick<Check,'values'|'skipped'>,field:number):number|null{return c.skipped?.includes(field)?null:c.values[field]??null;}
-/** The daily hive activity of a check in, or null unless both hives and itch were answered. */
+/** The daily hive activity of a check-in, or null unless both hives and itch were answered. */
 export function activityOf(c:Pick<Check,'values'|'skipped'>):number|null{return answer(c,IDX.hives)===null||answer(c,IDX.itch)===null?null:dailyActivity(c.values);}
 export type Uas7={score:number;days:number;partial:boolean;band:string|null;from:string;to:string};
 /** The band for a complete weekly score, in plain words. */
@@ -105,5 +105,5 @@ export function deleteEntry(p:Profile,kind:EntryKind,entryId:string):Profile{
 }
 /** Corrects the date of one logged dose. */
 export function redateDose(p:Profile,doseId:string,date:string):Profile{return {...p,treatments:p.treatments.map(t=>({...t,history:t.history.map(h=>h.id===doseId?{...h,date}:h)}))};}
-/** Removes a treatment and its own logs and notes; check ins and other records are untouched. */
+/** Removes a treatment and its own logs and notes; check-ins and other records are untouched. */
 export function deleteTreatment(p:Profile,treatmentId:string):Profile{return {...p,treatments:p.treatments.filter(t=>t.id!==treatmentId)};}

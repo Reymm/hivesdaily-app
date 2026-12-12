@@ -26,7 +26,7 @@ describe('HivesDaily private profile rules', () => {
   });
 });
 
-describe('the daily check in (UAS7 diary)', () => {
+describe('the daily check-in (UAS7 diary)', () => {
   it('asks hives and itch on 0 to 3 in plain words with the counts', () => {
     expect(CHECK_FIELDS[IDX.hives]!.options).toHaveLength(4);
     expect(CHECK_FIELDS[IDX.hives]!.options.join(' ')).toMatch(/fewer than 20.*20 to 50.*more than 50/);

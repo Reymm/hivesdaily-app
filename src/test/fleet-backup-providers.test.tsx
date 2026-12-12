@@ -13,17 +13,25 @@ const texts = () => screen.getAllByRole('button').map(b => b.textContent);
 
 describe('Apple and Google only where they can finish; email leads everywhere', () => {
   beforeEach(() => localStorage.clear());
-  it('phone apps (none): no Apple or Google anywhere, and no words promising them', async () => {
+  it('phone apps (none): no Apple or Google anywhere, no "or", and no words promising them', async () => {
     const { container } = render(<><HomeSafety app={app([])} /><SignInSettings app={app([])} /></>);
-    await screen.findByTestId('safety-ask'); await screen.findByTestId('sign-in-settings');
+    await screen.findByTestId('sign-in-settings');
     expect(texts().join('|')).not.toMatch(/Apple|Google/);
-    expect(container.textContent).not.toMatch(/Apple|Google/);
+    expect(container.textContent).not.toMatch(/Apple|Google|\bor\b/);
   });
-  it('website (Google only): email first, then Google; Apple never', async () => {
-    render(<HomeSafety app={app(['google'])} />);
-    await screen.findByTestId('safety-ask');
-    expect(texts().slice(0, 3)).toEqual(['Sign up', 'Sign in', 'Continue with Google']);
+  it('website (Google only): Google first with its G, then "or", then email and Continue; Apple never', async () => {
+    const { container } = render(<SignInSettings app={app(['google'])} />);
+    await screen.findByTestId('sign-in-settings');
+    expect(texts()).toEqual(['Continue with Google', 'Continue']);
+    expect(screen.getByTestId('door-google').querySelector('svg path[fill="#4285F4"]')).toBeTruthy();
+    expect(container.querySelector('.account-or')?.textContent).toBe('or');
     expect(texts().join('|')).not.toMatch(/Apple/);
+  });
+  it('iOS (Apple and Google): Apple first with its logo, then Google, the Guava order', async () => {
+    render(<SignInSettings app={app(['apple', 'google'])} />);
+    await screen.findByTestId('sign-in-settings');
+    expect(texts()).toEqual(['Continue with Apple', 'Continue with Google', 'Continue']);
+    expect(screen.getByTestId('door-apple').querySelector('svg')).toBeTruthy();
   });
   it('Settings: the backup code is retired from the screens (one account system, Dec 12)', () => {
     const src = readFileSync('src/components/aerd/fleet-backup-app.tsx', 'utf8');

@@ -19,19 +19,14 @@ function mount(settings = false) {
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 describe('language choices (Canadian French)', () => {
-  it('offers French during Canada setup only and resets to English for another country', () => {
+  it('one Canada tap creates the profile in English, French stays a Settings choice', () => {
     mount();
     expect(screen.queryByRole('combobox', { name: 'Reading language' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Canada' }));
-    expect(screen.getByRole('combobox', { name: 'Reading language' })).toHaveValue('en-CA');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Reading language' }), { target: { value: 'fr-CA' } });
-    expect(screen.getByRole('combobox', { name: 'Langue de lecture' })).toHaveValue('fr-CA');
-    expect(document.documentElement.lang).toBe('fr-CA');
-    expect(screen.getByText('Ton compagnon quotidien pour l’urticaire chronique.')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Country' }), { target: { value: 'US' } });
-    expect(screen.queryByRole('combobox', { name: 'Langue de lecture' })).toBeNull();
-    expect(document.documentElement.lang).toBe('en-CA');
-    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    const saved = parseBackup(localStorage.getItem(STORAGE_KEY) ?? '').profiles[0];
+    expect(saved?.country).toBe('CA');
+    expect(saved?.readingLanguage ?? 'en-CA').toBe('en-CA');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Your daily check-in');
   });
   it('saves the Settings choice immediately and restores it after reopening without changing records', () => {
     const profile = { ...blankProfile(), country: 'CA' as const };

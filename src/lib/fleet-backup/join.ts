@@ -5,7 +5,7 @@
  * - A log is any object with a string `id` inside a list. Every log from both piles ends up in the
  *   result exactly once. Two copies with the same id and the same content become one.
  * - Same id but different content: the join stops and changes nothing (conflict).
- * - Lists named in `perDay` (one entry per date, like daily check ins): two different entries on
+ * - Lists named in `perDay` (one entry per date, like daily check-ins): two different entries on
  *   the same date are one entry if they match apart from the id; otherwise the join stops.
  * - A log that holds its own lists of logs (a treatment and its doses) is joined inside: its doses
  *   are joined the same way, and its settings come from this phone.

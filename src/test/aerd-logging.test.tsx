@@ -41,7 +41,7 @@ describe('schedule after a log', () => {
     const withControl = { ...p, controls: [{ id: 'c1', date: '2026-11-01', answers: [4, 4, 4, 4] }] } as typeof p;
     expect(deleteEntry(withControl, 'control', 'c1').controls).toEqual([]);
   });
-  it('does not log the same date twice (check in and dose form share logDose)', () => {
+  it('does not log the same date twice (check-in and dose form share logDose)', () => {
     const t = logDose(tr({ name: 'Once' }), '2026-11-30', 'a');
     expect(logDose(t, '2026-11-30', 'b').history).toHaveLength(1);
   });

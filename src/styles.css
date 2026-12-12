@@ -215,7 +215,7 @@ button { touch-action: manipulation; }
 .field { width:100%; min-height:46px; border:1px solid var(--input); border-radius:10px; padding:10px 12px; background:var(--card); color:var(--foreground); }
 .field:focus { outline:2px solid var(--ring); outline-offset:2px; }
 .range { width:100%; accent-color:var(--primary); height:24px; }
-.modal-body { min-width:0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:2px 14px 4px 2px; }
+.modal-body { min-width:0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:2px 12px 4px 12px; margin:0 -10px; scrollbar-gutter:stable both-edges; }
 /* Every app modal and sheet scrolls inside .modal-body (one shared dialog). No chunky permanent scrollbar:
    a thin quiet one on the web, none drawn by the page in the phone apps (the system's own fading indicator
    remains where the platform shows one). The 14px right padding keeps labels, slider ends and checkboxes
@@ -280,10 +280,9 @@ article h3, article p, section h2, .surface h2, .surface h3, .surface p, .modal-
  .checkin-panel p { max-width:225px; font-size:14px; }
  .checkin-art { right:2px; width:82px; opacity:.25; }
  .nav-inner { height:74px; }
- .modal-wide { padding:20px; top:calc(var(--dialog-viewport-top,0px) + 12px) !important; translate:-50% 0 !important; max-height:calc(var(--dialog-viewport-height,100dvh) - 24px); }
- .modal-body { scroll-padding:16px 0 96px; padding-bottom:12px; touch-action:pan-y; }
+ .modal-wide { padding:20px; top:calc(var(--dialog-viewport-top,0px) + var(--dialog-viewport-height,100dvh) / 2) !important; translate:-50% -50% !important; max-height:calc(var(--dialog-viewport-height,100dvh) - 24px); }
+ .modal-body { scroll-padding:16px 0 96px; padding-bottom:2px; touch-action:pan-y; }
  /* Keyboard room only where there is something to type in; a read-only card (wallet card) ends at its content. */
- .modal-body:has(input:not([type=checkbox]):not([type=radio]), textarea, select) { padding-bottom:96px; }
  .modal-body input, .modal-body textarea, .modal-body select { font-size:16px; }
  .recipe-grid { grid-template-columns:minmax(0,1fr); }
 }
@@ -336,8 +335,8 @@ a.tap { display:inline-flex; align-items:center; min-height:44px; }
 /* Fleet store badges (websites only): light cream pills in the familiar store layout, coloured from this app's
    own theme so the pair looks native to the site. Same block in every app; see store-badges.tsx. */
 .store-badges {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 196px));
   justify-content: center;
   gap: 10px;
 }
@@ -348,10 +347,13 @@ a.tap { display:inline-flex; align-items:center; min-height:44px; }
   .store-badge-name { font-size: 1rem; }
 }
 .store-badges[data-variant="hero"] {
-  justify-content: flex-start;
+  justify-content: start;
 }
 .store-badge {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   align-items: center;
   gap: 9px;
   min-height: 52px;
@@ -375,7 +377,10 @@ a.store-badge:focus-visible {
 }
 span.store-badge[data-live="false"] {
   cursor: default;
-  opacity: 0.86;
+  opacity: 0.62;
+  border-style: dashed;
+  box-shadow: none;
+  background: color-mix(in oklab, var(--primary) 4%, #fffdf8);
 }
 .store-badge-logo {
   flex: none;
@@ -412,3 +417,39 @@ span.store-badge[data-live="false"] {
 }
 
 /* Home About: Matt's family photo above the supporter section. */
+
+/* Country emergency numbers under the safety note (audit 12 Dec 2026): one quiet card, not raw headings. */
+.emergency-facts { margin-top: 12px; padding: 14px 16px; }
+.emergency-facts .eyebrow { margin: 0 0 6px; }
+.emergency-facts-list { display: grid; gap: 6px; margin: 0; }
+.emergency-facts-list > div { display: grid; grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 10px; font-size: 0.8125rem; line-height: 1.35; }
+.emergency-facts-list dt { font-weight: 700; }
+.emergency-facts-list dd { margin: 0; overflow-wrap: anywhere; color: var(--muted-foreground); }
+
+/* One account screen (owner redesign, 12 Dec 2026): toggle, Google and Apple, "or", email, one width for everything. */
+.account-panel, .account-choices { display: grid; gap: 14px; }
+.account-panel > h2, .account-panel > p { margin: 0; }
+.account-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--muted); }
+.account-tab { min-height: 44px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; color: var(--muted-foreground); background: transparent; transition: background 0.15s ease, color 0.15s ease; }
+.account-tab.is-on { background: var(--background); color: var(--foreground); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
+.account-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.account-providers { display: grid; gap: 10px; }
+.account-provider { width: 100%; min-height: 48px; justify-content: center; gap: 10px; font-weight: 600; }
+.account-apple { background: #000; color: #fff; border-color: #000; }
+.account-apple:hover { background: #1f1f1f; color: #fff; }
+.account-or { display: flex; align-items: center; gap: 12px; margin-top: 2px; font-size: 0.8125rem; color: var(--muted-foreground); }
+.account-or::before, .account-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.account-email { display: grid; gap: 10px; }
+.account-email .field, .account-send { width: 100%; min-height: 48px; }
+.account-email p { margin: 0; }
+
+/* First run (12 Dec 2026): one line, then one tap on the country. */
+.quick-start { display: grid; gap: 12px; }
+.quick-start-line { margin: 0; font-size: 0.9375rem; font-weight: 600; }
+.quick-countries { display: grid; gap: 8px; }
+.quick-countries > button { width: 100%; justify-content: center; }
+
+/* Home sign-in strip (audit 12 Dec): one compact row, so today's check-in stays above the fold on a phone. */
+.account-strip { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.account-strip p { flex: 1; min-width: 0; margin: 0; font-size: 0.8125rem; line-height: 1.3; color: var(--muted-foreground); }
+.account-strip button { flex: none; }
