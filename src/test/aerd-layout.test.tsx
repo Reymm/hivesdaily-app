@@ -36,7 +36,7 @@ describe('layout', () => {
     const grid = screen.getByTestId('country-grid');
     expect(grid.className).toContain('grid-cols-2');
     const cards = within(grid).getAllByRole('button');
-    expect(cards.map(c => c.textContent?.replace(/\p{Regional_Indicator}/gu, ''))).toEqual([...COUNTRIES.map(c => c.name), 'Other country']);
+    expect(cards.map(c => c.textContent?.replace(/\p{Regional_Indicator}|🌐/gu, ''))).toEqual([...COUNTRIES.map(c => c.name).sort((a, b) => a.localeCompare(b)), 'Other country']);
     fireEvent.click(within(grid).getByRole('button', { name: 'Other country' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Your daily check-in');
   });

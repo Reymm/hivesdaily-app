@@ -453,3 +453,6 @@ span.store-badge[data-live="false"] {
 .account-strip { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
 .account-strip p { flex: 1; min-width: 0; margin: 0; font-size: 0.8125rem; line-height: 1.3; color: var(--muted-foreground); }
 .account-strip button { flex: none; }
+
+/* Save check-in stays in view at the bottom of the dialog. */
+.modal-body .checkin-save { position:sticky; bottom:4px; z-index:2; box-shadow:0 -10px 16px 4px var(--card, #fff); }

@@ -1,18 +1,15 @@
 import { COUNTRIES, type CountryPick, type CountryPreference } from '@/lib/aerd-countries';
-import { Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useReadingLanguage } from './reading-language';
 
 /** First open: a two column grid of flag cards that fits one screen, plus a neutral Other country card. */
 export function CountryPicker({ onChange }: { onChange: (country: CountryPick) => void }) {
   const { text } = useReadingLanguage();
-  return <div className="grid grid-cols-2 gap-2" role="group" aria-label="Choose your country" data-testid="country-grid">
-    {COUNTRIES.map(country => <Button key={country.code} variant="outline" className="h-auto min-h-20 flex-col gap-1 whitespace-normal p-3 text-center leading-tight" onClick={() => onChange(country.code)}>
-      <span aria-hidden="true" className="text-3xl leading-none">{country.flag}</span><span className="text-sm font-bold">{text(country.name)}</span>
+  const list = [...[...COUNTRIES].sort((a, b) => String(text(a.name)).localeCompare(String(text(b.name)))).map(c => ({ code: c.code as CountryPick, flag: c.flag, name: c.name })), { code: 'other' as CountryPick, flag: '🌐', name: 'Other country' }];
+  return <div className="country-grid grid grid-cols-2 gap-2" role="group" aria-label="Choose your country" data-testid="country-grid">
+    {list.map((country, i) => <Button key={country.code} variant="outline" data-testid={`country-${country.code}`} className={`h-auto min-h-[4.5rem] flex-col justify-center gap-1 whitespace-normal px-2 py-2 text-center text-sm leading-tight${i === list.length - 1 && list.length % 2 ? ' col-span-2' : ''}`} onClick={() => onChange(country.code)}>
+      <span aria-hidden="true" className="text-3xl leading-none">{country.flag}</span><span>{text(country.name)}</span>
     </Button>)}
-    <Button variant="outline" className="col-span-2 h-auto min-h-14 gap-3 whitespace-normal p-3 text-center leading-tight" onClick={() => onChange('other')}>
-      <Globe aria-hidden="true" /><span className="text-sm font-bold">{text('Other country')}</span>
-    </Button>
   </div>;
 }
 export function CountryChoice({ value, onChange }: { value: CountryPreference; onChange: (country: CountryPick) => void }) {

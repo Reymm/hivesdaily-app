@@ -64,9 +64,9 @@ describe('language choices (Canadian French)', () => {
     expect(saved?.readingLanguage).toBe('fr-CA');
     expect(screen.getByRole('combobox', { name: 'Langue de lecture' })).toHaveValue('fr-CA');
   });
-  it('the first open country picker lists exactly the six countries, then a neutral Other country card', () => {
+  it('the first open country picker lists exactly the six countries A to Z, then a neutral Other country card', () => {
     mount();
     const group = screen.getByRole('group', { name: 'Choose your country' });
-    expect([...group.querySelectorAll('button')].map(b => b.querySelector('span:last-child')?.textContent)).toEqual(['United States', 'Canada', 'United Kingdom', 'Ireland', 'Australia', 'New Zealand', 'Other country']);
+    expect([...group.querySelectorAll('button')].map(b => b.querySelector('span:last-child')?.textContent)).toEqual(['Australia', 'Canada', 'Ireland', 'New Zealand', 'United Kingdom', 'United States', 'Other country']);
   });
 });
