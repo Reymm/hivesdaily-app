@@ -64,6 +64,8 @@ jobs:
 
       - name: Sync web app into Android project
         run: npx cap sync android
+      - name: Register the sign-in return address (com.hivesdaily.app://auth-callback)
+        run: python3 scripts/add-auth-callback.py com.hivesdaily.app
       - name: Check the app icon is the approved mark
         run: node scripts/check-app-icon.mjs
 

@@ -89,6 +89,18 @@ const EN = {
   storePrivate: 'Private by default.',
   noteLocal: 'Your logs are saved on this device only until you sign in. Sign in above to keep them safe on any device.',
   noteCode: 'Your logs are backed up with your backup code. Sign in above to keep them safe on any device without the code.',
+  signUp: "Sign up",
+  signIn: "Sign in",
+  forgot: "Forgot password?",
+  signUpHelp: "Create your account with your email. We email you a code. No password.",
+  signInHelp: "Sign in with your email. We email you a code. No password.",
+  forgotHelp: "There is no password to forget. Type your email and we send you a code to sign in.",
+  sendCode: "Email me a code",
+  byGoogle: "Continue with Google",
+  byApple: "Continue with Apple",
+  signOut: "Sign out",
+  signedInAs: "Signed in as {email}.",
+  oauthFailed: "That sign in did not finish. Try again, or use your email.",
 };
 const FR: BackupStrings = {
   /* When Apple and Google cannot finish here (phone apps, sites without the sign in service), only email and the code are offered. */
@@ -175,6 +187,18 @@ const FR: BackupStrings = {
   storePrivate: 'Privé par défaut.',
   noteLocal: 'Tes notes sont enregistrées sur cet appareil seulement tant que tu ne te connectes pas. Connecte-toi plus haut pour les garder en sécurité sur tous tes appareils.',
   noteCode: 'Tes notes sont sauvegardées avec ton code de sauvegarde. Connecte-toi plus haut pour les garder en sécurité sur tous tes appareils, sans le code.',
+  signUp: "Créer un compte",
+  signIn: "Me connecter",
+  forgot: "Mot de passe oublié?",
+  signUpHelp: "Crée ton compte avec ton courriel. Nous t’envoyons un code. Aucun mot de passe.",
+  signInHelp: "Connecte-toi avec ton courriel. Nous t’envoyons un code. Aucun mot de passe.",
+  forgotHelp: "Il n’y a pas de mot de passe à oublier. Écris ton courriel et nous t’envoyons un code pour te connecter.",
+  sendCode: "M’envoyer un code",
+  byGoogle: "Continuer avec Google",
+  byApple: "Continuer avec Apple",
+  signOut: "Me déconnecter",
+  signedInAs: "Connecté avec {email}.",
+  oauthFailed: "La connexion n’a pas abouti. Réessaie, ou utilise ton courriel.",
 };
 const DE: BackupStrings = {
   /* When Apple and Google cannot finish here (phone apps, sites without the sign in service), only email and the code are offered. */
@@ -261,6 +285,18 @@ const DE: BackupStrings = {
   storePrivate: 'Standardmäßig privat.',
   noteLocal: 'Deine Einträge sind nur auf diesem Gerät gespeichert, bis du dich anmeldest. Melde dich oben an, um sie auf jedem Gerät zu schützen.',
   noteCode: 'Deine Einträge sind mit deinem Sicherungscode gesichert. Melde dich oben an, um sie ohne den Code auf jedem Gerät zu schützen.',
+  signUp: "Registrieren",
+  signIn: "Anmelden",
+  forgot: "Passwort vergessen?",
+  signUpHelp: "Erstelle dein Konto mit deiner E-Mail. Wir schicken dir einen Code. Kein Passwort.",
+  signInHelp: "Melde dich mit deiner E-Mail an. Wir schicken dir einen Code. Kein Passwort.",
+  forgotHelp: "Es gibt kein Passwort zum Vergessen. Gib deine E-Mail ein, und wir schicken dir einen Code zum Anmelden.",
+  sendCode: "Code per E-Mail schicken",
+  byGoogle: "Weiter mit Google",
+  byApple: "Weiter mit Apple",
+  signOut: "Abmelden",
+  signedInAs: "Angemeldet als {email}.",
+  oauthFailed: "Die Anmeldung wurde nicht abgeschlossen. Versuche es noch einmal oder nutze deine E-Mail.",
 };
 const ES: BackupStrings = {
   /* When Apple and Google cannot finish here (phone apps, sites without the sign in service), only email and the code are offered. */
@@ -347,6 +383,18 @@ const ES: BackupStrings = {
   storePrivate: 'Privado por defecto.',
   noteLocal: 'Tus registros se guardan solo en este dispositivo hasta que entres. Entra arriba para protegerlos en cualquier dispositivo.',
   noteCode: 'Tus registros están respaldados con tu código de copia. Entra arriba para protegerlos en cualquier dispositivo sin el código.',
+  signUp: "Crear cuenta",
+  signIn: "Entrar",
+  forgot: "¿Olvidaste tu contraseña?",
+  signUpHelp: "Crea tu cuenta con tu correo. Te enviamos un código. Sin contraseña.",
+  signInHelp: "Entra con tu correo. Te enviamos un código. Sin contraseña.",
+  forgotHelp: "No hay contraseña que olvidar. Escribe tu correo y te enviamos un código para entrar.",
+  sendCode: "Enviarme un código",
+  byGoogle: "Continuar con Google",
+  byApple: "Continuar con Apple",
+  signOut: "Cerrar sesión",
+  signedInAs: "Sesión iniciada con {email}.",
+  oauthFailed: "No se pudo terminar de entrar. Inténtalo de nuevo o usa tu correo.",
 };
 /** France French, vous (N-ERD Daily's French screens use vous). */
 const FR_VOUS: BackupStrings = {
@@ -434,6 +482,18 @@ const FR_VOUS: BackupStrings = {
   storePrivate: 'Privé par défaut.',
   noteLocal: 'Vos suivis sont enregistrés sur cet appareil uniquement tant que vous ne vous connectez pas. Connectez-vous plus haut pour les garder en sécurité sur tous vos appareils.',
   noteCode: 'Vos suivis sont sauvegardés avec votre code de sauvegarde. Connectez-vous plus haut pour les garder en sécurité sur tous vos appareils, sans le code.',
+  signUp: "Créer un compte",
+  signIn: "Me connecter",
+  forgot: "Mot de passe oublié ?",
+  signUpHelp: "Créez votre compte avec votre e-mail. Nous vous envoyons un code. Aucun mot de passe.",
+  signInHelp: "Connectez-vous avec votre e-mail. Nous vous envoyons un code. Aucun mot de passe.",
+  forgotHelp: "Il n’y a pas de mot de passe à oublier. Saisissez votre e-mail et nous vous envoyons un code pour vous connecter.",
+  sendCode: "M’envoyer un code",
+  byGoogle: "Continuer avec Google",
+  byApple: "Continuer avec Apple",
+  signOut: "Me déconnecter",
+  signedInAs: "Connecté avec {email}.",
+  oauthFailed: "La connexion n’a pas abouti. Réessayez, ou utilisez votre e-mail.",
 };
 export const BACKUP_STRINGS = { en: EN, fr: FR, 'fr-vous': FR_VOUS, de: DE, es: ES } as const;
 export function backupText(lang: keyof typeof BACKUP_STRINGS, key: keyof BackupStrings, vars: Record<string, string | number> = {}) {

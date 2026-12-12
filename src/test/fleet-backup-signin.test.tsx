@@ -34,7 +34,8 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
     render(<HomeSafety app={base()} />);
     const { container } = { container: document.body };
     await screen.findByTestId('safety-ask');
-    expect(container.textContent).toContain('No password. We email you a link to sign in.');
+    fireEvent.click(screen.getByTestId('door-sign-in'));
+    expect(container.textContent).toContain('Sign in with your email. We email you a code. No password.');
     expect(container.textContent).not.toMatch(/link and a code/);
   });
   it('second device, end to end on Home: email, then the code, the account\'s logs come in, Home stops asking', async () => {
@@ -44,9 +45,11 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
     const verifyEmailCode = vi.fn(async () => { signedIn = true; });
     const app = base({ emailCode: true, linked: async () => signedIn, verifyEmailCode, readOwnBackup: async () => theirs, save: s => { saved.push(s); }, push: async s => { pushed.push(s); } });
     const heard = vi.fn(); window.addEventListener(SIGNED_IN_EVENT, heard);
+    globalThis.fetch = vi.fn(async () => new Response('{"ok":false,"kind":"no-mailer","message":"x"}', { status: 503 })) as unknown as typeof fetch;
     render(<HomeSafety app={app} />);
+    fireEvent.click(await screen.findByTestId('door-sign-in'));
     fireEvent.change(await screen.findByRole('textbox', { name: 'Your email' }), { target: { value: 'a@b.c' } });
-    fireEvent.click(screen.getByText('Sign in with email'));
+    fireEvent.click(screen.getByText('Email me a code'));
     expect(await screen.findByText('We sent a code to a@b.c. Type it here. You can also tap the link in the email.')).toBeTruthy();
     fireEvent.change(await screen.findByLabelText('The code from the email'), { target: { value: '123456' } });
     fireEvent.click(screen.getByText('Sign in with the code'));

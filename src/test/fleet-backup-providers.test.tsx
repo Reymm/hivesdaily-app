@@ -22,15 +22,13 @@ describe('Apple and Google only where they can finish; email leads everywhere', 
   it('website (Google only): email first, then Google; Apple never', async () => {
     render(<HomeSafety app={app(['google'])} />);
     await screen.findByTestId('safety-ask');
-    expect(texts().slice(0, 2)).toEqual(['Sign in with email', 'Sign in with Google']);
+    expect(texts().slice(0, 3)).toEqual(['Sign up', 'Sign in', 'Continue with Google']);
     expect(texts().join('|')).not.toMatch(/Apple/);
   });
-  it('Settings: no Join screen, and the backup code is folded away as an extra', async () => {
-    const { container } = render(<BackupCodeExtra app={app([])} />);
-    expect(screen.getByTestId('backup-code-extra').tagName).toBe('DETAILS');
-    expect(container.textContent).toContain('Backup code (optional)');
-    expect(screen.queryByTestId('join-logs')).toBeNull();
-    expect(container.textContent).not.toMatch(/another device|Join/);
+  it('Settings: the backup code is retired from the screens (one account system, Dec 12)', () => {
+    const src = readFileSync('src/components/aerd/fleet-backup-app.tsx', 'utf8');
+    expect(src).not.toContain('<BackupCodeExtra');
+    expect(src).toContain('<SignInSettings app={app} /><MergeProfilesAsk app={app} />');
   });
   it('every language has the new sign in wording, with no Apple or Google in it and no "never sold"', () => {
     for (const col of Object.values(BACKUP_STRINGS)) for (const k of ['signAskBody', 'signCardBody', 'signEmail', 'signEmailHelp', 'signOpen', 'signReturning', 'signDone', 'codeExtraTitle', 'codeExtraBody'] as const) {
@@ -40,7 +38,8 @@ describe('Apple and Google only where they can finish; email leads everywhere', 
   it('this app offers neither Apple nor Google (no sign in service on its website or in its apps)', () => {
     const src = readFileSync('src/components/aerd/fleet-backup-app.tsx', 'utf8');
     // None on this website; in the phone apps only native sign in with this app's own credentials, empty until they exist.
-    expect(src).toContain('    providers: native === true ? NATIVE_SIGN_IN : [],');
-    expect(src).toContain("const NATIVE_SIGN_IN: ('apple' | 'google')[] = [];");
+    // Google and Apple stay off on each surface until this app's own keys are set up there: never a dead button.
+    expect(src).toContain("const OAUTH: OAuthSetup = { web: [], android: [], ios: [] };");
+    expect(src).toContain('providers: providersFor(OAUTH, surface),');
   });
 });

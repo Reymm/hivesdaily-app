@@ -17,12 +17,17 @@ export const Route = createFileRoute('/api/public/backup-code')({
     POST: async ({ request }) => {
       const headers = cors(request.headers.get('origin'));
       const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers });
+      const raw = await request.text();
+      const body = (() => { try { return JSON.parse(raw) as { action?: string; code?: string; email?: unknown; lang?: unknown }; } catch { return {} as { action?: string; code?: string }; } })();
+      // Sign up, Sign in, Forgot password (no token yet) and the welcome email: the fleet's own sign-in email.
+      const { emailAction } = await import('@/lib/email-code.server');
+      const mail = await emailAction(body, request.headers.get('authorization'));
+      if (mail) return reply(mail.status, mail.body);
       const { userFromBearer } = await import('@/lib/account-delete.server');
       // A missing server setting (for example the service role key) must answer with JSON, never an error page.
       const userId = await userFromBearer(request.headers.get('authorization')).catch((e: unknown) => { console.error('auth check', e); return undefined; });
       if (userId === undefined) return new Response(JSON.stringify({ ok: false, kind: 'server', message: 'This service is not available on this website yet. Your logs on this device are safe.' }), { status: 503, headers });
       if (!userId) return reply(401, { ok: false, kind: 'server', message: 'Not signed in.' });
-      const body = await request.json().catch(() => ({})) as { action?: string; code?: string };
       const { BackupCodeError, claimCode, enterCode, peekCode, setCode } = await import('@/lib/fleet-backup/server');
       const { hivesAdmin } = await import('@/lib/backup-code.server');
       try {

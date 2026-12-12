@@ -18,14 +18,13 @@ describe('Home sign in (owner decision Dec 11: sign in early, never block)', () 
     expect(screen.queryByTestId('safety-ask')).toBeNull();
     expect(storedCode(localStorage, 'h')).toBeNull();
     fireEvent.click(line);
-    expect(await screen.findByRole('textbox', { name: 'Your email' })).toBeTruthy();
+    expect(await screen.findByTestId('door-sign-in')).toBeTruthy();
   });
   it('right after the first check in: the ask, email first, honest about what happens without it, no code on Home', async () => {
     const { container } = render(<HomeSafety app={app(1)} />);
     await screen.findByTestId('safety-ask');
     expect(container.textContent).toContain('Your logs are saved on this device only.');
-    expect(screen.getByRole('textbox', { name: 'Your email' })).toBeTruthy();
-    expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Sign in with email', 'Not now']);
+    expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Sign up', 'Sign in', 'Forgot password?', 'Not now']);
     expect(container.textContent).not.toMatch(/backup code/i);
     expect(storedCode(localStorage, 'h')).toBeNull();
   });

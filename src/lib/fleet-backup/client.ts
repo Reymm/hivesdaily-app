@@ -50,3 +50,24 @@ export function parseEmailLink(pasted: string): { tokenHash: string; type: Email
 }
 /** A typed email code: digits only (Supabase sends 6 by default; projects can choose up to 10). */
 export function emailCodeOf(typed: string): string | null { const d = typed.replace(/[\s-]/g, ''); return /^\d{4,10}$/.test(d) ? d : null; }
+
+/** The fleet's own sign-in email (email-code.ts on the server), through the same account route as the backup code. */
+export type EmailCodeAnswer = { ok: true; sent?: boolean } | { ok: false; kind: 'bad-email' | 'too-many' | 'no-mailer' | 'server' | 'offline'; message: string };
+export async function emailCodeCall(origin: string, body: { action: 'email-code'; email: string; mode: 'signup' | 'signin' | 'reset'; lang: string } | { action: 'welcome'; lang: string }, token?: string | null, fetcher: typeof fetch = fetch): Promise<EmailCodeAnswer> {
+  try {
+    const headers: Record<string, string> = { 'content-type': 'application/json' };
+    if (token) headers['authorization'] = `Bearer ${token}`;
+    const res = await fetcher(`${origin.replace(/\/$/, '')}${BACKUP_CODE_ROUTE}`, { method: 'POST', headers, body: JSON.stringify(body) });
+    const answer = await res.json().catch(() => ({})) as EmailCodeAnswer;
+    if (answer && typeof answer === 'object' && 'ok' in answer) return answer;
+    return { ok: false, kind: 'no-mailer', message: 'no answer' };
+  } catch { return { ok: false, kind: 'offline', message: 'No connection. Try again when you are online.' }; }
+}
+
+/** Tokens handed back by an Apple or Google sign in that finished in the system browser (implicit flow: in the #hash). */
+export function oauthTokensOf(url: string): { access_token: string; refresh_token: string } | null {
+  const i = url.indexOf('#'); if (i < 0) return null;
+  const p = new URLSearchParams(url.slice(i + 1));
+  const a = p.get('access_token'), r = p.get('refresh_token');
+  return a && r ? { access_token: a, refresh_token: r } : null;
+}
