@@ -9,7 +9,7 @@
 export const SITE = 'https://hivesdaily.com';
 export const HUB_APP_URL = 'https://helpinggroups.com/apps/hivesdaily';
 export const APP_DESC = "Private daily hives and itch check ins, your weekly hive score, and treatment reminders for people living with chronic hives.";
-export const NOSCRIPT = { text: "{app} runs in your browser and needs JavaScript turned on.", support: "Support", privacy: "Privacy policy" };
+export const NOSCRIPT = { text: "HivesDaily runs in your browser and needs JavaScript turned on.", support: "Support", privacy: "Privacy policy" };
 
 /** title, description, og and twitter text and the canonical link for one public page. */
 export function pageHead(path: string, title: string, description: string, extra: Record<string, unknown>[] = []) {
