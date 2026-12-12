@@ -29,9 +29,13 @@ export type FleetBackupApp<S> = {
   join: JoinOptions;
   /** Sign ins that can finish on this device; default both. Apple and Google need the hosting's sign in service, which the phone apps and some sites do not have, so those leave them out. */
   providers?: ('apple' | 'google')[];
-  /** The app's own sign in. 'link' keeps this phone's account (email is added to it); 'restore' signs in to the
-   *  account that has the logs. Apple and Google always sign in to that account, and the phone's logs are then
-   *  joined into it (finishSignIn), so linking never loses anything. */
+  /** Whether automatic backup is on on this device (off only after Delete my account). Signing in turns it back on. */
+  backupOn?: boolean;
+  /** The app's own sign in. Email ('restore') is a real sign in by email (link, and a code where the email carries
+   *  one), creating the account if the email is new; Apple and Google sign in the same way. The device's logs are then
+   *  joined into that account (finishSignIn), so nothing is lost. Signing in also turns automatic backup on.
+   *  'link' (adding an email to the automatic account) is no longer used by the screens: it sends an email change
+   *  confirmation, not a sign in. */
   signIn: (how: 'email' | 'apple' | 'google', purpose: 'link' | 'restore', email?: string) => Promise<void>;
   /** The signed-in account's own backup, read after a sign in. */
   readOwnBackup: () => Promise<unknown | null>;
@@ -50,6 +54,10 @@ export const mergeOfferKey = (key: string) => `${key}-merge-offer`;
 const MERGE_EVENT = 'fleet-merge-offer';
 /** Fired after a sign in finishes here, so Home and Settings stop asking at once. */
 export const SIGNED_IN_EVENT = 'fleet-signed-in';
+/** Home tells other cards whether the full sign in ask is showing, so only one ask shows at a time. */
+const ASK_EVENT = 'fleet-sign-in-ask';
+let askShowing: boolean | null = null;
+function reportAsk(showing: boolean) { askShowing = showing; window.dispatchEvent(new Event(ASK_EVENT)); }
 const profileIds = (store: unknown): string[] => { const p = (store as { profiles?: { id?: unknown }[] } | null)?.profiles; return Array.isArray(p) ? p.map(x => String(x?.id)) : []; };
 /** After a join: if this phone had one profile and the join left two with no name, ask (never merge on our own). */
 function offerMerge(app: FleetBackupApp<unknown>, before: unknown, after: unknown) {
@@ -151,7 +159,10 @@ export function HomeSafety({ app }: { app: FleetBackupApp<unknown> }) {
   const [, redraw] = useState(0);
   const [open, setOpen] = useState(false);
   const state = linked === null || linked ? 'none' : homeSafety(localStorage, app.key, false, app.loggedDays);
+  const full = linked === false && (state === 'ask' || (state === 'reminder' && open) || (state === 'none' && open));
   useEffect(() => { if (state === 'ask') markAskShown(localStorage, app.key); }, [state, app.key]);
+  useEffect(() => { if (linked !== null) reportAsk(full); }, [linked, full]);
+  useEffect(() => () => { askShowing = null; window.dispatchEvent(new Event(ASK_EVENT)); }, []);
   if (linked === null || linked) return null;
   if (state === 'none') return open
     ? <section className="surface mt-3" data-testid="safety-returning"><SignInChoices app={app} emailOpen /></section>
@@ -162,7 +173,7 @@ export function HomeSafety({ app }: { app: FleetBackupApp<unknown> }) {
   </section>;
   return <section className="surface mt-3" data-testid="safety-ask">
     <h2 className="text-xl">{t(app, 'reminderTitle')}</h2>
-    <p className="text-sm mt-3">{t(app, 'signAskBody')}</p>
+    <p className="text-sm mt-3">{t(app, app.backupOn === false ? 'signAskBodyOff' : 'signAskBody')}</p>
     <SignInChoices app={app} emailOpen />
     <button type="button" className="block text-sm text-muted-foreground mt-3 min-h-11" onClick={() => { markNotNow(localStorage, app.key); setOpen(false); redraw(n => n + 1); }}>{t(app, 'askNotNow')}</button>
   </section>;
@@ -174,9 +185,21 @@ export function SignInSettings({ app }: { app: FleetBackupApp<unknown> }) {
   if (linked !== false) return null;
   return <section className="surface" data-testid="sign-in-settings">
     <h2 className="text-xl">{t(app, 'reminderTitle')}</h2>
-    <p className="text-sm mt-3">{t(app, 'signAskBody')}</p>
+    <p className="text-sm mt-3">{t(app, app.backupOn === false ? 'signAskBodyOff' : 'signAskBody')}</p>
     <SignInChoices app={app} />
   </section>;
+}
+
+/** Wrap another Home ask (research) in this: it waits while the full sign in ask is showing, so two asks with two
+ *  "Not now" buttons never sit together. If Home has no sign in card it shows after a moment. */
+export function OneAskAtATime({ children }: { children: React.ReactNode }) {
+  const [showing, setShowing] = useState<boolean | null>(askShowing);
+  useEffect(() => {
+    const on = () => setShowing(askShowing); on(); window.addEventListener(ASK_EVENT, on);
+    const fallback = setTimeout(() => setShowing(v => v ?? false), 2000);
+    return () => { window.removeEventListener(ASK_EVENT, on); clearTimeout(fallback); };
+  }, []);
+  return showing === false ? <>{children}</> : null;
 }
 
 /** Settings, folded away: the backup code, and typing one in. A quiet extra; email sign in is the front door. */
@@ -303,14 +326,12 @@ export function emailTaken(e: unknown): boolean {
 }
 
 /**
- * One email front door. First it adds the email to this device's account (nothing moves). If the email already has
- * an account, because it signed in on another device, it signs in to that account instead, and this device's logs
- * are joined into it when the sign in finishes (finishSignIn): the same logs are not doubled, and a day logged two
- * different ways joins nothing and says which days. Returns which way it went, for the code in the email.
+ * One email front door (fixed 12 Dec after the live test): every email is a real sign in by email, never an email
+ * change on the automatic account (that sent "Confirm your email change" and never signed anyone in). A new email
+ * creates its account; a known one opens it. Either way this device's logs are joined into the account when the sign
+ * in finishes (finishSignIn): the same logs are not doubled, and a day logged two different ways joins nothing.
  */
-export async function sendEmailSignIn(app: FleetBackupApp<unknown>, email: string): Promise<'link' | 'restore'> {
-  try { await app.signIn('email', 'link', email); return 'link'; }
-  catch (e) { if (!emailTaken(e)) throw e; }
+export async function sendEmailSignIn(app: FleetBackupApp<unknown>, email: string): Promise<'restore'> {
   if (!(await app.linked().catch(() => true))) await ensureBackupCode(app).catch(() => null);
   localStorage.setItem(pendingSignInKey(app.key), '1');
   try { await app.signIn('email', 'restore', email); return 'restore'; }
@@ -321,7 +342,8 @@ function EmailButton({ app, label, purpose, startOpen = false }: { app: FleetBac
   const [open, setOpen] = useState(startOpen);
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState('');
-  const [way, setWay] = useState<'link' | 'restore'>('link');
+  const [way, setWay] = useState<'link' | 'restore'>('restore');
+  const [codeOpen, setCodeOpen] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const id = `${app.key}-${purpose ?? 'sign-in'}`;
@@ -333,16 +355,17 @@ function EmailButton({ app, label, purpose, startOpen = false }: { app: FleetBac
       setSentTo(''); setCode('');
       const r = await finishSignIn(app);
       if (r && !r.ok) toast.error(r.message);
-      else if (r) toast.success(r.mode === 'restored' ? t(app, 'restoreDone') : t(app, 'joinDone', { added: r.added, same: r.same }));
-      else toast.success(t(app, 'signDone'));
+      else toast.success(signedInText(app, r));
       window.dispatchEvent(new Event(SIGNED_IN_EVENT));
     } catch { toast.error(t(app, 'emailCodeWrong')); }
     setBusy(false);
   }}>
-    <p className="text-sm">{t(app, 'emailSent')}</p>
-    <label className="text-sm font-bold" htmlFor={`${id}-email-code`}>{t(app, 'emailCodeLabel')}</label>
-    <input id={`${id}-email-code`} className="field" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} required />
-    <Button type="submit" disabled={busy}><Mail />{t(app, 'emailCodeAction')}</Button>
+    <p className="text-sm" role="status">{t(app, 'emailSent')}</p>
+    {!codeOpen ? <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" onClick={() => setCodeOpen(true)}>{t(app, 'emailCodeToggle')}</button> : <>
+      <label className="text-sm font-bold" htmlFor={`${id}-email-code`}>{t(app, 'emailCodeLabel')}</label>
+      <input id={`${id}-email-code`} className="field" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} required />
+      <Button type="submit" disabled={busy}><Mail />{t(app, 'emailCodeAction')}</Button>
+    </>}
   </form>;
   if (!open) return <Button onClick={() => setOpen(true)}><Mail />{label}</Button>;
   return <form className="stack" onSubmit={async e => {
@@ -416,13 +439,33 @@ export async function followAccount<S>(app: FleetBackupApp<S>, call = backupCode
   return true;
 }
 
-/** Mount once (Home): finishes a sign in that just came back, and tells the person what happened. */
+/** What to say after a sign in: logs came back, logs joined, or simply signed in. */
+function signedInText(app: FleetBackupApp<unknown>, r: RestoreOutcome | null): string {
+  if (r && r.ok && r.mode === 'restored') return t(app, 'restoreDone');
+  if (r && r.ok && r.added > 0) return t(app, 'joinDone', { added: r.added, same: r.same });
+  return t(app, 'signDone');
+}
+
+/**
+ * Mount once (Home): finishes a sign in that just came back, and tells the person what happened. The sign in link
+ * can open in another tab or browser; a device that finds itself on a different signed-in account than it last used
+ * (or a fresh browser with no logs) joins that account the same way.
+ */
 export function FinishSignIn({ app }: { app: FleetBackupApp<unknown> }) {
   useEffect(() => {
-    void followAccount(app).catch(() => false).then(() => finishSignIn(app)).then(r => {
+    const before = localStorage.getItem(accountKey(app.key));
+    void followAccount(app).catch(() => false).then(async () => {
+      if (!localStorage.getItem(pendingSignInKey(app.key)) && await app.linked().catch(() => false)) {
+        const now = await app.accountId().catch(() => null);
+        const fresh = !before && (!app.store || countLogs(app.store) === 0);
+        if (now && ((before && before !== now) || fresh)) localStorage.setItem(pendingSignInKey(app.key), '1');
+      }
+      return finishSignIn(app);
+    }).then(r => {
       if (!r) return;
       if (!r.ok) toast.error(r.message);
-      else toast.success(r.mode === 'restored' ? t(app, 'restoreDone') : t(app, 'joinDone', { added: r.added, same: r.same }));
+      else toast.success(signedInText(app, r));
+      window.dispatchEvent(new Event(SIGNED_IN_EVENT));
     }).catch(() => toast.error(t(app, 'errOffline')));
   }, [app.key]);
   return <MergeProfilesAsk app={app} />;

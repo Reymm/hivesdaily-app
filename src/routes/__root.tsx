@@ -70,7 +70,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 const SHARE_TITLE = "HivesDaily";
-const SHARE_DESC = "Your Daily Chronic Hives Companion. A free, private app for your daily hives and itch check in, weekly hive score, swelling and treatments. Built with the chronic hives community.";
+const SHARE_DESC = "Free daily check-ins for people living with chronic hives. Private by default.";
 // No HivesDaily website yet (hivesdaily.com not bought): the share card is a packaged local file,
 // rendered from the unchanged transparent lockup on white.
 const SHARE_IMAGE = "https://hivesdaily.com/hivesdaily-share-card-1200x630.png";
@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "HivesDaily — Your Daily Chronic Hives Companion" },
-      { name: "description", content: "A free, private companion for living with chronic hives." },
+      { name: "description", content: "Free daily check-ins for people living with chronic hives. Private by default." },
       { name: "author", content: "Helping Groups" },
       { property: "og:title", content: SHARE_TITLE },
       { property: "og:description", content: SHARE_DESC },

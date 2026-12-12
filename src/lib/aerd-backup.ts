@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 /** Automatic backup preferences, kept on the phone. Backup is on unless the user deleted their account. */
 export const BACKUP_OFF_KEY = 'hives-backup-off';
 export const LAST_BACKUP_KEY = 'hives-last-backup';
@@ -66,3 +67,12 @@ export function backupDecision(a: { userId: string; backedUpTo: string | null; r
 /** Local "delete everything on this phone": forget this phone's backup state only. The cloud copy is never touched. */
 /** Also forgets the crossover's last agreed copy ('hives-sync-base'), so a phone wiped on purpose never reads as "all logs deleted" and wipes the account. */
 export function forgetLocalBackupState(s: Storage) { [LAST_BACKUP_KEY, BACKUP_USER_KEY, BACKUP_ERROR_KEY, RESTORE_OFFER_KEY, CLOUD_AT_KEY, 'hives-sync-base'].forEach(k => s.removeItem(k)); }
+
+/** Live "is automatic backup on" for screens that say so (it is off only after Delete my account). */
+export function useBackupOn(): boolean {
+  const [on, setOn] = useState(true);
+  useEffect(() => { const read = () => setOn(backupEnabled(localStorage)); read(); window.addEventListener(BACKUP_EVENT, read); return () => window.removeEventListener(BACKUP_EVENT, read); }, []);
+  return on;
+}
+/** Signing in is a choice to back up: turn automatic backup back on and tell the screens. */
+export function backupOnForSignIn() { turnBackupOn(localStorage); window.dispatchEvent(new Event(BACKUP_EVENT)); }

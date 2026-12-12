@@ -1,4 +1,5 @@
 {
+  "Your email": "Ton courriel",
  " (check in from {v1})": " (bilan du {v1})",
  " · started {v1}": " · commencé le {v1}",
  "${v1} a month · cancel anytime": "{v1} $ par mois · annulable en tout temps",
@@ -454,6 +455,7 @@
  "Privacy Policy": "Politique de confidentialité",
  "Privacy policy": "Politique de confidentialité",
  "Private by default. Backed up automatically.": "Privé par défaut. Sauvegardé automatiquement.",
+  "Private by default. Backup is off.": "Privé par défaut. La sauvegarde est désactivée.",
  "Profile gender": "Genre du profil",
  "Profile name": "Nom du profil",
  "Published / updated: ": "Publié / mis à jour : ",
