@@ -23,7 +23,8 @@ import { ensureAutoBackup } from '@/components/aerd/extras';
 
 const withLogs = (): Store => { const p = blankProfile(); return { version: 1, active: p.id, profiles: [{ ...p, flares: [{ id: id(), date: today(), symptoms: [], antibiotic: '', care: [], note: '' }] }] }; };
 
-beforeEach(() => { localStorage.clear(); cloud.row = null; cloud.upserts = 0; cloud.user = { id: 'user-1' }; cloud.userError = null; cloud.signedOut = 0; cloud.anonSignIns = 0; cloud.hasSession = true; });
+/* These are devices that already back up to their automatic account (set up before Dec 12): they keep doing so. */
+beforeEach(() => { localStorage.clear(); localStorage.setItem('hives-last-backup', '2026-12-01T00:00:00.000Z'); cloud.row = null; cloud.upserts = 0; cloud.user = { id: 'user-1' }; cloud.userError = null; cloud.signedOut = 0; cloud.anonSignIns = 0; cloud.hasSession = true; });
 
 describe('backups never stop silently (H4)', () => {
   it('an offline getUser error is recorded and shown, not treated as no account', async () => {

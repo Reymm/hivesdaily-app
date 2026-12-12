@@ -6,7 +6,7 @@ import { BACKUP_STRINGS } from '@/lib/fleet-backup/strings';
 
 const app = (providers?: ('apple' | 'google')[], lang: FleetBackupApp<unknown>['lang'] = 'en'): FleetBackupApp<unknown> => ({
   key: 'a', name: 'AERDaily', lang, origin: async () => '', token: async () => null, linked: async () => false, loggedDays: 3,
-  store: null, parse: d => d, save: () => {}, push: async () => {}, join: {}, signIn: async () => {}, readOwnBackup: async () => null, accountId: async () => null, enterAccount: async () => {}, verifyEmailCode: async () => {},
+  store: null, parse: d => d, save: () => {}, push: async () => {}, join: {}, signIn: async () => {}, readOwnBackup: async () => null, accountId: async () => null, enterAccount: async () => {}, verifyEmailCode: async () => {}, verifyEmailLink: async () => {},
   ...(providers ? { providers } : {}),
 });
 const texts = () => screen.getAllByRole('button').map(b => b.textContent);
@@ -38,6 +38,9 @@ describe('Apple and Google only where they can finish; email leads everywhere', 
     }
   });
   it('this app offers neither Apple nor Google (no sign in service on its website or in its apps)', () => {
-    expect(readFileSync('src/components/aerd/fleet-backup-app.tsx', 'utf8')).toContain('    providers: [],');
+    const src = readFileSync('src/components/aerd/fleet-backup-app.tsx', 'utf8');
+    // None on this website; in the phone apps only native sign in with this app's own credentials, empty until they exist.
+    expect(src).toContain('    providers: native === true ? NATIVE_SIGN_IN : [],');
+    expect(src).toContain("const NATIVE_SIGN_IN: ('apple' | 'google')[] = [];");
   });
 });

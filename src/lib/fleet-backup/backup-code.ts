@@ -65,7 +65,7 @@ export function storedCode(s: Storage, app: string): number[] | null {
 }
 export function storeCode(s: Storage, app: string, code: readonly number[]) { s.setItem(codeKeys(app).code, JSON.stringify(code)); }
 export function markCodeSaved(s: Storage, app: string, at = new Date()) { s.setItem(codeKeys(app).savedAt, at.toISOString()); }
-/** The sign in ask comes right after the first check in (owner decision, Dec 11: sign in early, never block). Never at setup. */
+/** For someone who never saw the setup ask (they set up before Dec 12): the sign in ask comes after the first check in. */
 export const ASK_AFTER_DAYS = 1;
 /** After "Not now" the full ask waits this many days; the small card stays on Home meanwhile. */
 export const REASK_AFTER_DAYS = 7;
@@ -77,15 +77,31 @@ export function markNotNow(s: Storage, app: string, at = new Date()) { s.setItem
 /** Done means a sign in is linked. A saved backup code is a quiet extra in Settings, not a reason to stop asking. */
 export function safetyDone(_s: Storage, _app: string, linkedSignIn: boolean) { return linkedSignIn; }
 /**
- * Home, in order: nothing (no check in yet, or signed in), the full ask, or the small card that stays until a sign in
- * is linked. The full ask shows after the first check in, and again calmly a week after each "Not now". Never a popup.
+ * Home, in order: nothing (signed in, or no check in yet and no answer to the setup ask), the full ask, or the small
+ * card that stays until a sign in is linked. "Not now" (at setup, on Home or in Settings) shows the small card, and the
+ * full ask comes back calmly a week later. Someone who never saw the setup ask (an update) gets it after a check in.
  */
 export function homeSafety(s: Storage, app: string, linkedSignIn: boolean, loggedDays: number, now = new Date()): 'none' | 'ask' | 'reminder' {
-  if (safetyDone(s, app, linkedSignIn) || loggedDays < ASK_AFTER_DAYS) return 'none';
+  if (safetyDone(s, app, linkedSignIn)) return 'none';
   const notNow = Date.parse(s.getItem(notNowKey(app)) ?? '');
   if (Number.isFinite(notNow)) return now.getTime() - notNow >= REASK_AFTER_DAYS * 86_400_000 ? 'ask' : 'reminder';
-  return 'ask';
+  return loggedDays < ASK_AFTER_DAYS ? 'none' : 'ask';
 }
+/** A backup code the person asked for and saved (Settings). A code made quietly for a sign in does not count. */
+export function codeSaved(s: Storage, app: string): boolean { return storedCode(s, app) !== null && Boolean(s.getItem(codeKeys(app).savedAt)); }
+/**
+ * Where this device's logs live (owner decision, Dec 12: simplify). A new device sends nothing until the person signs in,
+ * saves a backup code, or turns on research sharing (which says what is shared), so "saved on this device only" is true.
+ * A device that already backed up to its automatic account (set up before Dec 12) keeps doing so quietly, so its logs
+ * stay safe for the sign in that joins them; it is told it is not signed in yet, never that it is backed up.
+ */
+export type StorageState = 'account' | 'code' | 'unsigned' | 'device';
+export type StorageFacts = { linked: boolean; codeSaved: boolean; researchShare: boolean; silentBackup?: boolean };
+export function storageState(o: StorageFacts): StorageState {
+  return o.linked ? 'account' : o.codeSaved ? 'code' : o.researchShare || o.silentBackup ? 'unsigned' : 'device';
+}
+/** Whether automatic backup may send this device's logs to the server. */
+export function uploadAllowed(o: StorageFacts): boolean { return storageState(o) !== 'device'; }
 /** Kept for callers of the first design: the reminder only after the ask has been shown. */
 export function showBackupReminder(s: Storage, app: string, linkedSignIn: boolean): boolean {
   return askShown(s, app) && !safetyDone(s, app, linkedSignIn);

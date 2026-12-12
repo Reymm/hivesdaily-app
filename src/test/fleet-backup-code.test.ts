@@ -56,6 +56,10 @@ describe('fleet backup code', () => {
     markCodeSaved(localStorage, 'nerd');
     expect(homeSafety(localStorage, 'nerd', false, 30, new Date('2026-12-15T10:00:00Z'))).toBe('reminder');
     expect(showBackupReminder(localStorage, 'nerd', false)).toBe(true);
+    localStorage.clear();
+    // Not now at setup (owner decision, Dec 12): the small card on Home before any check in.
+    markNotNow(localStorage, 'nerd', t0);
+    expect(homeSafety(localStorage, 'nerd', false, 0, new Date('2026-12-13T10:00:00Z'))).toBe('reminder');
   });
   it('a person who linked a sign in early never sees the ask', () => {
     localStorage.clear();

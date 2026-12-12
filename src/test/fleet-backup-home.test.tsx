@@ -5,7 +5,7 @@ import { REASK_AFTER_DAYS, storedCode } from '@/lib/fleet-backup/backup-code';
 
 const app = (loggedDays: number, lang: FleetBackupApp<unknown>['lang'] = 'en', linked = false): FleetBackupApp<unknown> => ({
   key: 'h', name: 'N-ERD Daily', lang, origin: async () => '', token: async () => null, linked: async () => linked, loggedDays,
-  store: null, parse: d => d, save: () => {}, push: async () => {}, join: {}, signIn: async () => {}, readOwnBackup: async () => null, accountId: async () => null, enterAccount: async () => {}, verifyEmailCode: async () => {},
+  store: null, parse: d => d, save: () => {}, push: async () => {}, join: {}, signIn: async () => {}, readOwnBackup: async () => null, accountId: async () => null, enterAccount: async () => {}, verifyEmailCode: async () => {}, verifyEmailLink: async () => {},
   providers: [],
 });
 
@@ -23,7 +23,7 @@ describe('Home sign in (owner decision Dec 11: sign in early, never block)', () 
   it('right after the first check in: the ask, email first, honest about what happens without it, no code on Home', async () => {
     const { container } = render(<HomeSafety app={app(1)} />);
     await screen.findByTestId('safety-ask');
-    expect(container.textContent).toContain('only this device can get them back');
+    expect(container.textContent).toContain('Your logs are saved on this device only.');
     expect(screen.getByRole('textbox', { name: 'Your email' })).toBeTruthy();
     expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Sign in with email', 'Not now']);
     expect(container.textContent).not.toMatch(/backup code/i);

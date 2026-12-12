@@ -14,7 +14,7 @@ function harness(local: Store | null, remote: Store | null, answers: Partial<Rec
     key: 'test', name: 'HivesDaily', lang: 'en', origin: async () => '', token: async () => 'tok', linked: async () => false, loggedDays: 0,
     store: local, parse: d => backupSchema.parse(d), save: s => { log.push('save'); saved = s; }, push: async s => { log.push('push'); pushed = s; },
     join: { perDay: ['checks'], settingsLists: ['treatments'] }, signIn: async () => {}, readOwnBackup: async () => null,
-    accountId: async () => 'acct', enterAccount: async (tok: string) => { log.push(`enter-session:${tok}`); }, verifyEmailCode: async () => {},
+    accountId: async () => 'acct', enterAccount: async (tok: string) => { log.push(`enter-session:${tok}`); }, verifyEmailCode: async () => {}, verifyEmailLink: async () => {},
   };
   const call = async (_o: string, _t: string, action: string): Promise<BackupCodeAnswer> => {
     log.push(action);
@@ -149,7 +149,7 @@ describe('Apple, Google and email restore sign in without manual identity linkin
       key: 'test', name: 'HivesDaily', lang: 'en', origin: async () => '', token: async () => 'tok', linked: async () => isLinked, loggedDays: 0,
       store: pile(check('a', '2026-12-01')), parse: (d: unknown) => backupSchema.parse(d), save: () => {}, push: async () => {},
       join: { perDay: ['checks'], settingsLists: ['treatments'] }, readOwnBackup: async () => null,
-      signIn: async (how: string) => { calls.push(`signIn:${how}`); isLinked = true; }, accountId: async () => 'acct', enterAccount: async () => {}, verifyEmailCode: async () => {},
+      signIn: async (how: string) => { calls.push(`signIn:${how}`); isLinked = true; }, accountId: async () => 'acct', enterAccount: async () => {}, verifyEmailCode: async () => {}, verifyEmailLink: async () => {},
     } as unknown as FleetBackupApp<unknown>;
     const fetchCalls: string[] = [];
     globalThis.fetch = (async (_u: string, init: RequestInit) => { fetchCalls.push(JSON.parse(String(init.body)).action); return new Response(JSON.stringify({ ok: true, moved: true }), { status: 200 }); }) as typeof fetch;

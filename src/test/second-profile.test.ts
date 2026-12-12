@@ -7,8 +7,10 @@ describe('QA 4: adding a second profile never looks like data loss', () => {
   it('setup says it is a second profile, names the first, and never changes the account email', () => {
     expect(shell).toContain("'Add a second profile'");
     expect(shell).toContain('second-profile-note');
-    expect(shell).toContain('if(!adding&&!skip&&email.trim())');
-    expect(shell).toContain('{!adding&&<Field label={readText("Email (optional)")}>');
+    // Setup no longer takes an email: the last setup screen is the sign in ask, and never for a second profile.
+    expect(shell).toContain("if(adding||askShown(localStorage,FLEET_KEY))close();else open('keep-safe');");
+    expect(shell).not.toContain('setupEmailSignIn');
+    expect(shell).not.toContain('Email (optional)');
   });
   it('an unnamed second profile gets a name, and the toast says how to switch back', () => {
     expect(shell).toContain("name:readText('Profile 2')");

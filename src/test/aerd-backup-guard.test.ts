@@ -7,7 +7,7 @@ const cloud = vi.hoisted(() => ({ row: null as null | { data: unknown; updated_a
 vi.mock('@/integrations/supabase/client', () => {
   const query = { select: () => query, maybeSingle: async () => ({ data: cloud.row, error: null }), insert: async () => ({ error: null }),
     upsert: async (row: { data: unknown; updated_at: string }) => { if (cloud.failUpsert) return { error: new Error('network down') }; cloud.upserts++; cloud.row = { data: row.data, updated_at: row.updated_at }; return { error: null }; } };
-  return { supabase: { from: () => query, auth: { getUser: async () => ({ data: { user: { id: 'user-1' } } }), getSession: async () => ({ data: { session: { user: { id: 'user-1' } } } }), signInAnonymously: async () => ({ error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } } };
+  return { supabase: { from: () => query, auth: { getUser: async () => ({ data: { user: { id: 'user-1' } } }), getSession: async () => ({ data: { session: { user: { id: 'user-1', email: 'signed-in@example.com' } } } }), signInAnonymously: async () => ({ error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } } };
 });
 import { ensureAutoBackup } from '@/components/aerd/extras';
 

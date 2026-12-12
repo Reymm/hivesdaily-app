@@ -3,12 +3,12 @@
  * Each app gives a FleetBackupApp (its name, language, account helpers); the words, buttons and
  * order come only from strings.ts.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Camera, Download, KeyRound, Printer, RotateCcw, Merge, Mail } from 'lucide-react';
-import { canonicalCode, codeWords, homeSafety, markAskShown, markCodeSaved, markNotNow, newCode, parseCode, storeCode, storedCode, type CodeLanguage } from './backup-code';
-import { backupCodeCall, type BackupCodeAnswer } from './client';
+import { canonicalCode, codeSaved, codeWords, homeSafety, markAskShown, markCodeSaved, markNotNow, newCode, parseCode, storageState, storeCode, storedCode, type CodeLanguage, type StorageState } from './backup-code';
+import { backupCodeCall, emailCodeOf, parseEmailLink, type BackupCodeAnswer, type EmailLinkType } from './client';
 import { countLogs, joinStores, mergeProfiles, unnamedPair, type JoinOptions } from './join';
 import { BACKUP_STRINGS, backupText, type BackupStrings } from './strings';
 
@@ -31,6 +31,18 @@ export type FleetBackupApp<S> = {
   providers?: ('apple' | 'google')[];
   /** Whether automatic backup is on on this device (off only after Delete my account). Signing in turns it back on. */
   backupOn?: boolean;
+  /** True when this backend's sign in emails carry a typed code ({{ .Token }} in its templates). Then the code is the
+   *  main way in and the link the backup. False (the default): the email carries a link only, so the screen says so
+   *  and offers to paste the link instead. */
+  emailCode?: boolean;
+  /** Phone app (true), website (false), not known yet (null): only for the words "this phone" or "this browser". */
+  native?: boolean | null;
+  /** Research sharing is on: then logs are sent for research even before a sign in, so "this device only" is not said. */
+  researchShare?: boolean;
+  /** This device already backed up to its automatic account (set up before Dec 12): it keeps doing so, quietly. */
+  silentBackup?: boolean;
+  /** Signs in with the link from the email, pasted here (its one-time token). */
+  verifyEmailLink: (tokenHash: string, type: EmailLinkType) => Promise<void>;
   /** The app's own sign in. Email ('restore') is a real sign in by email (link, and a code where the email carries
    *  one), creating the account if the email is new; Apple and Google sign in the same way. The device's logs are then
    *  joined into that account (finishSignIn), so nothing is lost. Signing in also turns automatic backup on.
@@ -127,7 +139,7 @@ export function BackupCodeCard({ app, compact = false, onSaved }: { app: FleetBa
 }
 
 /** Re-reads whether a sign in is linked, now and after any sign in finishes on this device. */
-function useLinked(app: FleetBackupApp<unknown>): boolean | null {
+export function useLinked(app: FleetBackupApp<unknown>): boolean | null {
   const [linked, setLinked] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
@@ -142,7 +154,7 @@ function useLinked(app: FleetBackupApp<unknown>): boolean | null {
 function SignInChoices({ app, emailOpen = false }: { app: FleetBackupApp<unknown>; emailOpen?: boolean }) {
   return <div className="grid gap-2 mt-4">
     <EmailButton app={app} label={t(app, 'signEmail')} startOpen={emailOpen} />
-    <p className="text-xs text-muted-foreground">{t(app, 'signEmailHelp')}</p>
+    <p className="text-xs text-muted-foreground">{t(app, app.emailCode ? 'signEmailHelpCode' : 'signEmailHelp')}</p>
     {can(app, 'google') && <Button variant="outline" onClick={() => void startSignIn(app, 'google', 'link')}>{t(app, 'restoreByGoogle')}</Button>}
     {can(app, 'apple') && <Button variant="outline" onClick={() => void startSignIn(app, 'apple', 'link')}>{t(app, 'restoreByApple')}</Button>}
   </div>;
@@ -173,7 +185,7 @@ export function HomeSafety({ app }: { app: FleetBackupApp<unknown> }) {
   </section>;
   return <section className="surface mt-3" data-testid="safety-ask">
     <h2 className="text-xl">{t(app, 'reminderTitle')}</h2>
-    <p className="text-sm mt-3">{t(app, app.backupOn === false ? 'signAskBodyOff' : 'signAskBody')}</p>
+    <p className="text-sm mt-3">{t(app, 'signAskBody')}</p>
     <SignInChoices app={app} emailOpen />
     <button type="button" className="block text-sm text-muted-foreground mt-3 min-h-11" onClick={() => { markNotNow(localStorage, app.key); setOpen(false); redraw(n => n + 1); }}>{t(app, 'askNotNow')}</button>
   </section>;
@@ -185,7 +197,7 @@ export function SignInSettings({ app }: { app: FleetBackupApp<unknown> }) {
   if (linked !== false) return null;
   return <section className="surface" data-testid="sign-in-settings">
     <h2 className="text-xl">{t(app, 'reminderTitle')}</h2>
-    <p className="text-sm mt-3">{t(app, app.backupOn === false ? 'signAskBodyOff' : 'signAskBody')}</p>
+    <p className="text-sm mt-3">{t(app, 'signAskBody')}</p>
     <SignInChoices app={app} />
   </section>;
 }
@@ -312,11 +324,22 @@ export async function startSignIn(app: FleetBackupApp<unknown>, how: 'email' | '
     // Apple, Google and email restore sign in to that account; they do not link onto this one (that needs manual
     // identity linking, which Lovable Cloud does not offer). So an automatic account gets a backup code first:
     // after the sign in, finishSignIn claims it, which moves its research consent and deletes it with its old copy.
-    if (!(await app.linked().catch(() => true))) await ensureBackupCode(app).catch(() => null);
+    await codeForClaim(app);
     localStorage.setItem(pendingSignInKey(app.key), '1');
   }
   try { await app.signIn(how, purpose, email); if (how === 'email') toast.success(t(app, 'emailSent')); }
   catch { localStorage.removeItem(pendingSignInKey(app.key)); toast.error(t(app, 'errOffline')); }
+}
+
+/**
+ * A device that already has an automatic account (set up before Dec 12, or with a backup code) gets a quiet backup code
+ * before signing in, so finishSignIn can claim that account (moving its research consent) and delete it with its old
+ * copy. A new device has no automatic account, and nothing is made for it.
+ */
+async function codeForClaim(app: FleetBackupApp<unknown>) {
+  if (await app.linked().catch(() => true)) return;
+  if (!(await app.accountId().catch(() => null))) return;
+  await ensureBackupCode(app).catch(() => null);
 }
 
 /** True when the email already has an account (it signed in on another device). */
@@ -332,7 +355,7 @@ export function emailTaken(e: unknown): boolean {
  * in finishes (finishSignIn): the same logs are not doubled, and a day logged two different ways joins nothing.
  */
 export async function sendEmailSignIn(app: FleetBackupApp<unknown>, email: string): Promise<'restore'> {
-  if (!(await app.linked().catch(() => true))) await ensureBackupCode(app).catch(() => null);
+  await codeForClaim(app);
   localStorage.setItem(pendingSignInKey(app.key), '1');
   try { await app.signIn('email', 'restore', email); return 'restore'; }
   catch (e) { localStorage.removeItem(pendingSignInKey(app.key)); throw e; }
@@ -342,44 +365,88 @@ function EmailButton({ app, label, purpose, startOpen = false }: { app: FleetBac
   const [open, setOpen] = useState(startOpen);
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState('');
-  const [way, setWay] = useState<'link' | 'restore'>('restore');
-  const [codeOpen, setCodeOpen] = useState(false);
-  const [code, setCode] = useState('');
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const id = `${app.key}-${purpose ?? 'sign-in'}`;
+  const codeFirst = app.emailCode === true;
+  /* One box takes the typed code (where the email has one) or the pasted link (where it has a link only, or the link
+     opened in another browser or on the website instead of the phone app). */
   if (sentTo) return <form className="stack" data-testid="email-code" onSubmit={async e => {
-    e.preventDefault(); setBusy(true);
+    e.preventDefault();
+    const code = emailCodeOf(typed), link = code ? null : parseEmailLink(typed);
+    if (!code && !link) { toast.error(t(app, codeFirst ? 'emailCodeWrong' : 'linkWrong')); return; }
+    setBusy(true);
     try {
-      await app.verifyEmailCode(sentTo, code.trim(), way);
-      if (way === 'restore') localStorage.setItem(pendingSignInKey(app.key), '1');
-      setSentTo(''); setCode('');
+      localStorage.setItem(pendingSignInKey(app.key), '1');
+      if (code) await app.verifyEmailCode(sentTo, code, 'restore'); else await app.verifyEmailLink(link!.tokenHash, link!.type);
+      setSentTo(''); setTyped(''); setPasteOpen(false);
       const r = await finishSignIn(app);
       if (r && !r.ok) toast.error(r.message);
       else toast.success(signedInText(app, r));
       window.dispatchEvent(new Event(SIGNED_IN_EVENT));
-    } catch { toast.error(t(app, 'emailCodeWrong')); }
+    } catch { toast.error(t(app, code ? 'emailCodeWrong' : 'linkWrong')); }
     setBusy(false);
   }}>
-    <p className="text-sm" role="status">{t(app, 'emailSent')}</p>
-    {!codeOpen ? <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" onClick={() => setCodeOpen(true)}>{t(app, 'emailCodeToggle')}</button> : <>
-      <label className="text-sm font-bold" htmlFor={`${id}-email-code`}>{t(app, 'emailCodeLabel')}</label>
-      <input id={`${id}-email-code`} className="field" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} required />
-      <Button type="submit" disabled={busy}><Mail />{t(app, 'emailCodeAction')}</Button>
-    </>}
+    <p className="text-sm" role="status">{t(app, codeFirst ? 'sentCode' : 'sentLink', { email: sentTo })}</p>
+    {codeFirst || pasteOpen ? <>
+      {!codeFirst && <p className="text-xs text-muted-foreground">{t(app, 'pasteHelp')}</p>}
+      <label className="text-sm font-bold" htmlFor={`${id}-email-code`}>{t(app, codeFirst ? 'emailCodeLabel' : 'pasteLabel')}</label>
+      <input id={`${id}-email-code`} className="field" inputMode={codeFirst ? 'numeric' : 'url'} autoComplete={codeFirst ? 'one-time-code' : 'off'} autoCapitalize="none" spellCheck={false} value={typed} onChange={e => setTyped(e.target.value)} required />
+      <Button type="submit" disabled={busy}><Mail />{t(app, codeFirst ? 'emailCodeAction' : 'signOpen')}</Button>
+    </> : <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" onClick={() => setPasteOpen(true)}>{t(app, 'pasteToggle')}</button>}
+    <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" onClick={() => { setSentTo(''); setTyped(''); setPasteOpen(false); }}>{t(app, 'sendAgain')}</button>
   </form>;
   if (!open) return <Button onClick={() => setOpen(true)}><Mail />{label}</Button>;
   return <form className="stack" onSubmit={async e => {
     e.preventDefault(); const to = email.trim(); if (!to) return; setBusy(true);
     try {
-      const w = purpose === 'restore' ? (await startSignIn(app, 'email', 'restore', to), 'restore' as const) : await sendEmailSignIn(app, to);
-      if (purpose !== 'restore') toast.success(t(app, 'emailSent'));
-      setWay(w); setSentTo(to);
+      if (purpose === 'restore') await startSignIn(app, 'email', 'restore', to); else await sendEmailSignIn(app, to);
+      setSentTo(to);
     } catch { toast.error(t(app, 'errOffline')); }
     setBusy(false);
   }}>
     <input className="field" type="email" required autoComplete="email" aria-label={t(app, 'emailLabel')} placeholder={t(app, 'emailLabel')} value={email} onChange={e => setEmail(e.target.value)} />
     <Button type="submit" disabled={busy}><Mail />{label}</Button>
   </form>;
+}
+
+/**
+ * The last setup screen (owner decision, Dec 12: simplify): keep your logs safe on any device. Email first (a typed
+ * code where the email has one, else the link), Apple and Google only where they can finish here, and Not now always.
+ * Not now, or closing it, shows the small card on Home; signing in closes it.
+ */
+export function KeepSafe({ app, onDone }: { app: FleetBackupApp<unknown>; onDone: () => void }) {
+  const linked = useLinked(app);
+  const signed = useRef(false);
+  useEffect(() => { markAskShown(localStorage, app.key); return () => { if (!signed.current) markNotNow(localStorage, app.key); }; }, [app.key]);
+  useEffect(() => { if (linked) { signed.current = true; onDone(); } }, [linked]);
+  return <div className="stack" data-testid="keep-safe">
+    <p className="text-sm">{t(app, 'setupBody')}</p>
+    <SignInChoices app={app} emailOpen />
+    <Button variant="ghost" className="min-h-11" onClick={onDone}>{t(app, 'askNotNow')}</Button>
+  </div>;
+}
+export const keepSafeTitle = (app: FleetBackupApp<unknown>) => t(app, 'setupTitle');
+
+/** Where this device's logs live, for the footer and Settings. Null until known. */
+export function useStorageState(app: FleetBackupApp<unknown>): StorageState | null {
+  const linked = useLinked(app);
+  if (linked === null) return null;
+  return storageState({ linked, codeSaved: typeof localStorage === 'undefined' ? false : codeSaved(localStorage, app.key), researchShare: Boolean(app.researchShare), silentBackup: Boolean(app.silentBackup) });
+}
+/** The footer line: "Saved on this phone only" (or "in this browser") until a sign in, then "Backed up to your account". */
+export function StorageLine({ app }: { app: FleetBackupApp<unknown> }) {
+  const s = useStorageState(app);
+  const k: keyof BackupStrings = s === 'account' ? 'storeAccount' : s === 'code' ? 'storeCode' : s === 'unsigned' ? 'storeNotSigned'
+    : s === 'device' && app.native === true ? 'storePhone' : s === 'device' && app.native === false ? 'storeWeb' : 'storePrivate';
+  return <span data-testid="storage-line">{t(app, k)}</span>;
+}
+/** Settings, under the backup heading, before a sign in: plain words, no backup claim. */
+export function StorageNote({ app }: { app: FleetBackupApp<unknown> }) {
+  const s = useStorageState(app);
+  if (s === null || s === 'account') return null;
+  return <p className="text-sm bg-muted rounded-xl p-4" role="status" data-testid="storage-note">{t(app, s === 'code' ? 'noteCode' : s === 'unsigned' ? 'signCardBody' : 'noteLocal')}</p>;
 }
 
 /**

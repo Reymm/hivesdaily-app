@@ -3,18 +3,18 @@
  * with every app in the fleet). Same screens and the same account on the website and in the phone apps
  * (crossover); the phone apps call the hosted site for the server part, like Delete my account.
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { backupSchema, type Store } from '@/lib/aerd-store';
 import { HOSTED_ORIGIN } from '@/lib/aerd-account';
 import { isNativeApp } from '@/lib/aerd-reminders';
-import { BackupCodeExtra, FinishSignIn, HomeSafety, SignInSettings, pendingSignInKey, type FleetBackupApp } from '@/lib/fleet-backup/ui';
+import { BackupCodeExtra, FinishSignIn, HomeSafety, KeepSafe, SignInSettings, StorageLine, StorageNote, type FleetBackupApp } from '@/lib/fleet-backup/ui';
 import { useAerd } from './app-shell';
 import { useReadingLanguage } from './reading-language';
-import { isCodeEmail } from '@/lib/fleet-backup/client';
+import { isSignedInUser } from '@/lib/fleet-backup/client';
 import { ensureAutoBackup, FLEET_KEY } from './extras';
-import { backupOnForSignIn, useBackupOn } from '@/lib/aerd-backup';
+import { backupOnForSignIn, lastBackup, useBackupOn } from '@/lib/aerd-backup';
 
 async function token() {
   let { data: { session } } = await supabase.auth.getSession();
@@ -22,7 +22,16 @@ async function token() {
   return session?.access_token ?? null;
 }
 
+/** This backend's sign in emails carry a typed code ({{ .Token }} added to its templates, Dec 12): the code is the main way
+ *  in, the link the backup. */
+const EMAIL_CODE = true;
+/** Native Apple and Google sign in in the phone apps: empty until this app's own Apple and Google credentials exist and the
+ *  backend accepts their ID tokens. Never list one that cannot finish, so no dead button shows. */
+const NATIVE_SIGN_IN: ('apple' | 'google')[] = [];
+
 export function useHivesBackupApp(): FleetBackupApp<Store> {
+  const [native, setNative] = useState<boolean | null>(null);
+  useEffect(() => { void isNativeApp().then(setNative).catch(() => setNative(true)); }, []);
   const { store, saveStore, profile } = useAerd();
   const { locale } = useReadingLanguage();
   const loggedDays = new Set((profile?.checks ?? []).map(c => c.date)).size;
@@ -33,17 +42,21 @@ export function useHivesBackupApp(): FleetBackupApp<Store> {
     lang: locale === 'fr-CA' ? 'fr' : 'en',
     origin: async () => (await isNativeApp()) ? HOSTED_ORIGIN : '',
     token,
-    linked: async () => { const { data } = await supabase.auth.getUser(); const u = data.user; return Boolean(u && !u.is_anonymous && ((u.email && !isCodeEmail(u.email)) || (u.identities ?? []).some(i => i.provider !== 'anonymous' && i.provider !== 'email'))); },
+    linked: async () => { const { data } = await supabase.auth.getUser(); return isSignedInUser(data.user); },
     loggedDays,
     backupOn,
+    emailCode: EMAIL_CODE,
+    native,
+    researchShare: Boolean(store?.research?.share),
+    silentBackup: typeof localStorage !== 'undefined' && Boolean(lastBackup(localStorage)),
     store,
     parse: d => backupSchema.parse(d),
     save: saveStore,
     push: s => ensureAutoBackup(s, { force: true }),
     join: { perDay: ['checks'], settingsLists: ['treatments'], maxProfiles: 2 },
-    /* Apple and Google need Lovable's sign in service (/~oauth/initiate). This app's website is on Cloudflare and
-       the phone apps are local files, so neither has it: offer email and the backup code only (AERDaily QA 5). */
-    providers: [],
+    /* Apple and Google need Lovable's sign in service (/~oauth/initiate), which only aerdaily.com has: none on this
+       website. In the phone apps they need native sign in with this app's own credentials (NATIVE_SIGN_IN). */
+    providers: native === true ? NATIVE_SIGN_IN : [],
     signIn: async (how, purpose, email) => {
       backupOnForSignIn();
       const back = (await isNativeApp()) ? HOSTED_ORIGIN || window.location.origin : window.location.origin;
@@ -61,7 +74,8 @@ export function useHivesBackupApp(): FleetBackupApp<Store> {
     accountId: async () => { const { data } = await supabase.auth.getUser(); return data.user?.id ?? null; },
     enterAccount: async tokenHash => { const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' }); if (error) throw error; },
     verifyEmailCode: async (email, code, purpose) => { const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' }); if (error) throw error; },
-  }), [store, saveStore, locale, loggedDays, backupOn]);
+    verifyEmailLink: async (tokenHash, type) => { const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }); if (error) throw error; },
+  }), [store, saveStore, locale, loggedDays, backupOn, native]);
 }
 
 export function HivesBackupReminder() { const app = useHivesBackupApp(); return <><FinishSignIn app={app as FleetBackupApp<unknown>} /><HomeSafety app={app as FleetBackupApp<unknown>} /></>; }
@@ -69,15 +83,9 @@ export function HivesBackupSettings() {
   const app = useHivesBackupApp() as FleetBackupApp<unknown>;
   return <div className="stack"><SignInSettings app={app} /><BackupCodeExtra app={app} /></div>;
 }
-
-/** Setup's optional email: the same one door as the sign in card, a real sign in by email (never an email change on
- *  the automatic account). A new email creates its account, a known one opens it, and this device's logs join it
- *  when the sign in finishes. */
-export async function setupEmailSignIn(email: string) {
-  const clean = email.trim(); if (!clean) return;
-  backupOnForSignIn();
-  const back = (await isNativeApp()) ? HOSTED_ORIGIN || window.location.origin : window.location.origin;
-  localStorage.setItem(pendingSignInKey(FLEET_KEY), '1');
-  const { error } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true, emailRedirectTo: back } });
-  if (error) { localStorage.removeItem(pendingSignInKey(FLEET_KEY)); throw error; }
-}
+/** The last setup screen: keep your logs safe on any device (the shared dialog's 'keep-safe'). */
+export function HivesKeepSafe({ onDone }: { onDone: () => void }) { const app = useHivesBackupApp() as FleetBackupApp<unknown>; return <KeepSafe app={app} onDone={onDone} />; }
+/** Footer: where the logs live, in plain words. */
+export function HivesStorageLine() { const app = useHivesBackupApp() as FleetBackupApp<unknown>; return <StorageLine app={app} />; }
+/** Settings, before a sign in: where the logs live, with no backup claim. */
+export function HivesStorageNote() { const app = useHivesBackupApp() as FleetBackupApp<unknown>; return <StorageNote app={app} />; }

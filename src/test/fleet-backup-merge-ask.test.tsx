@@ -20,7 +20,7 @@ function harness(local: Store, remote: Store) {
     key: 'test', name: 'HivesDaily', lang: 'en', origin: async () => '', token: async () => 'tok', linked: async () => false, loggedDays: 0,
     store: local, parse: d => backupSchema.parse(d), save: s => { app.store = s; }, push: async () => {},
     join: JOIN, signIn: async () => {}, readOwnBackup: async () => null,
-    accountId: async () => 'acct', enterAccount: async () => {}, verifyEmailCode: async () => {},
+    accountId: async () => 'acct', enterAccount: async () => {}, verifyEmailCode: async () => {}, verifyEmailLink: async () => {},
   };
   const call = async (_o: string, _t: string, action: string): Promise<BackupCodeAnswer> =>
     action === 'peek' ? { ok: true, same: false, backup: { data: remote, updated_at: '2026-12-01T10:00:00Z' } } : action === 'enter' ? { ok: true, same: false, email: 'x@backup-code.invalid', token: 't' } : { ok: true, moved: true };

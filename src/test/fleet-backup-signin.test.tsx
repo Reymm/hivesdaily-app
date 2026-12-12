@@ -5,7 +5,7 @@ import { FinishSignIn, HomeSafety, OneAskAtATime, SIGNED_IN_EVENT, accountKey, p
 
 const base = (over: Partial<FleetBackupApp<unknown>> = {}): FleetBackupApp<unknown> => ({
   key: 's', name: 'AERDaily', lang: 'en', origin: async () => '', token: async () => null, linked: async () => false, loggedDays: 1,
-  store: null, parse: d => d, save: () => {}, push: async () => {}, join: {}, signIn: async () => {}, readOwnBackup: async () => null, accountId: async () => null, enterAccount: async () => {}, verifyEmailCode: async () => {},
+  store: null, parse: d => d, save: () => {}, push: async () => {}, join: {}, signIn: async () => {}, readOwnBackup: async () => null, accountId: async () => null, enterAccount: async () => {}, verifyEmailCode: async () => {}, verifyEmailLink: async () => {},
   providers: [], ...over,
 });
 
@@ -42,13 +42,12 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
     const saved: unknown[] = [], pushed: unknown[] = [];
     const theirs = { profiles: [{ id: 'p1', checks: [{ date: '2026-12-01' }] }] };
     const verifyEmailCode = vi.fn(async () => { signedIn = true; });
-    const app = base({ linked: async () => signedIn, verifyEmailCode, readOwnBackup: async () => theirs, save: s => { saved.push(s); }, push: async s => { pushed.push(s); } });
+    const app = base({ emailCode: true, linked: async () => signedIn, verifyEmailCode, readOwnBackup: async () => theirs, save: s => { saved.push(s); }, push: async s => { pushed.push(s); } });
     const heard = vi.fn(); window.addEventListener(SIGNED_IN_EVENT, heard);
     render(<HomeSafety app={app} />);
     fireEvent.change(await screen.findByRole('textbox', { name: 'Your email' }), { target: { value: 'a@b.c' } });
     fireEvent.click(screen.getByText('Sign in with email'));
-    expect(await screen.findByText('Check your email and tap the link to finish.')).toBeTruthy();
-    fireEvent.click(screen.getByText('Got a code in the email? Type it here'));
+    expect(await screen.findByText('We sent a code to a@b.c. Type it here. You can also tap the link in the email.')).toBeTruthy();
     fireEvent.change(await screen.findByLabelText('The code from the email'), { target: { value: '123456' } });
     fireEvent.click(screen.getByText('Sign in with the code'));
     await waitFor(() => expect(verifyEmailCode).toHaveBeenCalledWith('a@b.c', '123456', 'restore'));
@@ -80,10 +79,10 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
     fireEvent.click(screen.getByText('Not now'));
     expect(await screen.findByText('research ask')).toBeTruthy();
   });
-  it('backup off (after Delete my account): the ask says so instead of "back up automatically"', async () => {
+  it('no ask says logs back up automatically before a sign in', async () => {
     const { container } = render(<HomeSafety app={base({ backupOn: false })} />);
     await screen.findByTestId('safety-ask');
-    expect(container.textContent).toContain('Backup is off on this device');
-    expect(container.textContent).not.toContain('back up automatically');
+    expect(container.textContent).toContain('Your logs are saved on this device only.');
+    expect(container.textContent).not.toMatch(/back(ed)? up automatically/i);
   });
 });

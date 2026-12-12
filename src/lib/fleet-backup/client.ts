@@ -25,3 +25,28 @@ export async function backupCodeCall(origin: string, token: string, action: Back
 /** Accounts opened by backup code get an address on this reserved, undeliverable domain (see server.ts). Never shown. */
 export const CODE_EMAIL_DOMAIN = 'backup-code.invalid';
 export const isCodeEmail = (email: string | null | undefined) => Boolean(email && email.toLowerCase().endsWith(`@${CODE_EMAIL_DOMAIN}`));
+
+/** A real sign in (email, Apple or Google), not the automatic account and not a backup code account. */
+export function isSignedInUser(u: { is_anonymous?: boolean; email?: string | null; identities?: { provider: string }[] | null } | null | undefined): boolean {
+  return Boolean(u && !u.is_anonymous && ((u.email && !isCodeEmail(u.email)) || (u.identities ?? []).some(i => i.provider !== 'anonymous' && i.provider !== 'email')));
+}
+
+export type EmailLinkType = 'signup' | 'magiclink' | 'email' | 'invite';
+/**
+ * The sign in link from the email, pasted (the link opened in another browser, or a phone app whose links open the
+ * website). Finds the one-time token in it, or in the whole pasted email. Null when there is none.
+ */
+export function parseEmailLink(pasted: string): { tokenHash: string; type: EmailLinkType } | null {
+  for (const raw of pasted.match(/https?:\/\/[^\s<>"')]+/g) ?? []) {
+    let url: URL;
+    try { url = new URL(raw.replace(/&amp;/g, '&')); } catch { continue; }
+    const tokenHash = url.searchParams.get('token_hash') ?? url.searchParams.get('token');
+    if (!tokenHash || tokenHash.length < 8 || tokenHash.startsWith('pkce_')) continue;
+    const t = url.searchParams.get('type');
+    const type: EmailLinkType = t === 'signup' || t === 'magiclink' || t === 'invite' ? t : 'email';
+    return { tokenHash, type };
+  }
+  return null;
+}
+/** A typed email code: digits only (Supabase sends 6 by default; projects can choose up to 10). */
+export function emailCodeOf(typed: string): string | null { const d = typed.replace(/[\s-]/g, ''); return /^\d{4,10}$/.test(d) ? d : null; }
