@@ -25,7 +25,7 @@ describe('email is a real sign in, never an email change (live test, 12 Dec)', (
   });
   it('no adapter adds an email to the automatic account any more (that sent "Confirm your email change")', () => {
     const src = readFileSync('src/components/aerd/fleet-backup-app.tsx', 'utf8');
-    expect(src).not.toMatch(/attachEmail|updateUser|email_change/);
+    expect(src).not.toMatch(/attachEmail|updateUser\(\{ email|email_change/);
     expect(src).toContain('shouldCreateUser: true');
     expect(src).not.toContain('shouldCreateUser: false');
     expect(src).toContain('backupOnForSignIn();');

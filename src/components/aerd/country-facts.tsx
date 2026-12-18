@@ -35,12 +35,12 @@ export function ResearchAgeChoice() {
   const { profile, update } = useAerd();
   const country = useCountry();
   const { text } = useReadingLanguage();
-  if (!researchGated(country) || !profile) return null;
-  return <div className="stack"><CountryFacts section="consent"/><div className="form-field"><label htmlFor="research-age">{text('Age group for research consent')}</label>
+  if (!profile) return null;
+  return <div className="stack">{researchGated(country) && <CountryFacts section="consent"/>}<div className="form-field"><label htmlFor="research-age">{text('Age group for research consent')}</label>
     <select id="research-age" className="field" value={profile.researchAgeBand ?? ''} onChange={event => {
       const value = event.target.value as ResearchAgeBand;
       if (value) update(p => ({ ...p, researchAgeBand: value }));
     }}>
       <option value="">{text('Not selected')}</option><option value="under13">{text('Under 13')}</option><option value="13to14">{text('13–14')}</option><option value="15">{text('15')}</option><option value="16to17">{text('16–17')}</option><option value="adult">{text('18 or older')}</option>
-    </select></div>{!countryResearchAllowed(profile) && <p className="text-sm text-muted-foreground">{text('Research sharing and invitations stay unavailable until you meet the country’s consent requirements. Where parental consent is required, it must be verified; this app does not offer that verification. Your existing records are not changed.')}</p>}</div>;
+    </select></div>{!countryResearchAllowed(profile) && <p className="text-sm text-muted-foreground">{text("Research sharing and invitations are for adults only. Both stay off until you choose your country and confirm you are 18 or older. Your existing records are not changed.")}</p>}</div>;
 }

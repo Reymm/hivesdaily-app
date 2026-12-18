@@ -25,6 +25,11 @@ export function providersFor(setup: OAuthSetup, surface: Surface | null): OAuthP
   return list;
 }
 
+/** Google refuses OAuth inside Facebook and Instagram's embedded browsers; offer email there instead. */
+export function isSocialBrowser(userAgent: string): boolean {
+  return /\b(?:FBAN|FBAV|FBIOS|FBDV|FB_IAB|FB4A|Instagram)\b/i.test(userAgent);
+}
+
 export async function surfaceNow(): Promise<Surface> {
   try {
     const { Capacitor } = await import('@capacitor/core');

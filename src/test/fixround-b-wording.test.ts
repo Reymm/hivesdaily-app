@@ -21,12 +21,13 @@ describe('the weekly score is the UAS7 everywhere (M10)', () => {
 describe('research wording no longer says chronic hives has no known cause (M11)', () => {
   it('the card, the settings panel and the thank you agree with Learn', () => {
     const extras = src('extras.tsx');
-    expect(extras).not.toMatch(/no known cause|No known cause|the cause and the cure/);
-    expect(extras).toContain('No cure yet. Help change that.');
+    expect(extras).not.toMatch(/no known cause|No known cause|the cause and the cure|one day a cure|Help change that/);
+    // Matt, 18 Dec 2026: no promise that research finds a cure; the plain fact stays.
+    expect(extras).toContain('Your logs could help research.');
     expect(extras).toContain('Chronic hives has no cure yet, and why it starts is only partly understood.');
   });
   it('the wording change has a new version', () => {
-    expect(RESEARCH_WORDING_VERSION).toBe('research-v3-hives-2026-12-10');
+    expect(RESEARCH_WORDING_VERSION).toBe('research-v4-hives-2026-12-18');
   });
 });
 

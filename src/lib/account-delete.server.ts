@@ -15,6 +15,9 @@ export async function deleteAccountData(userId: string) {
   if (consentError) throw new AccountDeleteError('Could not delete your research consent records. Please try again.', true);
   const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(userId);
   if (authError) throw new AccountDeleteError('Could not delete your account. Please try again.', true);
+  // A second sweep once the account is gone: from here no device can write for it, so anything another device saved
+  // while the deletion was running is removed too and cannot come back.
+  for (const table of ['user_backups', 'consent_events'] as const) await supabaseAdmin.from(table).delete().eq('user_id', userId);
   return { ok: true as const };
 }
 /** The signed-in user behind a bearer token, or null. Used by the phone app route. */

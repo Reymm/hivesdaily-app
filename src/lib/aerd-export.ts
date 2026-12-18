@@ -32,7 +32,7 @@ export async function exportFile(content: BlobPart, name: string, type: string):
     reader.readAsDataURL(blob);
   });
   // Reuse this cache filename; keep it available until the receiving app reads it.
-  const path = `aerdaily-exports/${name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+  const path = `hivesdaily-exports/${name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
   const { uri } = await Filesystem.writeFile({ path, data, directory: Directory.Cache, recursive: true });
   try {
     await Share.share({ files: [uri] });

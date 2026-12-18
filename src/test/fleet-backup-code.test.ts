@@ -41,7 +41,7 @@ describe('fleet backup code', () => {
     storeCode(localStorage, 'nerd', [1, 2, 3, 4, 5, 6, 7]);
     expect(storedCode(localStorage, 'nerd')).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
-  it('Home: nothing before the first check-in, the ask right after it, then the small card until a sign in is linked', () => {
+  it('Home: nothing before the first check-in, the ask right after it, then the small card until a sign in is linked (apps that still show one)', () => {
     localStorage.clear();
     expect(ASK_AFTER_DAYS).toBe(1);
     expect(homeSafety(localStorage, 'nerd', false, 0)).toBe('none');
@@ -51,7 +51,9 @@ describe('fleet backup code', () => {
     const t0 = new Date('2026-12-12T10:00:00Z');
     markNotNow(localStorage, 'nerd', t0);
     expect(homeSafety(localStorage, 'nerd', false, 2, new Date('2026-12-15T10:00:00Z'))).toBe('reminder');
-    expect(homeSafety(localStorage, 'nerd', false, 2, new Date('2026-12-19T10:00:00Z'))).toBe('ask');
+    // The full ask comes back only after REASK_AFTER_DAYS (30 since 18 Dec 2026, was 7); apps without a Home card never show it again.
+    expect(homeSafety(localStorage, 'nerd', false, 2, new Date('2026-12-19T10:00:00Z'))).toBe('reminder');
+    expect(homeSafety(localStorage, 'nerd', false, 2, new Date('2027-01-11T10:00:00Z'))).toBe('ask');
     expect(homeSafety(localStorage, 'nerd', true, ASK_AFTER_DAYS)).toBe('none');
     markCodeSaved(localStorage, 'nerd');
     expect(homeSafety(localStorage, 'nerd', false, 30, new Date('2026-12-15T10:00:00Z'))).toBe('reminder');

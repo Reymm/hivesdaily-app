@@ -38,16 +38,20 @@ describe('HivesDaily identity and backend (conversion pack sections 1 and 2)', (
     expect(WEB_SUPPORT_LINKS).toEqual({ '1.99': 'https://buy.stripe.com/dRm8wP28tbqIc6M7zjenS0l', '4.99': 'https://buy.stripe.com/dRm9ATeVf7as0o4dXHenS0m', '9.99': 'https://buy.stripe.com/fZuaEXcN7bqI8UAaLvenS0n', once: 'https://buy.stripe.com/eVq9ATfZjbqI0o4bPzenS0o' });
   });
   it('uses the hives research wording version, headline, bundle id and placeholder support email', () => {
-    expect(RESEARCH_WORDING_VERSION).toBe('research-v3-hives-2026-12-10');
+    expect(RESEARCH_WORDING_VERSION).toBe('research-v4-hives-2026-12-18');
     expect(HEADLINE).toBe('Your Daily Chronic Hives Companion.');
     expect(SUPPORT_EMAIL).toBe('help@hivesdaily.com');
     expect(readFileSync(join(root, 'capacitor.config.ts'), 'utf8')).toContain("appId: 'com.hivesdaily.app'");
   });
 });
 
-describe('No sell wording (fleet rule)', () => {
-  it('has no never sell or never sold claim, in English or French, anywhere in src', () => {
-    const offenders = walk(join(root, 'src')).filter(f => !f.includes(join('src', 'test'))).filter(f => /never sell|never sold|do not sell|not sell your|ne vend|vendons|vendu/i.test(readFileSync(f, 'utf8')));
+describe('Never sold, never paid access (Matt, 18 Dec 2026; replaces the 10 Dec "no sell wording" rule)', () => {
+  it('says data is never sold, in English and French, and nothing anywhere in src says or implies paid access', () => {
+    const files = walk(join(root, 'src')).filter(f => !f.includes(join('src', 'test')));
+    const all = files.map(f => readFileSync(f, 'utf8')).join('\n');
+    expect(all).toContain('Your personal data is never sold.');
+    expect(all).toContain('Tes données personnelles ne sont jamais vendues.');
+    const offenders = files.filter(f => /may pay|paid access|pay for access|for access to this data|peuvent payer|accès payant/i.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });
 });

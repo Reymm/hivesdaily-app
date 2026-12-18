@@ -11,6 +11,7 @@ import { canonicalCode, codeSaved, codeWords, homeSafety, markAskShown, markCode
 import { backupCodeCall, emailCodeCall, emailCodeOf, parseEmailLink, type BackupCodeAnswer, type EmailLinkType } from './client';
 import { countLogs, joinStores, mergeProfiles, unnamedPair, type JoinOptions } from './join';
 import { BACKUP_STRINGS, backupText, type BackupStrings } from './strings';
+import { isSocialBrowser } from './oauth';
 
 export type FleetBackupApp<S> = {
   key: string;                     // short app key for local storage, e.g. 'hives'
@@ -37,10 +38,12 @@ export type FleetBackupApp<S> = {
   emailCode?: boolean;
   /** Phone app (true), website (false), not known yet (null): only for the words "this phone" or "this browser". */
   native?: boolean | null;
-  /** Research sharing is on: then logs are sent for research even before a sign in, so "this device only" is not said. */
+  /** Research sharing is on. Kept for callers: it never sends logs anywhere and never changes what the screens say about where logs are. */
   researchShare?: boolean;
   /** This device already backed up to its automatic account (set up before Dec 12): it keeps doing so, quietly. */
   silentBackup?: boolean;
+  /** Email and password, next to the email code, in apps that offer it. Leave out and no password field shows anywhere. */
+  password?: PasswordDoor;
   /** Signs in with the link from the email, pasted here (its one-time token). */
   verifyEmailLink: (tokenHash: string, type: EmailLinkType) => Promise<void>;
   /** The app's own sign in. Email ('restore') is a real sign in by email (link, and a code where the email carries
@@ -58,6 +61,22 @@ export type FleetBackupApp<S> = {
   /** Signs in with the code from the sign in email. In the phone apps the emailed link opens the browser, not the app, so the code is how email sign in finishes there. */
   verifyEmailCode: (email: string, code: string, purpose: 'link' | 'restore') => Promise<void>;
 };
+/**
+ * The password door. Each call throws the backend's own error; the screen turns it into plain words (passwordProblem).
+ * signUp answers 'confirm' when the address must first type the emailed code, 'signed-in' when it is in at once, and
+ * 'taken' when the address already has an account (made by code, Google, Apple or password): nothing is created then.
+ * A reset is the emailed code first (resetEnter signs the person in), then setPassword, so a refused password can be
+ * tried again without a new email. It works for any account with an email, so a code or Google account gains a password
+ * without a second account.
+ */
+export type PasswordDoor = {
+  signUp(email: string, password: string): Promise<'confirm' | 'signed-in' | 'taken'>;
+  signIn(email: string, password: string): Promise<void>;
+  forgot(email: string): Promise<void>;
+  resetEnter(email: string, code: string): Promise<void>;
+  setPassword(password: string): Promise<void>;
+};
+export const PASSWORD_MIN = 8;
 /** Which account this device last used, so a device whose account was folded into another one can follow it. */
 export const accountKey = (key: string) => `${key}-account`;
 async function rememberAccount(app: FleetBackupApp<unknown>) { const id = await app.accountId().catch(() => null); if (id) localStorage.setItem(accountKey(app.key), id); return id; }
@@ -69,6 +88,10 @@ export const SIGNED_IN_EVENT = 'fleet-signed-in';
 /** Home tells other cards whether the full sign in ask is showing, so only one ask shows at a time. */
 const ASK_EVENT = 'fleet-sign-in-ask';
 let askShowing: boolean | null = null;
+/** Which tab the password form opens on: Sign up, unless the person pressed Sign in. */
+const DOOR_EVENT = 'fleet-start-door';
+let startDoor: 'signin' | 'signup' = 'signin';
+export function setStartDoor(d: 'signin' | 'signup') { startDoor = d; if (typeof window !== 'undefined') window.dispatchEvent(new Event(DOOR_EVENT)); }
 function reportAsk(showing: boolean) { askShowing = showing; window.dispatchEvent(new Event(ASK_EVENT)); }
 const profileIds = (store: unknown): string[] => { const p = (store as { profiles?: { id?: unknown }[] } | null)?.profiles; return Array.isArray(p) ? p.map(x => String(x?.id)) : []; };
 /** After a join: if this phone had one profile and the join left two with no name, ask (never merge on our own). */
@@ -172,15 +195,138 @@ const APPLE_LOGO = <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="
  * there is no sign up / sign in choice and no password (so no Forgot password). No paragraphs.
  */
 function SignInChoices({ app }: { app: FleetBackupApp<unknown>; emailOpen?: boolean; start?: EmailDoor }) {
-  const google = can(app, 'google'), apple = can(app, 'apple');
+  const [social, setSocial] = useState(false);
+  useEffect(() => { setSocial(isSocialBrowser(window.navigator.userAgent)); }, []);
+  const google = can(app, 'google') && !social, apple = can(app, 'apple');
   return <div className="account-choices" data-testid="sign-in-choices">
+    {social && can(app, 'google') && <p className="text-sm bg-muted rounded-xl p-4" role="status" data-testid="social-browser-note">{t(app, 'oauthSocialBrowser')}</p>}
     {(google || apple) && <div className="account-providers">
       {apple && <Button type="button" className="account-provider account-apple" data-testid="door-apple" onClick={() => void startSignIn(app, 'apple', 'restore')}>{APPLE_LOGO}<span>{t(app, 'byApple')}</span></Button>}
       {google && <Button type="button" variant="outline" className="account-provider" data-testid="door-google" onClick={() => void startSignIn(app, 'google', 'restore')}>{GOOGLE_G}<span>{t(app, 'byGoogle')}</span></Button>}
       <div className="account-or" aria-hidden="true"><span>{t(app, 'or')}</span></div>
     </div>}
-    <EmailCodeForm app={app} door="signin" />
+    <EmailOrPassword app={app} />
   </div>;
+}
+
+/** The email code first. Where the app offers passwords, one quiet link swaps to the password form and back. */
+function EmailOrPassword({ app }: { app: FleetBackupApp<unknown> }) {
+  const [pw, setPw] = useState(true);
+  if (!app.password) return <EmailCodeForm app={app} door="signin" />;
+  const swap = <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" data-testid="door-swap" onClick={() => setPw(v => !v)}>{t(app, pw ? 'useCode' : 'usePassword')}</button>;
+  return pw ? <PasswordForm app={app} door={app.password} swap={swap} /> : <><EmailCodeForm app={app} door="signin" />{swap}</>;
+}
+
+/** The backend's answer in plain words: never "no connection" for a wrong password, and never a claim that something changed. */
+export function passwordProblem(e: unknown, step: 'signin' | 'signup' | 'forgot' | 'code' | 'set'): keyof BackupStrings {
+  const x = (e ?? {}) as { code?: unknown; status?: unknown; message?: unknown; name?: unknown };
+  const code = String(x.code ?? ''), msg = String(x.message ?? '');
+  if (x.status === 429 || /rate_limit/.test(code) || /rate limit|too many/i.test(msg)) return 'pwTooMany';
+  if (emailTaken(e)) return 'pwTaken';
+  if (code === 'weak_password' || /weak|at least \d+ char|pwned|known to be/i.test(msg)) return 'pwWeak';
+  if (code === 'same_password' || /different from the old/i.test(msg)) return 'pwSame';
+  if (code === 'email_not_confirmed' || /not confirmed/i.test(msg)) return 'pwUnconfirmed';
+  if (code === 'email_address_invalid' || code === 'validation_failed' || /invalid.*email|email.*invalid/i.test(msg)) return 'pwBadEmail';
+  if (step === 'signin' && (code === 'invalid_credentials' || /invalid login|invalid credentials/i.test(msg))) return 'pwWrong';
+  if (step === 'code' && (code === 'otp_expired' || /expired|invalid/i.test(msg))) return 'emailCodeWrong';
+  if (x.name === 'AuthRetryableFetchError' || /fetch|network/i.test(msg)) return 'errOffline';
+  return 'pwFailed';
+}
+
+type PwStep = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset';
+/**
+ * Email and password: Sign in or Sign up, Forgot password, and the emailed code that finishes a sign up or a reset.
+ * Signing in this way joins this device's logs into the account exactly as the email code does (finishSignIn).
+ */
+function PasswordForm({ app, door, swap }: { app: FleetBackupApp<unknown>; door: PasswordDoor; swap: React.ReactNode }) {
+  const [step, setStep] = useState<PwStep>(startDoor);
+  useEffect(() => { const on = () => setStep(s => (s === 'signin' || s === 'signup' ? startDoor : s)); window.addEventListener(DOOR_EVENT, on); return () => window.removeEventListener(DOOR_EVENT, on); }, []);
+  /** The backend's emails carry a button, not a typed code: the button finishes the sign up or opens the new password page. */
+  const linkOnly = app.emailCode !== true;
+  const [email, setEmail] = useState('');
+  const [pass, setPass] = useState('');
+  const [code, setCode] = useState('');
+  const [show, setShow] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<keyof BackupStrings | null>(null);
+  const id = `${app.key}-pw`;
+  const go = (next: PwStep) => { setStep(next); setNote(null); setCode(''); setEntered(false); if (next !== 'confirm') setPass(''); };
+  async function arm() { await codeForClaim(app); localStorage.setItem(pendingSignInKey(app.key), '1'); }
+  async function done(key?: keyof BackupStrings) {
+    const r = await finishSignIn(app).catch(() => ({ ok: false as const, message: t(app, 'errOffline') }));
+    if (r && !r.ok) toast.error(r.message); else toast.success(key ? t(app, key) : signedInText(app, r));
+    window.dispatchEvent(new Event(SIGNED_IN_EVENT));
+  }
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const to = email.trim();
+    if (!to || busy) return;
+    if ((step === 'signup' || step === 'reset') && pass.length < PASSWORD_MIN) { setNote('pwShort'); return; }
+    setBusy(true); setNote(null);
+    const failed = (x: unknown, at: Parameters<typeof passwordProblem>[1]) => { const k = passwordProblem(x, at); setNote(k); if (k === 'pwTaken') { setStep('signin'); setPass(''); } };
+    try {
+      if (step === 'signin') {
+        await arm();
+        try { await door.signIn(to, pass); } catch (x) { localStorage.removeItem(pendingSignInKey(app.key)); failed(x, 'signin'); return; }
+        await done();
+      } else if (step === 'signup') {
+        await arm();
+        let r: Awaited<ReturnType<PasswordDoor['signUp']>>;
+        try { r = await door.signUp(to, pass); } catch (x) { localStorage.removeItem(pendingSignInKey(app.key)); failed(x, 'signup'); return; }
+        if (r === 'taken') { localStorage.removeItem(pendingSignInKey(app.key)); setNote('pwTaken'); setStep('signin'); setPass(''); }
+        else if (r === 'confirm') setStep('confirm');
+        else await done();
+      } else if (step === 'confirm') {
+        const c = emailCodeOf(code);
+        if (!c) { setNote('emailCodeWrong'); return; }
+        localStorage.setItem(pendingSignInKey(app.key), '1');
+        try { await app.verifyEmailCode(to, c, 'restore'); } catch (x) { failed(x, 'code'); return; }
+        await done();
+      } else if (step === 'forgot') {
+        // The same answer whether or not the address has an account: the backend does not say, and neither do we.
+        try { await door.forgot(to); } catch (x) { const k = passwordProblem(x, 'forgot'); if (k === 'pwTooMany' || k === 'pwBadEmail' || k === 'errOffline') { setNote(k); return; } }
+        setStep('reset'); setPass(''); setCode(''); setEntered(false);
+      } else {
+        if (!entered) {
+          const c = emailCodeOf(code);
+          if (!c) { setNote('emailCodeWrong'); return; }
+          await arm();
+          try { await door.resetEnter(to, c); setEntered(true); } catch (x) { localStorage.removeItem(pendingSignInKey(app.key)); failed(x, 'code'); return; }
+        }
+        // The code has signed the person in, so this panel may close. If the new password is refused, say so where it will still be
+        // seen (the sign-in panel closes once signed in): nothing claims it was saved.
+        try { await door.setPassword(pass); } catch (x) { failed(x, 'set'); toast.error(t(app, 'pwNotSaved')); await done().catch(() => null); return; }
+        await done('pwResetDone');
+      }
+    } catch { setNote('errOffline'); }
+    finally { setBusy(false); }
+  }
+  const emailField = <input className="field" type="email" required autoComplete="email" aria-label={t(app, 'emailLabel')} placeholder={t(app, 'emailLabel')} value={email} onChange={e => setEmail(e.target.value)} readOnly={step === 'confirm' || step === 'reset'} />;
+  const fresh = step === 'signup' || step === 'reset';
+  const passField = <div className="relative">
+    <input id={`${id}-pass`} className="field" style={{ paddingRight: '5rem' }} type={show ? 'text' : 'password'} required minLength={fresh ? PASSWORD_MIN : undefined} autoComplete={fresh ? 'new-password' : 'current-password'} aria-label={t(app, fresh && step === 'reset' ? 'pwNewLabel' : 'pwLabel')} placeholder={t(app, step === 'reset' ? 'pwNewLabel' : 'pwLabel')} value={pass} onChange={e => setPass(e.target.value)} />
+    <button type="button" className="absolute right-1 top-1/2 -translate-y-1/2 min-h-11 px-3 text-sm font-semibold text-primary" aria-pressed={show} data-testid="pw-show" onClick={() => setShow(v => !v)}>{t(app, show ? 'pwHide' : 'pwShow')}</button>
+  </div>;
+  const codeField = <input id={`${id}-code`} className="field" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} aria-label={t(app, 'emailCodeLabel')} placeholder={t(app, 'emailCodeLabel')} value={code} onChange={e => setCode(e.target.value)} required />;
+  const link = (label: keyof BackupStrings, to: PwStep, testId: string) => <button type="button" className="text-sm underline text-muted-foreground text-left min-h-11" data-testid={testId} onClick={() => go(to)}>{t(app, label)}</button>;
+  return <form className="account-email" data-testid={`password-${step}`} onSubmit={e => void submit(e)}>
+    {(step === 'signin' || step === 'signup') && <div className="account-tabs" role="tablist">
+      {(['signin', 'signup'] as const).map(k => <button key={k} type="button" role="tab" aria-selected={step === k} className={`account-tab${step === k ? ' is-on' : ''}`} data-testid={`pw-tab-${k}`} onClick={() => { if (step !== k) { setStep(k); setNote(null); } }}>{t(app, k === 'signin' ? 'signIn' : 'signUp')}</button>)}
+    </div>}
+    {step === 'forgot' && <p className="text-sm">{t(app, linkOnly ? 'pwForgotBodyLink' : 'pwForgotBody')}</p>}
+    {step === 'confirm' && <p className="text-sm" role="status">{t(app, linkOnly ? 'pwConfirmSentLink' : 'pwConfirmSent', { email: email.trim() })}</p>}
+    {step === 'reset' && <p className="text-sm" role="status">{t(app, linkOnly ? 'pwForgotSentLink' : 'pwForgotSent', { email: email.trim() })}</p>}
+    {emailField}
+    {!linkOnly && (step === 'confirm' || (step === 'reset' && !entered)) && codeField}
+    {(step === 'signin' || step === 'signup' || (step === 'reset' && !linkOnly)) && passField}
+    {(step === 'signup' || (step === 'reset' && !linkOnly)) && <p className="text-xs text-muted-foreground">{t(app, 'pwRule')}</p>}
+    {note && <p className="text-sm font-semibold text-destructive" role="alert" data-testid="pw-note">{t(app, note)}</p>}
+    {!(linkOnly && (step === 'confirm' || step === 'reset')) && <Button type="submit" className="account-send" disabled={busy} data-testid="pw-submit">{t(app, step === 'signin' ? 'signIn' : step === 'signup' ? 'signUp' : step === 'confirm' ? 'pwConfirmAction' : step === 'forgot' ? (linkOnly ? 'pwForgotSendLink' : 'pwForgotSend') : 'pwResetAction')}</Button>}
+    {step === 'signin' && link('pwForgot', 'forgot', 'pw-forgot')}
+    {(step === 'forgot' || step === 'reset' || step === 'confirm') && link('pwBack', 'signin', 'pw-back')}
+    {(step === 'signin' || step === 'signup') && swap}
+  </form>;
 }
 
 /** The one account panel (owner decision, Dec 12: one screen, like real apps). Home, Settings and setup all show it. */
@@ -242,16 +388,13 @@ export function BackupCodeExtra({ app }: { app: FleetBackupApp<unknown> }) {
     setEntering(false); setTyped('');
   }
   return <details className="surface" data-testid="backup-code-extra">
-    <summary className="cursor-pointer text-base font-bold min-h-11 flex items-center">{t(app, 'codeExtraTitle')}</summary>
-    <p className="text-sm mt-3">{t(app, 'codeExtraBody')}</p>
-    <div className="mt-4"><BackupCodeCard app={app} compact /></div>
+    <summary className="cursor-pointer text-sm underline text-muted-foreground min-h-11 flex items-center">{t(app, 'restoreByCode')}</summary>
     {!entering ? <Button variant="outline" className="mt-4" onClick={() => setEntering(true)}><RotateCcw />{t(app, 'restoreByCode')}</Button>
       : <form onSubmit={go} className="stack mt-4">
         <label className="text-sm font-bold" htmlFor={`${app.key}-code`}>{t(app, 'restoreCodeLabel')}</label>
         <textarea id={`${app.key}-code`} className="field min-h-24" autoComplete="off" autoCapitalize="none" spellCheck={false} value={typed} onChange={e => setTyped(e.target.value)} required />
         <Button type="submit" disabled={busy}>{t(app, 'restoreTitle')}</Button>
       </form>}
-    <MergeProfilesAsk app={app} />
   </details>;
 }
 /** First design name, kept so app adapters need not change twice. */
@@ -314,6 +457,7 @@ export const LinkSignIn = SignInSettings;
 
 /** Starts a sign in, remembering to join this phone's logs into the account when it comes back. */
 export async function startSignIn(app: FleetBackupApp<unknown>, how: 'email' | 'apple' | 'google', purpose: 'link' | 'restore', email?: string) {
+  if (how === 'google' && isSocialBrowser(window.navigator.userAgent)) { toast.error(t(app, 'oauthSocialBrowser')); return; }
   if (how !== 'email' || purpose === 'restore') {
     // Apple, Google and email restore sign in to that account; they do not link onto this one (that needs manual
     // identity linking, which Lovable Cloud does not offer). So an automatic account gets a backup code first:
@@ -445,7 +589,7 @@ export function useStorageState(app: FleetBackupApp<unknown>): StorageState | nu
 /** The footer line: "Saved on this phone only" (or "in this browser") until a sign in, then "Backed up to your account". */
 export function StorageLine({ app }: { app: FleetBackupApp<unknown> }) {
   const s = useStorageState(app);
-  const k: keyof BackupStrings = s === 'account' ? 'storeAccount' : s === 'code' || s === 'unsigned' ? 'storeNotSigned'
+  const k: keyof BackupStrings = s === 'account' ? 'storeAccount' : s === 'code' || s === 'unsigned' ? 'storePrivate'
     : s === 'device' && app.native === true ? 'storePhone' : s === 'device' && app.native === false ? 'storeWeb' : 'storePrivate';
   return <span data-testid="storage-line">{t(app, k)}</span>;
 }

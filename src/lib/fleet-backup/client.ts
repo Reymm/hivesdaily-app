@@ -64,10 +64,30 @@ export async function emailCodeCall(origin: string, body: { action: 'email-code'
   } catch { return { ok: false, kind: 'offline', message: 'No connection. Try again when you are online.' }; }
 }
 
+/**
+ * Email and password sign up through the app's own mailer, so the new account gets ONE email: the welcome with the
+ * confirm button. 'no-mailer' (or no answer) means the server cannot send it, and the caller uses the backend's own
+ * sign up instead. The password goes to the app's own server over https and is never stored or logged there.
+ */
+export async function passwordSignupCall(origin: string, body: { email: string; password: string; redirectTo: string; lang: string }, fetcher: typeof fetch = fetch): Promise<'confirm' | 'taken' | 'weak' | 'bad-email' | 'no-mailer'> {
+  try {
+    const res = await fetcher(`${origin.replace(/\/$/, '')}${BACKUP_CODE_ROUTE}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'password-signup', ...body }) });
+    const answer = await res.json().catch(() => ({})) as { ok?: unknown; kind?: unknown };
+    if (answer.ok === true) return 'confirm';
+    return answer.kind === 'taken' || answer.kind === 'weak' || answer.kind === 'bad-email' ? answer.kind : 'no-mailer';
+  } catch { return 'no-mailer'; }
+}
+
 /** Tokens handed back by an Apple or Google sign in that finished in the system browser (implicit flow: in the #hash). */
 export function oauthTokensOf(url: string): { access_token: string; refresh_token: string } | null {
   const i = url.indexOf('#'); if (i < 0) return null;
   const p = new URLSearchParams(url.slice(i + 1));
   const a = p.get('access_token'), r = p.get('refresh_token');
   return a && r ? { access_token: a, refresh_token: r } : null;
+}
+
+/** What a password sign up did: the address already has an account (nothing was created), it is signed in at once, or it must confirm by email first. */
+export function signUpOutcome(data: { user?: { identities?: unknown[] | null } | null; session?: unknown } | null): 'confirm' | 'signed-in' | 'taken' {
+  if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return 'taken';
+  return data?.session ? 'signed-in' : 'confirm';
 }

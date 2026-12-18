@@ -9,8 +9,8 @@ describe('country facts and safety rules', () => {
     expect(COUNTRIES.map(c => c.code)).toEqual(['US','CA','GB','IE','AU','NZ']);
     expect(COUNTRIES.map(c => c.name)).toEqual(['United States','Canada','United Kingdom','Ireland','Australia','New Zealand']);
   });
-  it('US and Canada keep their original research behaviour (no age gate)', () => {
-    for (const country of ['US','CA'] as const) expect(countryResearchAllowed({country})).toBe(true);
+  it('US and Canada are adults only too (Matt, 18 Dec 2026): locked until 18 or older is confirmed', () => {
+    for (const country of ['US','CA'] as const) { expect(countryResearchAllowed({country})).toBe(false); expect(countryResearchAllowed({country,researchAgeBand:'16to17'})).toBe(false); expect(countryResearchAllowed({country,researchAgeBand:'adult'})).toBe(true); }
   });
   it('Xolair, Dupixent and Rhapsido status lines follow the content pack per country', () => {
     for (const c of COUNTRIES) {
@@ -58,13 +58,13 @@ describe('country facts and safety rules', () => {
     }
     expect(parseBackup(JSON.stringify(store))).toEqual(store);
   });
-  it('UK consent starts at 13', () => {
-    expect(countryResearchAllowed({country:'GB',researchAgeBand:'under13'})).toBe(false);
-    expect(countryResearchAllowed({country:'GB',researchAgeBand:'13to14'})).toBe(true);
+  it('UK research is adults only (Matt, 18 Dec 2026; was 13 and over)', () => {
+    for (const age of ['under13','13to14','15','16to17'] as const) expect(countryResearchAllowed({country:'GB',researchAgeBand:age})).toBe(false);
+    expect(countryResearchAllowed({country:'GB',researchAgeBand:'adult'})).toBe(true);
   });
-  it('Ireland consent starts at 16', () => {
-    expect(countryResearchAllowed({country:'IE',researchAgeBand:'15'})).toBe(false);
-    expect(countryResearchAllowed({country:'IE',researchAgeBand:'16to17'})).toBe(true);
+  it('Ireland research is adults only (Matt, 18 Dec 2026; was 16 and over)', () => {
+    for (const age of ['under13','13to14','15','16to17'] as const) expect(countryResearchAllowed({country:'IE',researchAgeBand:age})).toBe(false);
+    expect(countryResearchAllowed({country:'IE',researchAgeBand:'adult'})).toBe(true);
   });
   for (const country of ['AU','NZ'] as const) it(`${country} blocks all under-18 opt-ins without verified parental consent`, () => {
     for (const age of ['under13','13to14','15','16to17'] as const) {

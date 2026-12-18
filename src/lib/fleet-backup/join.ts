@@ -4,8 +4,9 @@
  *
  * - A log is any object with a string `id` inside a list. Every log from both piles ends up in the
  *   result exactly once. Two copies with the same id and the same content become one.
- * - Same id but different content: the join stops and changes nothing (conflict).
- * - Lists named in `perDay` (one entry per date, like daily check-ins): two different entries on
+ * - Same id but different content: the join stops and changes nothing (conflict). In a `perDay` list
+ *   with `perDayNewest` set (a check in edited while signed out), the copy edited last is kept instead.
+ * - Lists named in `perDay` (one entry per date, like daily check ins): two different entries on
  *   the same date are one entry if they match apart from the id; otherwise the join stops.
  * - A log that holds its own lists of logs (a treatment and its doses) is joined inside: its doses
  *   are joined the same way, and its settings come from this phone.
@@ -26,7 +27,8 @@ export type JoinResult<S> =
   | { ok: true; store: S; stats: JoinStats }
   | { ok: false; reason: 'too-many-profiles' | 'conflicts' | 'not-a-store'; conflicts: JoinConflict[] };
 /** settingsLists: lists whose entries are set up rather than logged (a treatment): the same id is the same thing, its settings come from this phone and its own logs (doses) are joined. */
-export type JoinOptions = { perDay?: readonly string[]; settingsLists?: readonly string[]; maxProfiles?: number };
+/** perDayNewest: a timestamp field; when two different entries share a date, the one edited last is kept instead of stopping. */
+export type JoinOptions = { perDayNewest?: string; perDay?: readonly string[]; settingsLists?: readonly string[]; maxProfiles?: number };
 
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isLog = (v: unknown): v is Obj & { id: string } => isObj(v) && typeof v['id'] === 'string' && v['id'] !== '';
@@ -41,7 +43,7 @@ export function canonical(v: unknown): string {
 }
 const withoutId = (o: Obj) => { const { id: _id, ...rest } = o; return canonical(rest); };
 
-type Ctx = { perDay: ReadonlySet<string>; settingsLists: ReadonlySet<string>; conflicts: JoinConflict[]; stats: JoinStats; profile: string };
+type Ctx = { newest?: string | undefined; perDay: ReadonlySet<string>; settingsLists: ReadonlySet<string>; conflicts: JoinConflict[]; stats: JoinStats; profile: string };
 
 function joinLists(here: Obj[], other: Obj[], list: string, ctx: Ctx): Obj[] {
   const out: Obj[] = here.map(x => ({ ...x }));
@@ -54,20 +56,29 @@ function joinLists(here: Obj[], other: Obj[], list: string, ctx: Ctx): Obj[] {
     const h = out[i]!;
     if (canonical(h) === canonical(o)) { ctx.stats.alreadyHere++; continue; }
     if (ctx.settingsLists.has(list) || hasNestedLogs(h) || hasNestedLogs(o)) { out[i] = joinObjects(h, o, ctx); continue; }
+    // The same check in edited on both sides: the edit made last wins; with no time on either, this phone's stays.
+    if (ctx.newest && ctx.perDay.has(list)) { ctx.stats.alreadyHere++; if (String(o[ctx.newest] ?? '') > String(h[ctx.newest] ?? '')) out[i] = { ...o }; continue; }
     ctx.conflicts.push({ profile: ctx.profile, list, id: o['id'] as string, reason: 'same-id-different' });
   }
   if (!ctx.perDay.has(list)) return out;
   // One entry per date: a new date from the other pile is fine; a second entry on a date this phone has is not.
   const byDate = new Map<string, Obj>();
   for (const x of out) if (!fromOther.has(x['id'] as string) && typeof x['date'] === 'string') byDate.set(x['date'], x);
-  return out.filter(x => {
+  const lose = new Set<string>();
+  const kept = out.filter(x => {
     if (!fromOther.has(x['id'] as string) || typeof x['date'] !== 'string') return true;
     const mine = byDate.get(x['date']);
     if (!mine) { byDate.set(x['date'], x); return true; }
     if (withoutId(mine) === withoutId(x)) { ctx.stats.fromOther--; ctx.stats.alreadyHere++; return false; }
+    if (ctx.newest) {
+      ctx.stats.fromOther--; ctx.stats.alreadyHere++;
+      if (String(x[ctx.newest] ?? '') > String(mine[ctx.newest] ?? '')) { lose.add(mine['id'] as string); byDate.set(x['date'], x); return true; }
+      return false;
+    }
     ctx.conflicts.push({ profile: ctx.profile, list, id: x['id'] as string, date: x['date'], reason: 'same-day-different' });
     return true;
   });
+  return lose.size ? kept.filter(x => !lose.has(x['id'] as string)) : kept;
 }
 
 function joinObjects(here: Obj, other: Obj, ctx: Ctx): Obj {
@@ -111,7 +122,7 @@ export function joinStores<S>(here: S, other: S, opts: JoinOptions = {}): JoinRe
   theirs.forEach((t, j) => {
     const i = pairs.get(j);
     if (i === undefined) { profiles.push({ ...t }); stats.fromOther += countLogs(t); return; }
-    profiles[i] = joinObjects(profiles[i]!, { ...t, id: profiles[i]!['id'] as Json }, { perDay, settingsLists, conflicts, stats, profile: String(profiles[i]!['id']) });
+    profiles[i] = joinObjects(profiles[i]!, { ...t, id: profiles[i]!['id'] as Json }, { newest: opts.perDayNewest, perDay, settingsLists, conflicts, stats, profile: String(profiles[i]!['id']) });
   });
   if (profiles.length > (opts.maxProfiles ?? 2)) return { ok: false, reason: 'too-many-profiles', conflicts: [] };
   if (conflicts.length) return { ok: false, reason: 'conflicts', conflicts };
@@ -159,7 +170,7 @@ export function mergeProfiles<S>(store: S, keep: string, drop: string, opts: Joi
   if (!k || !d || keep === drop) return { ok: false, reason: 'not-a-store', conflicts: [] };
   const conflicts: JoinConflict[] = [];
   const stats: JoinStats = { fromOther: 0, alreadyHere: 0 };
-  const merged = joinObjects(k, { ...d, id: keep }, { perDay: new Set(opts.perDay ?? []), settingsLists: new Set(opts.settingsLists ?? []), conflicts, stats, profile: keep });
+  const merged = joinObjects(k, { ...d, id: keep }, { newest: opts.perDayNewest, perDay: new Set(opts.perDay ?? []), settingsLists: new Set(opts.settingsLists ?? []), conflicts, stats, profile: keep });
   if (conflicts.length) return { ok: false, reason: 'conflicts', conflicts };
   const out: Obj = { ...s, profiles: profiles.filter(p => p['id'] !== drop).map(p => p['id'] === keep ? merged : p) };
   if (out['active'] === drop) out['active'] = keep;

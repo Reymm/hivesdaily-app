@@ -23,11 +23,11 @@ const door = (_name?: 'sign-in', email = 'a@b.c') => {
 describe('simplified account pattern (owner decision, Dec 12)', () => {
   beforeEach(() => { localStorage.clear(); globalThis.fetch = noMailer() as unknown as typeof fetch; });
 
-  it('nothing leaves the device before a sign in, a saved backup code or research sharing', () => {
+  it('nothing leaves the device before a sign in or a saved backup code; research sharing alone never uploads', () => {
     expect(uploadAllowed({ linked: false, codeSaved: false, researchShare: false })).toBe(false);
     expect(uploadAllowed({ linked: true, codeSaved: false, researchShare: false })).toBe(true);
     expect(uploadAllowed({ linked: false, codeSaved: true, researchShare: false })).toBe(true);
-    expect(uploadAllowed({ linked: false, codeSaved: false, researchShare: true })).toBe(true);
+    expect(uploadAllowed({ linked: false, codeSaved: false, researchShare: true })).toBe(false);
     expect(uploadAllowed({ linked: false, codeSaved: false, researchShare: false, silentBackup: true })).toBe(true);
     expect(storageState({ linked: false, codeSaved: false, researchShare: false, silentBackup: true })).toBe('unsigned');
     expect(storageState({ linked: true, codeSaved: true, researchShare: true })).toBe('account');
@@ -50,7 +50,7 @@ describe('simplified account pattern (owner decision, Dec 12)', () => {
     localStorage.setItem(codeKeys('s').savedAt, '2026-12-12T10:00:00Z');
     const b = render(<StorageLine app={base({ native: true })} />);
     // The backup code is retired from the screens (one account system): a saved code reads as not signed in yet.
-    await waitFor(() => expect(b.container.textContent).toBe('Private by default. Not signed in yet.'));
+    await waitFor(() => expect(b.container.textContent).toBe('Private by default.'));
   });
 
   it('Settings before a sign in: plain words, no backup claim', async () => {

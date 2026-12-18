@@ -16,10 +16,9 @@ const answer = (body: unknown, status = 200) => vi.fn(async (_u: string, _i?: Re
 describe('one account system (owner decision, Dec 12)', () => {
   beforeEach(() => localStorage.clear());
 
-  it('every language has Continue, "or", Google, Apple and Sign out; no Forgot password anywhere, and never a password field', () => {
+  it('every language has Continue, "or", Google, Apple and Sign out; an app with no password door never shows a password field', () => {
     for (const col of Object.values(BACKUP_STRINGS)) {
       for (const k of ['sendCode', 'or', 'byGoogle', 'byApple', 'signOut'] as const) expect(col[k]).toBeTruthy();
-      expect(Object.keys(col).some(k => /forgot/i.test(k))).toBe(false);
     }
     render(<KeepSafe app={base()} onDone={() => {}} />);
     expect(document.querySelector('input[type=password]')).toBeNull();
@@ -71,14 +70,14 @@ describe('the server side of the code email', () => {
     const d: EmailDeps = { otp: async () => ({ code: '482913', userId: 'u1', meta }), setMeta: async (_id, m) => { metas.push(m); }, send: async m => { sent.push(m); }, now: () => now };
     return { d, sent, metas };
   };
-  const APP = { name: 'BroncDaily', lang: 'en' as const, community: false };
+  const APP = { name: 'HivesDaily', lang: 'en' as const, community: false, welcome: true };
 
   it('emails the code, never returns it', async () => {
     const { d, sent } = deps();
     const r = await sendEmailCode(d, APP, ' A@B.co ', true);
     expect(r).toEqual({ ok: true, sent: true });
     expect(JSON.stringify(r)).not.toContain('482913');
-    expect(sent[0]!.subject).toBe('482913 is your BroncDaily code');
+    expect(sent[0]!.subject).toBe('482913 is your HivesDaily code');
     expect(sent[0]!.text).toContain('No password needed.');
   });
   it('one email a minute, five an hour, per address', () => {
@@ -94,15 +93,22 @@ describe('the server side of the code email', () => {
     expect(await sendEmailCode(d, APP, 'a@b.co', false)).toMatchObject({ ok: false, kind: 'no-mailer' });
     expect(sent).toHaveLength(0);
   });
+  it('welcome: only an app that switched it on sends one', async () => {
+    const { d, sent } = deps({}, Date.parse('2026-12-12T12:00:00Z'));
+    expect(await sendWelcome(d, { ...APP, welcome: false }, { id: 'u1', email: 'a@b.co', created_at: '2026-12-12T11:00:00Z' }, true)).toEqual({ ok: true, sent: false });
+    expect(sent).toHaveLength(0);
+  });
   it('welcome: once, only for a new account, and in the app language and wording rule', async () => {
     const now = Date.parse('2026-12-12T12:00:00Z');
     const { d, sent } = deps({}, now);
     expect(await sendWelcome(d, APP, { id: 'u1', email: 'a@b.co', created_at: '2026-12-12T11:00:00Z' }, true)).toEqual({ ok: true, sent: true });
-    expect(sent[0]!.text).toContain('Built with the ones who live with this daily.');
+    // The approved welcome (AERDaily/BroncDaily, 18 Dec 2026): what the app is for, one first step, private by default, signed Matt.
+    expect(sent[0]!.text).toContain('HivesDaily is a free daily check-in to help you keep track of how you are doing.');
+    expect(sent[0]!.text.trim().endsWith('Take care,\nMatt')).toBe(true);
     expect(await sendWelcome(d, APP, { id: 'u1', email: 'a@b.co', created_at: '2026-12-12T11:00:00Z', app_metadata: { fleet_welcomed: 1 } }, true)).toEqual({ ok: true, sent: false });
     expect(await sendWelcome(d, APP, { id: 'u2', email: 'old@b.co', created_at: '2026-01-01T00:00:00Z' }, true)).toEqual({ ok: true, sent: false });
     expect(sent).toHaveLength(1);
-    expect(welcomeMail({ name: 'AERDaily', lang: 'en', community: true }, 'a@b.co').text).toContain('Built by a member of the community.');
+    expect(welcomeMail({ name: 'HivesDaily', lang: 'fr', community: false, team: 'Helping Groups' }, 'a@b.co').text.trim().endsWith('Prends soin de toi,\nMatt\nHelping Groups')).toBe(true);
     const es = codeMail({ name: 'EREA Daily', lang: 'es', community: false }, 'a@b.co', '123456');
     expect(es.subject).toBe('123456 es tu código de EREA Daily');
     expect(es.text).not.toMatch(/\b(the|your|code)\b/i);
@@ -117,8 +123,8 @@ describe('Google and Apple, one way everywhere', () => {
     expect(providersFor({ web: ['google'], android: [], ios: [] }, null)).toEqual([]);
   });
   it('the phone app takes the tokens back from its own address', () => {
-    expect(callbackUrl('com.broncdaily.app')).toBe('com.broncdaily.app://auth-callback');
-    expect(oauthTokensOf('com.broncdaily.app://auth-callback#access_token=a.b.c&refresh_token=r1&token_type=bearer')).toEqual({ access_token: 'a.b.c', refresh_token: 'r1' });
-    expect(oauthTokensOf('com.broncdaily.app://auth-callback?error=access_denied')).toBeNull();
+    expect(callbackUrl('com.hivesdaily.app')).toBe('com.hivesdaily.app://auth-callback');
+    expect(oauthTokensOf('com.hivesdaily.app://auth-callback#access_token=a.b.c&refresh_token=r1&token_type=bearer')).toEqual({ access_token: 'a.b.c', refresh_token: 'r1' });
+    expect(oauthTokensOf('com.hivesdaily.app://auth-callback?error=access_denied')).toBeNull();
   });
 });

@@ -10,6 +10,8 @@
  * - A log changed on one side only takes that change.
  * - A log removed on one side is removed, unless the other side changed it since (then it stays).
  * - The same setting or field changed differently on both sides: this device's value is kept.
+ * - The same log changed on both sides, where logs carry an edit time (`newest`): the whole log
+ *   edited last is kept, whichever device is syncing.
  * - With no base yet (first sync of this device with this account) nothing is removed: the two
  *   sides are joined by id.
  *
@@ -26,16 +28,16 @@ const isLogs = (v: unknown): v is Obj[] => Array.isArray(v) && v.every(isLog);
 const same = (a: unknown, b: unknown) => canonical(a) === canonical(b);
 const MISSING = undefined;
 
-function merge(base: unknown, here: unknown, there: unknown): unknown {
+function merge(base: unknown, here: unknown, there: unknown, newest?: string | undefined): unknown {
   if (same(here, there)) return here;
   if (base !== MISSING && same(here, base)) return there;
   if (base !== MISSING && same(there, base)) return here;
-  if (isLogs(here) && isLogs(there) && (base === MISSING || isLogs(base))) return mergeLogs(base as Obj[] | undefined, here, there);
+  if (isLogs(here) && isLogs(there) && (base === MISSING || isLogs(base))) return mergeLogs(base as Obj[] | undefined, here, there, newest);
   if (isObj(here) && isObj(there)) {
     const b = isObj(base) ? base : undefined;
     const out: Obj = {};
     for (const k of new Set([...Object.keys(here), ...Object.keys(there)])) {
-      const v = merge(b ? b[k] : MISSING, here[k], there[k]);
+      const v = merge(b ? b[k] : MISSING, here[k], there[k], newest);
       if (v !== MISSING) out[k] = v as Json;
     }
     return out;
@@ -45,7 +47,9 @@ function merge(base: unknown, here: unknown, there: unknown): unknown {
   return here; // both changed the same value differently: this device's value
 }
 
-function mergeLogs(base: Obj[] | undefined, here: Obj[], there: Obj[]): Obj[] {
+const stamp = (x: Obj, k: string) => (typeof x[k] === 'string' ? (x[k] as string) : '');
+
+function mergeLogs(base: Obj[] | undefined, here: Obj[], there: Obj[], newest?: string | undefined): Obj[] {
   const b = new Map((base ?? []).map(x => [x['id'] as string, x]));
   const h = new Map(here.map(x => [x['id'] as string, x]));
   const t = new Map(there.map(x => [x['id'] as string, x]));
@@ -53,7 +57,13 @@ function mergeLogs(base: Obj[] | undefined, here: Obj[], there: Obj[]): Obj[] {
   const out: Obj[] = [];
   for (const id of order) {
     const bx = b.get(id), hx = h.get(id), tx = t.get(id);
-    if (hx && tx) { out.push(merge(bx, hx, tx) as Obj); continue; }
+    if (hx && tx) {
+      // Both sides changed the same log and at least one says when: the edit made last wins, both directions.
+      const bothChanged = !same(hx, tx) && !(bx && (same(hx, bx) || same(tx, bx)));
+      if (newest && bothChanged && (stamp(hx, newest) || stamp(tx, newest))) out.push(stamp(tx, newest) > stamp(hx, newest) ? tx : hx);
+      else out.push(merge(bx, hx, tx, newest) as Obj);
+      continue;
+    }
     const only = (hx ?? tx)!;
     // On one side only: new there (keep), or removed on the other side (drop, unless changed since the base).
     if (!bx || !same(bx, only)) out.push(only);
@@ -62,9 +72,9 @@ function mergeLogs(base: Obj[] | undefined, here: Obj[], there: Obj[]): Obj[] {
 }
 
 /** The merged store. `base` is the copy this device and the account last agreed on (null if none). */
-export function syncStores<S>(base: S | null, here: S, there: S | null): S {
+export function syncStores<S>(base: S | null, here: S, there: S | null, newest?: string): S {
   if (there === null || there === undefined) return here;
-  return merge(base ?? MISSING, here, there) as S;
+  return merge(base ?? MISSING, here, there, newest) as S;
 }
 export const sameStore = (a: unknown, b: unknown) => same(a, b);
 
@@ -86,9 +96,9 @@ export const SYNC_EVENT = 'fleet-sync-merged';
  * means logs came in from another device, so the app saves them here and shows them. After the write
  * succeeds, call writeBase with the same store.
  */
-export function mergeForBackup<S>(s: Storage, app: string, accountId: string, here: S, there: unknown | null, parse: (d: unknown) => S): { store: S; changed: boolean } {
+export function mergeForBackup<S>(s: Storage, app: string, accountId: string, here: S, there: unknown | null, parse: (d: unknown) => S, newest?: string): { store: S; changed: boolean } {
   if (there === null || there === undefined) return { store: here, changed: false };
   const remote = parse(there);
-  const merged = parse(syncStores(readBase<S>(s, app, accountId), here, remote));
+  const merged = parse(syncStores(readBase<S>(s, app, accountId), here, remote, newest));
   return { store: merged, changed: !sameStore(merged, here) };
 }

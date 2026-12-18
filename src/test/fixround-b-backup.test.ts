@@ -5,7 +5,7 @@ import { BACKUP_USER_KEY, CLOUD_AT_KEY, backupError, restoreOffer } from '@/lib/
 // A Supabase stand in: getUser can answer with an error object (offline, deleted user) instead of throwing.
 const cloud = vi.hoisted(() => ({
   row: null as null | { data: unknown; updated_at: string }, upserts: 0,
-  user: { id: 'user-1' } as { id: string } | null,
+  user: { id: 'user-1', email: 'me@example.com' } as { id: string; email?: string } | null,
   userError: null as null | { message: string; status?: number; code?: string },
   signedOut: 0, anonSignIns: 0, hasSession: true,
 }));
@@ -23,8 +23,8 @@ import { ensureAutoBackup } from '@/components/aerd/extras';
 
 const withLogs = (): Store => { const p = blankProfile(); return { version: 1, active: p.id, profiles: [{ ...p, flares: [{ id: id(), date: today(), symptoms: [], antibiotic: '', care: [], note: '' }] }] }; };
 
-/* These are devices that already back up to their automatic account (set up before Dec 12): they keep doing so. */
-beforeEach(() => { localStorage.clear(); localStorage.setItem('hives-last-backup', '2026-12-01T00:00:00.000Z'); cloud.row = null; cloud.upserts = 0; cloud.user = { id: 'user-1' }; cloud.userError = null; cloud.signedOut = 0; cloud.anonSignIns = 0; cloud.hasSession = true; });
+/* A signed-in account (Matt, 18 Dec 2026: backup is for a signed-in account only; an automatic account no longer uploads). */
+beforeEach(() => { localStorage.clear(); localStorage.setItem('hives-last-backup', '2026-12-01T00:00:00.000Z'); cloud.row = null; cloud.upserts = 0; cloud.user = { id: 'user-1', email: 'me@example.com' }; cloud.userError = null; cloud.signedOut = 0; cloud.anonSignIns = 0; cloud.hasSession = true; });
 
 describe('backups never stop silently (H4)', () => {
   it('an offline getUser error is recorded and shown, not treated as no account', async () => {
@@ -33,19 +33,22 @@ describe('backups never stop silently (H4)', () => {
     expect(backupError(localStorage)?.message).toBe('Failed to fetch');
     expect(cloud.upserts).toBe(0);
   });
-  it('a deleted or revoked account is replaced by a new automatic account and the backup goes through', async () => {
+  it('a deleted or revoked account is signed out on this device and never swapped for a new automatic account', async () => {
     cloud.userError = { message: 'User from sub claim in JWT does not exist', status: 403, code: 'user_not_found' };
     localStorage.setItem(BACKUP_USER_KEY, 'user-1');
-    expect(await ensureAutoBackup(withLogs())).toBe('done');
+    expect(await ensureAutoBackup(withLogs())).toBe('no-account');
     expect(cloud.signedOut).toBe(1);
-    expect(cloud.anonSignIns).toBe(1);
-    expect(localStorage.getItem(BACKUP_USER_KEY)).toBe('user-new');
-    expect(backupError(localStorage)).toBeNull();
+    expect(cloud.anonSignIns).toBe(0);
+    expect(cloud.upserts).toBe(0);
+    expect(localStorage.getItem(BACKUP_USER_KEY)).toBeNull();
   });
-  it('no account after setting one up is recorded as a failure, never a silent success', async () => {
+  it('no signed-in account: nothing is uploaded, no automatic account is made, and it is never reported as backed up', async () => {
     cloud.user = null;
-    await expect(ensureAutoBackup(withLogs())).rejects.toBeTruthy();
-    expect(backupError(localStorage)).not.toBeNull();
+    expect(await ensureAutoBackup(withLogs())).toBe('no-account');
+    cloud.user = { id: 'anon-1' }; // an automatic (anonymous) account from before Dec 12 or from research sharing
+    expect(await ensureAutoBackup(withLogs())).toBe('no-account');
+    expect(cloud.upserts).toBe(0);
+    expect(cloud.anonSignIns).toBe(0);
   });
 });
 

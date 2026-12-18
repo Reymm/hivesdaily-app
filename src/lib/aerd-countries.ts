@@ -124,11 +124,8 @@ export const RESEARCH_GATED: readonly CountryPick[] = ['GB', 'IE', 'AU', 'NZ', '
 export function researchGated(country: CountryPreference | undefined) { return Boolean(country && (RESEARCH_GATED as readonly string[]).includes(country)); }
 export const RESEARCH_AGE_BANDS = ['under13', '13to14', '15', '16to17', 'adult'] as const;
 export type ResearchAgeBand = typeof RESEARCH_AGE_BANDS[number];
-/** No unverified parental checkbox: minors needing verification cannot opt in. */
+/** Research is for adults only, in every country (Matt, 18 Dec 2026): both choices stay locked until a country is chosen
+ *  and 18 or older is confirmed. No unverified parental checkbox. */
 export function countryResearchAllowed(profile: { country?: CountryPreference | undefined; researchAgeBand?: ResearchAgeBand | undefined } | null | undefined): boolean {
- if (!researchGated(profile?.country)) return true;
- const age = profile?.researchAgeBand;
- if (profile?.country === 'GB') return Boolean(age && age !== 'under13');
- if (profile?.country === 'IE') return age === '16to17' || age === 'adult';
- return age === 'adult';
+ return Boolean(profile?.country) && profile?.researchAgeBand === 'adult';
 }

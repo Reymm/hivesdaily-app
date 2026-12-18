@@ -43,11 +43,10 @@ describe('Apple and Google only where they can finish; email leads everywhere', 
       expect(col[k]).toBeTruthy(); expect(col[k]).not.toMatch(/Apple|Google|sold|vend/i);
     }
   });
-  it('this app offers neither Apple nor Google (no sign in service on its website or in its apps)', () => {
+  it('Matt, 18 Dec 2026: Google on the web and Android, Apple and Google on iOS, email (code or password) always', () => {
     const src = readFileSync('src/components/aerd/fleet-backup-app.tsx', 'utf8');
-    // None on this website; in the phone apps only native sign in with this app's own credentials, empty until they exist.
-    // Google and Apple stay off on each surface until this app's own keys are set up there: never a dead button.
-    expect(src).toContain("const OAUTH: OAuthSetup = { web: [], android: [], ios: [] };");
+    expect(src).toContain("const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: ['apple', 'google'] };");
+    expect(src).toContain('password: PASSWORD,');
     expect(src).toContain('providers: providersFor(OAUTH, surface),');
   });
 });
