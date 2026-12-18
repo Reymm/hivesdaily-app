@@ -1,6 +1,6 @@
 # HivesDaily store panels: first update (recaptured 18 Dec 2026: WAITING FOR MATT'S APPROVAL)
 
-**18 December 2026: new set, not yet approved.** Matt removed the named weekly score from HivesDaily, so every
+**18 December 2026: new set, not yet approved.** Matt took the named clinical score out of HivesDaily, so every
 panel was recaptured from `hives-integration-2026-12-18` (Track now shows hives and itch as logged; panel 3 reads
 "See your own PATTERNS" / "Vois tes propres TENDANCES"). The 10 December approval covered the old set only. Do not
 upload or fill any store page with these until Matt approves them.
