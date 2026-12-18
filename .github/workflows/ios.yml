@@ -195,7 +195,8 @@ jobs:
       - name: Verify IPA and record SHA-256
         run: |
           # The IPA must carry this run's build number (run + 100), the HivesDaily bundle id, her own
-          # backend and her French, and its web bundle must have no never-sell wording.
+          # backend and her French. Data wording (Matt, 18 Dec 2026, as BroncDaily): "Your data is never sold" must be
+          # there, and no paid-access or data-selling wording may be (the old rule banned the never-sold line too).
           set -e
           IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
           rm -rf "$RUNNER_TEMP/ipa-check" && mkdir -p "$RUNNER_TEMP/ipa-check" && unzip -q "$IPA" -d "$RUNNER_TEMP/ipa-check"
@@ -208,8 +209,9 @@ jobs:
           [ "$BUNDLE" = "com.hivesdaily.app" ] || { echo "::error::bundle id is $BUNDLE"; exit 1; }
           grep -rlaqF "hfuhzuwzogycjtwosbck" "$APP/public" || { echo "::error::HivesDaily backend missing from the web bundle"; exit 1; }
           grep -rlaq 'Obtenir l’application' "$APP/public" || { echo "::error::French strings missing from the web bundle"; exit 1; }
-          HITS=$(find "$APP/public" -type f \( -name '*.js' -o -name '*.html' -o -name '*.json' \) -exec perl -0777 -ne 'print "$ARGV: $&\n" while /\b(?:never|not|won.t|don.t|will not|do not)\s+(?:be\s+)?(?:sell|sold|selling)\b|\bjamais\s+vend/gi' {} +)
-          if [ -n "$HITS" ]; then echo "::error::never-sell wording inside the web bundle"; echo "$HITS"; exit 1; fi
+          grep -rlaqF "Your data is never sold" "$APP/public" || { echo "::error::never-sold wording missing from the web bundle"; exit 1; }
+          HITS=$(find "$APP/public" -type f \( -name '*.js' -o -name '*.html' -o -name '*.json' \) -exec perl -0777 -ne 'print "$ARGV: $&\n" while /may pay|pay (?:helping groups |us )?for access|paid access|pay to access|for access to this data|we sell|sell your data to|sold to (?:third parties|partners|companies)|peuvent payer|payer pour (?:y )?acc|accès payant/gi' {} +)
+          if [ -n "$HITS" ]; then echo "::error::paid-access or data-selling wording inside the web bundle"; echo "$HITS"; exit 1; fi
           shasum -a 256 "$IPA" | tee "$RUNNER_TEMP/export/SHA256.txt"
 
       - name: Upload IPA artifact
