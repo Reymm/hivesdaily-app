@@ -153,6 +153,13 @@ export function HivesAccountButton({ onOpen }: { onOpen: () => void }) {
   if (!linked) return <Button size="sm" className="header-sign-in" data-testid="header-sign-in" onClick={() => { setStartDoor('signin'); onOpen(); }}>{text('Sign in')}</Button>;
   return <Button size="sm" variant="soft" className="header-sign-in" data-testid="header-sign-out" disabled={busy} onClick={() => { setBusy(true); void signOutHere().finally(() => setBusy(false)); }}>{text('Sign out')}</Button>;
 }
+/** The account screen's title: Sign in or sign up until a sign in is linked, then Your account (as AERDaily). */
+export function HivesAccountTitle() {
+  const { text } = useReadingLanguage();
+  const app = useHivesBackupApp() as FleetBackupApp<unknown>;
+  const linked = useLinked(app);
+  return <>{text(linked ? 'Your account' : 'Sign in or sign up')}</>;
+}
 export function HivesBackupSettings() {
   const app = useHivesBackupApp() as FleetBackupApp<unknown>;
   return <div className="stack"><SignInSettings app={app} /><MergeProfilesAsk app={app} /></div>;
