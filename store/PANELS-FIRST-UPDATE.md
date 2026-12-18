@@ -1,4 +1,10 @@
-# HivesDaily store panels: first update (approved 10 Dec 2026)
+# HivesDaily store panels: first update (recaptured 18 Dec 2026: WAITING FOR MATT'S APPROVAL)
+
+**18 December 2026: new set, not yet approved.** Matt removed the named weekly score from HivesDaily, so every
+panel was recaptured from `hives-integration-2026-12-18` (Track now shows hives and itch as logged; panel 3 reads
+"See your own PATTERNS" / "Vois tes propres TENDANCES"). The 10 December approval covered the old set only. Do not
+upload or fill any store page with these until Matt approves them.
+
 
 Matt approved the rebuilt panel set on 10 December 2026 for the first update after launch. The files are copies of
 `fleet-sites/store-hives/panels` in Reymm/aerdaily-app, made by `fleet-sites/store-panels/panels.cjs`.
