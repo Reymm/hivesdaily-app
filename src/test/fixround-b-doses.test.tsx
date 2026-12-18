@@ -8,7 +8,7 @@ import { routeTree } from '@/routeTree.gen';
 import { AerdProvider, useAerd } from '@/components/aerd/app-shell';
 import { DueList } from '@/components/aerd/treatment-info';
 import { IDX } from '@/lib/aerd-data';
-import { STORAGE_KEY, addDays, blankProfile, today, uas7, type Check, type Store, type Treatment } from '@/lib/aerd-store';
+import { STORAGE_KEY, addDays, blankProfile, today, weekView, type Check, type Store, type Treatment } from '@/lib/aerd-store';
 import { changeSchedule, doseTimes, dosesOn, logDose, nextDue, presetTreatment, setDosesOn, slotsOn } from '@/lib/aerd-treatments';
 import { calendarFile, planReminders } from '@/lib/aerd-reminders';
 
@@ -134,18 +134,18 @@ describe('un-ticking in the check-in removes the logged dose (M5)', () => {
 });
 
 describe('unanswered check-in questions are never saved as None or 0 (M3)', () => {
-  it('saving only a trigger records the rest as skipped, and the day does not count toward the UAS7', () => {
+  it('saving only a trigger records the rest as skipped, and the day adds nothing to the weekly averages', () => {
     mount([], <Open modal="checkin" />);
     fireEvent.click(screen.getByRole('button', { name: 'Stress' }));
     fireEvent.click(screen.getByRole('button', { name: /Save check-in/ }));
     const c = saved().profiles[0]!.checks[0]!;
     expect(c.triggers).toEqual(['Stress']);
     expect(c.skipped).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(uas7([c]).days).toBe(0);
+    expect(weekView([c])).toMatchObject({ days: 1, hives: null, itch: null, sleep: null });
   });
   it('older check-ins with no skipped list still count as before', () => {
     const c: Check = { id: 'c', date: today(), values: [2, 1, 0, 0, 0, 2, 0, 4], swelling: [], taken: [], pills: {}, triggers: [], note: '' };
-    expect(uas7([c])).toMatchObject({ days: 1, score: 3 });
+    expect(weekView([c])).toMatchObject({ days: 1, hives: 2, itch: 1 });
   });
 });
 

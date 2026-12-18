@@ -43,7 +43,7 @@ export type CheckField = { key: string; label: string; options: readonly string[
  * 0 hives (0 to 3), 1 itch (0 to 3), 2 swelling (0 no, 1 yes), 3 itch disturbed sleep (0 to 3),
  * 4 antihistamine doses taken (0 to 4, 4 means 4 or more), 5 mood (0 very low to 4 very good),
  * 6 energy (0 not tired to 4 too tired), 7 today overall (index 0 to 9 for 1 to 10).
- * Hives plus itch is the daily hive activity score (0 to 6) that the weekly UAS7 adds up.
+ * Hives and itch are kept and shown separately, exactly as logged. They are never added into a score.
  */
 export const CHECK_FIELDS: readonly CheckField[] = [
  { key: 'hives', label: 'Hives (wheals) today', options: ['None', 'Mild: fewer than 20 hives', 'Moderate: 20 to 50 hives', 'Intense: more than 50 hives, or large areas joined together'] },
@@ -64,15 +64,6 @@ export const EMERGENCY_SITES: readonly string[] = ['Tongue', 'Throat'];
 
 export const TRIGGERS = ['Stress', 'Heat', 'Sweating or exercise', 'Pressure on the skin', 'Tight clothing', 'Alcohol', 'Painkillers (NSAIDs)', 'Infection or illness', 'Not sure'];
 
-/** Weekly hive score (UAS7) bands, in plain words. */
-export const UAS7_BANDS: readonly { min: number; max: number; label: string }[] = [
- { min: 0, max: 0, label: 'no hives activity' },
- { min: 1, max: 6, label: 'well controlled' },
- { min: 7, max: 15, label: 'mild' },
- { min: 16, max: 27, label: 'moderate' },
- { min: 28, max: 42, label: 'severe' },
-];
-export const UAS7_EXPLAINER = 'Each day, your hives (0 to 3) and itch (0 to 3) are added up, and the last 7 days make your weekly score, from 0 to 42. It is the same score hives specialists use.';
 
 /** Your monthly control check: four questions in our own words, each 0 to 4, higher means better controlled. Total 0 to 16. */
 export const CONTROL_QUESTIONS: readonly { q: string; options: readonly string[] }[] = [
@@ -114,8 +105,8 @@ export const MYTHS: [string, string, string, string, string][] = [
 
 /** Eat and drink: four short Learn style cards, each with a named source. No recipes, no food checker, nothing stamped safe. */
 export const EAT_CARDS: { title: string; body: string[]; source?: { label: string; url: string }; general?: boolean }[] = [
- { title: 'Alcohol and hives', body: ['Alcohol widens blood vessels in the skin and can make hives and itch worse for some people.', 'If you notice a pattern, tick Alcohol in your check-in. Over a few weeks you can see whether your score is higher on those days.'], source: { label: 'British Association of Dermatologists — urticaria and angioedema patient leaflet', url: SOURCES.bad } },
+ { title: 'Alcohol and hives', body: ['Alcohol widens blood vessels in the skin and can make hives and itch worse for some people.', 'If you notice a pattern, tick Alcohol in your check-in. Over a few weeks you can see whether your hives and itch are worse on those days.'], source: { label: 'British Association of Dermatologists — urticaria and angioedema patient leaflet', url: SOURCES.bad } },
  { title: 'Painkillers and hives', body: ['Aspirin, ibuprofen, naproxen and other NSAID painkillers can flare hives in some people with chronic hives. Not everyone reacts, and some people react to one but not another.', 'Before you take a painkiller, ask a pharmacist which one suits you. HivesDaily never marks a medicine as safe for you.', 'Do not stop a medicine your doctor prescribed, such as low dose aspirin for your heart, without talking to them first.'], source: { label: 'The incidence of reactions to NSAID painkillers in people with chronic urticaria (PMC)', url: SOURCES.nsaid } },
- { title: 'The low histamine diet, honestly', body: ['Some people try a low histamine or low additive diet. A systematic review found only small studies, with mixed results.', 'If you want to try it, agree a short, set trial with your doctor or a dietitian, and keep logging so you can see whether your weekly score changes. Do not cut out foods long term without a plan.'], source: { label: 'Effect of diet in chronic spontaneous urticaria: a systematic review, Acta Dermato-Venereologica', url: SOURCES.diet } },
- { title: 'Keeping a simple food and symptom note', body: ['You do not need a detailed food diary. If a food or drink seems to matter, write it in the note on your daily check-in, and tick the possible triggers that fit.', 'Patterns shows how often you ticked each trigger next to your hive score. A tick is your own note, not proof of a cause, so bring it to your doctor rather than cutting foods on your own.'], source: { label: 'British Association of Dermatologists — urticaria and angioedema patient leaflet', url: SOURCES.bad } },
+ { title: 'The low histamine diet, honestly', body: ['Some people try a low histamine or low additive diet. A systematic review found only small studies, with mixed results.', 'If you want to try it, agree a short, set trial with your doctor or a dietitian, and keep logging so you can see whether your hives and itch change. Do not cut out foods long term without a plan.'], source: { label: 'Effect of diet in chronic spontaneous urticaria: a systematic review, Acta Dermato-Venereologica', url: SOURCES.diet } },
+ { title: 'Keeping a simple food and symptom note', body: ['You do not need a detailed food diary. If a food or drink seems to matter, write it in the note on your daily check-in, and tick the possible triggers that fit.', 'Patterns shows how often you ticked each trigger next to your hives and itch. A tick is your own note, not proof of a cause, so bring it to your doctor rather than cutting foods on your own.'], source: { label: 'British Association of Dermatologists — urticaria and angioedema patient leaflet', url: SOURCES.bad } },
 ];

@@ -4,7 +4,7 @@ import { Check, Download, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { CHECK_FIELDS, IDX, PRESETS, PRESET_NOTE, SOURCES, SOURCE_TITLES, SWELLING_SITES, TRIGGERS, URGENT_LINE } from '@/lib/aerd-data';
-import { answer, dailyActivity, download, emergencySwelling, id, today, cycleEnabled, stampCheck, type Reaction } from '@/lib/aerd-store';
+import { answer, download, emergencySwelling, id, today, cycleEnabled, stampCheck, type Reaction } from '@/lib/aerd-store';
 import { countryFacts } from '@/lib/aerd-countries';
 import { useCountry } from './country-context';
 import { Choices, Field, Source, useAerd } from './app-shell';
@@ -29,7 +29,6 @@ function CheckIn(){const {text:readText,locale}=useReadingLanguage();const {prof
  const set=(i:number)=>(v:number|null)=>setValues(vs=>vs.map((n,j)=>j===i?v:n));
  const toggle=(tid:string,slot:number)=>setSlots(m=>{const cur=m[tid]??[];return {...m,[tid]:cur.includes(slot)?cur.filter(x=>x!==slot):[...cur,slot].sort()};});
  const swollen=values[IDX.swelling]===1;
- const daily=values[IDX.hives]!==null&&values[IDX.itch]!==null?dailyActivity(values.map(v=>v??0)):null;
  // With an antihistamine in Meds, the day's count is the doses ticked here, so it always matches the logs.
  const counted=tracksAntihistamine(treatments);
  const antihistamineCount=treatments.filter(t=>infoFor(t.name)?.key==='antihistamine').reduce((n,t)=>n+(slots[t.id]?.length??0),0);
@@ -46,7 +45,6 @@ function CheckIn(){const {text:readText,locale}=useReadingLanguage();const {prof
   <p className="text-xs text-muted-foreground -mt-4 mb-5">{readText("Answer what you can. A question you skip is left out, never counted as none.")}</p>
   <Pick field={IDX.hives} value={values[IDX.hives]??null} onChange={set(IDX.hives)}/>
   <Pick field={IDX.itch} value={values[IDX.itch]??null} onChange={set(IDX.itch)}/>
-  {daily!==null&&<p className="text-sm text-primary -mt-3 mb-5" role="status">{readText(`Today’s hive activity: ${daily} of 6`)}</p>}
   <Pick field={IDX.swelling} value={values[IDX.swelling]??null} onChange={set(IDX.swelling)}/>
   {swollen&&<><p className="font-bold text-sm mb-2 -mt-2">{readText("Where was the swelling?")}</p><Choices items={[...SWELLING_SITES]} value={sites} onChange={setSites}/></>}
   {swollen&&emergencySwelling(sites)&&<SwellingEmergency/>}

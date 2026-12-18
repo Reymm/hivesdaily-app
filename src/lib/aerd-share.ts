@@ -5,7 +5,7 @@ import { appText } from './aerd-language';
 // Shares carry the website link, so the person receiving it can open the app's site.
 export const SHARE_URL = 'https://hivesdaily.com';
 const withUrl = SHARE_URL ? { url: SHARE_URL } : {};
-export const SHARE_TEXT = 'HivesDaily is a free app for people living with chronic hives. A daily hives and itch check-in, your weekly hive score, swelling and treatments in one place. Built with the chronic hives community.';
+export const SHARE_TEXT = 'HivesDaily is a free app for people living with chronic hives. A daily hives and itch check-in, a plain weekly view of your own logs, swelling and treatments in one place. Built with the chronic hives community.';
 
 /** Native share sheet in the apps, browser share dialog on web, copy link as the fallback. */
 export async function shareApp(): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {

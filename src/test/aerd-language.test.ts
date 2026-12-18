@@ -5,7 +5,7 @@ import dictionary from '@/lib/locales/fr-ca-map.json';
 import { formatDate, formatNumber, translate, translateTemplate } from '@/lib/aerd-language';
 import { blankProfile, parseBackup, type Store } from '@/lib/aerd-store';
 import { planReminders, reminderText } from '@/lib/aerd-reminders';
-import { CHECK_FIELDS, CONTROL_QUESTIONS, DAILY_LINES_SOURCE, DISCLAIMER, EAT_CARDS, HEADLINE, MYTHS, PRESETS, PRESET_NOTE, SOURCE_TITLES, SWELLING_SITES, TRIGGERS, UAS7_BANDS, UAS7_EXPLAINER, URGENT_LINE } from './fr-sources';
+import { CHECK_FIELDS, CONTROL_QUESTIONS, DAILY_LINES_SOURCE, DISCLAIMER, EAT_CARDS, HEADLINE, MYTHS, PRESETS, PRESET_NOTE, SOURCE_TITLES, SWELLING_SITES, TRIGGERS, URGENT_LINE } from './fr-sources';
 import { COUNTRIES, COUNTRY_FACTS } from '@/lib/aerd-countries';
 import { TREATMENT_INFO } from '@/lib/aerd-treatments';
 import { researchEducation, researchResources } from '@/lib/aerd-research';
@@ -25,7 +25,7 @@ describe('Canadian French reading language', () => {
     expect(fr('Unlisted source 123')).toBe('Unlisted source 123');
   });
   it('translates every piece of app content: check-in, triggers, presets notes, myths, Eat and drink, treatments, Learn, news, daily lines, countries', () => {
-    const all: string[] = [HEADLINE, DISCLAIMER, URGENT_LINE, UAS7_EXPLAINER, PRESET_NOTE, ...TRIGGERS, ...SWELLING_SITES, ...UAS7_BANDS.map(b => b.label), ...CONTROL_QUESTIONS.flatMap(q => [q.q, ...q.options]), ...CHECK_FIELDS.flatMap(f => [f.label, ...f.options, ...(f.help ? [f.help] : [])]), ...PRESETS.map(p => p.note),
+    const all: string[] = [HEADLINE, DISCLAIMER, URGENT_LINE, PRESET_NOTE, ...TRIGGERS, ...SWELLING_SITES, ...CONTROL_QUESTIONS.flatMap(q => [q.q, ...q.options]), ...CHECK_FIELDS.flatMap(f => [f.label, ...f.options, ...(f.help ? [f.help] : [])]), ...PRESETS.map(p => p.note),
       ...MYTHS.flatMap(m => [m[0], m[1], m[2], m[3]]), ...EAT_CARDS.flatMap(c => [c.title, ...c.body, ...(c.source ? [c.source.label] : [])]), ...Object.values(SOURCE_TITLES),
       ...Object.values(TREATMENT_INFO).flatMap(i => [i.brand, i.summary, ...(i.giving ? [i.giving] : []), ...(i.missed ? [i.missed] : []), ...i.warnings, ...(i.notes ?? []), i.source.label]),
       ...researchEducation.flatMap(r => [r.title_plain, r.summary_patient_friendly, r.evidence_type, r.limitations, r.source_name]), ...researchResources.flatMap(r => [r.what_it_is]),
@@ -53,7 +53,7 @@ describe('Canadian French reading language', () => {
     for (const [en, f] of Object.entries(FR)) expect([...f.matchAll(/\{v\d+\}/g)].map(x => x[0]).sort(), en).toEqual([...en.matchAll(/\{v\d+\}/g)].map(x => x[0]).sort());
     expect(fr('Course day 4')).toBe('Jour 4 du traitement');
     expect(fr('Send your suggestion or correction to help@hivesdaily.com.')).toBe('Envoie ta suggestion ou ta correction à help@hivesdaily.com.');
-    expect(fr('Your weekly hive score (UAS7)')).toBe('Ton score d’urticaire de la semaine (UAS7)');
+    expect(fr('Your week')).toBe('Ta semaine');
     expect(fr('daily, 2 times a day')).toBe('chaque jour, 2 fois par jour');
     expect(fr('every 4 weeks')).toBe('toutes les 4 semaines');
     expect(fr('on Monday, Wednesday, Friday, 28 days on, 28 days off')).toBe('chaque lundi, mercredi, vendredi, 28 jours avec, 28 jours sans');

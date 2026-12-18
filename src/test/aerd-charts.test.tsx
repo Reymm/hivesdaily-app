@@ -38,8 +38,8 @@ describe('honest chart labels', () => {
   it('puts the period on every doctor report card', () => {
     const p = blankProfile();
     open(<DoctorReportView profile={p} />, p);
-    expect(screen.getByText(/^Weekly hive score.*, last 7 days$/)).toBeInTheDocument();
-    for (const label of ['Check-ins, last 90 days', 'Swelling days, last 90 days', 'Weekly hive scores (UAS7), last 12 weeks', 'Monthly control checks, last 12 months', 'Flare ups, last 90 days']) expect(screen.getByText(label)).toBeInTheDocument();
-    expect(screen.getAllByText(/^Avg .*, last 90 days$/).length).toBe(2);
+    expect(screen.queryByText(/UAS|hive score/)).toBeNull();
+    for (const label of ['Check-ins, last 90 days', 'Swelling days, last 90 days', 'Your weeks, last 12 weeks', 'Monthly control checks, last 12 months', 'Flare ups, last 90 days']) expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.getAllByText(/^Avg .*, last 90 days$/).length).toBe(3);
   });
 });

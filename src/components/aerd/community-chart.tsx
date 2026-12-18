@@ -21,7 +21,7 @@ export function CommunityChartCard() {
     <h2 id="community-chart-title" className="text-xl mt-2">{readText('What our logs could show, together')}</h2>
     <p className="text-muted-foreground mt-3">{readText('When people who choose to share keep logging, HivesDaily can turn everyone’s check-ins into one simple chart for all of us. No names. Just patterns.')}</p>
     <figure className="rounded-2xl border border-dashed border-border p-4 mt-4">
-      <figcaption><h3 className="font-bold">{readText('Hives and itch the day after a trigger')}</h3><p className="text-sm text-muted-foreground mt-1">{readText('Points higher than an ordinary day, on the 0 to 6 daily score')}</p></figcaption>
+      <figcaption><h3 className="font-bold">{readText('Itch the day after a trigger')}</h3><p className="text-sm text-muted-foreground mt-1">{readText('Points higher than an ordinary day, on the 0 to 3 itch answer')}</p></figcaption>
       <ul className="mt-4 space-y-3">{COMMUNITY_EXAMPLE.map(([label, v]) => <li key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 text-sm"><span>{readText(label)}</span><span aria-hidden="true" className="h-3 rounded-full bg-muted overflow-hidden"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(v / COMMUNITY_MAX * 90)}%` }} /></span><strong className="tabular-nums">{number(v, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'always' })}</strong></li>)}</ul>
     </figure>
     <p className="fine-print text-muted-foreground mt-3 flex gap-2"><Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" /><span>{readText('Example with sample numbers, not real logs. Our first real chart appears once enough of us are logging.')}</span></p>

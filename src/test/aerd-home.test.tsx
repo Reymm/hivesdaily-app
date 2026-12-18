@@ -1,4 +1,4 @@
-// Home keeps its shape with the HivesDaily swaps: headline, no nourishment card, weekly hive score card.
+// Home keeps its shape with the HivesDaily swaps: headline, no nourishment card, the plain "Your week" card.
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -26,18 +26,20 @@ describe('HivesDaily Home', () => {
     expect(container.querySelector('img.meal-photo')).toBeNull();
     expect(container.textContent).not.toMatch(/omega|salmon|nourishment|Can I eat|Can I take|aspirin|sputum|bronchiectasis/i);
   });
-  it('shows the weekly hive score card as partial until 7 days exist', () => {
+  it('shows your week from your own logs: days logged and plain averages, no score', () => {
     const p = blankProfile(); p.checks = [0, 1, 2].map(n => ck(addDays(today(), -n), 2, 1));
     openHome(p);
-    expect(screen.getByRole('heading', { name: 'Your weekly hive score (UAS7)' })).toBeInTheDocument();
-    expect(screen.getByText('Partial week: 3 of 7 days logged so far')).toBeInTheDocument();
-    expect(screen.getByText(/same score hives specialists use/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your week' })).toBeInTheDocument();
+    expect(screen.getByText('3 of 7 days logged')).toBeInTheDocument();
+    expect(screen.getByTestId('week-view')).toHaveTextContent('Average hives: 2.0 of 3');
+    expect(screen.getByTestId('week-view')).toHaveTextContent('Average itch: 1.0 of 3');
+    expect(document.body.textContent).not.toMatch(/UAS|hive score|\/42|well controlled|moderate|severe/);
   });
-  it('shows the full week score with its band in plain words', () => {
+  it('a full week shows 7 of 7 days logged, with no total', () => {
     const p = blankProfile(); p.checks = [0, 1, 2, 3, 4, 5, 6].map(n => ck(addDays(today(), -n), 2, 1));
     openHome(p);
-    expect(screen.getByText('This week: moderate')).toBeInTheDocument();
-    expect(screen.getAllByText('21').length).toBeGreaterThan(0);
+    expect(screen.getByText('7 of 7 days logged')).toBeInTheDocument();
+    expect(screen.queryByText('21')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Your monthly control check' })).toBeInTheDocument();
   });
 });

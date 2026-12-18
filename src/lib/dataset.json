@@ -33,7 +33,7 @@
   {
    "id": "edu-04",
    "title_plain": "The treatment ladder",
-   "summary_patient_friendly": "Specialists follow steps. Step 1: a daily second generation antihistamine at the standard dose. Step 2: if that is not enough, raise the antihistamine up to four times the dose. Step 3: if hives are still active, add omalizumab (Xolair), an injection every 4 weeks. Step 4: if that is still not enough, ciclosporin may be tried, with regular checks. Newer medicines such as dupilumab (Dupixent) and remibrutinib (Rhapsido) are now approved in some countries for hives that stay active despite antihistamines. Short steroid courses are kept for bad flares only. Your weekly hive score helps your doctor see whether a step is working.",
+   "summary_patient_friendly": "Specialists follow steps. Step 1: a daily second generation antihistamine at the standard dose. Step 2: if that is not enough, raise the antihistamine up to four times the dose. Step 3: if hives are still active, add omalizumab (Xolair), an injection every 4 weeks. Step 4: if that is still not enough, ciclosporin may be tried, with regular checks. Newer medicines such as dupilumab (Dupixent) and remibrutinib (Rhapsido) are now approved in some countries for hives that stay active despite antihistamines. Short steroid courses are kept for bad flares only. Your daily hives and itch logs help your doctor see whether a step is working.",
    "evidence_type": "guideline summary",
    "limitations": "The guideline order as published in 2022; newer approvals since then vary by country. Your specialist decides what fits you.",
    "publication_or_update_date": null,
@@ -73,7 +73,7 @@
   {
    "id": "edu-08",
    "title_plain": "The low histamine diet question",
-   "summary_patient_friendly": "Some people try a low histamine or low pseudoallergen diet. A systematic review found a small number of studies, mostly small and without proper comparison groups, where some people improved. The evidence is limited and the results are mixed. The guideline does not recommend these diets for everyone. If you want to try one, do it for a short, set time with a doctor or dietitian, and keep logging so you can see whether it actually changes your score. Do not cut out foods long term without a plan.",
+   "summary_patient_friendly": "Some people try a low histamine or low pseudoallergen diet. A systematic review found a small number of studies, mostly small and without proper comparison groups, where some people improved. The evidence is limited and the results are mixed. The guideline does not recommend these diets for everyone. If you want to try one, do it for a short, set time with a doctor or dietitian, and keep logging so you can see whether it actually changes your hives and itch. Do not cut out foods long term without a plan.",
    "evidence_type": "systematic review",
    "limitations": "Small studies of varying quality. Results may not apply to you.",
    "publication_or_update_date": null,
@@ -133,7 +133,7 @@
   {
    "id": "edu-14",
    "title_plain": "Questions to ask your specialist",
-   "summary_patient_friendly": "Bring your weekly hive scores and photos of your hives and any swelling. Questions you might ask: Which type of chronic hives do I have? Should my antihistamine dose go up, and to how much? How long should I try each step before we change? Am I a candidate for Xolair, Dupixent or Rhapsido where I live, and is it covered? What should I do if my throat or tongue swells? Should I carry an epinephrine auto injector? Is there anything I take that could make hives worse? When should I come back?",
+   "summary_patient_friendly": "Bring your daily hives and itch logs and photos of your hives and any swelling. Questions you might ask: Which type of chronic hives do I have? Should my antihistamine dose go up, and to how much? How long should I try each step before we change? Am I a candidate for Xolair, Dupixent or Rhapsido where I live, and is it covered? What should I do if my throat or tongue swells? Should I carry an epinephrine auto injector? Is there anything I take that could make hives worse? When should I come back?",
    "evidence_type": "practical checklist",
    "limitations": "A starting list written by HivesDaily, not a clinical tool. Add your own questions.",
    "publication_or_update_date": null,

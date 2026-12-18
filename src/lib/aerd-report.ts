@@ -1,14 +1,16 @@
 import { DISCLAIMER, IDX } from './aerd-data';
 import { exportFile } from './aerd-export';
-import { activityOf, addDays, answer, controlTotal, emergencySwelling, today, uas7, type Check, type Flare, type Profile, type Reaction } from './aerd-store';
+import { addDays, answer, averageAnswer, controlTotal, emergencySwelling, today, weekView, type Check, type Flare, type Profile, type Reaction } from './aerd-store';
 import { treatmentSummaries } from './aerd-treatments';
 import { formatNumber, translate } from './aerd-language';
 
-/** Twelve back to back weeks ending today, newest first: each week's UAS7, or how many days were logged. */
-export function weeklyScores(checks: Check[], on = today(), weeks = 12) {
- return Array.from({ length: weeks }, (_, i) => uas7(checks, addDays(on, -7 * i)))
-  .filter(w => w.days > 0)
-  .map(w => ({ ...w, text: w.partial ? `${w.from} to ${w.to}: ${w.score} so far, ${w.days} of 7 days logged (partial)` : `${w.from} to ${w.to}: ${w.score} of 42, ${w.band}` }));
+/** Twelve back to back weeks ending today, newest first, each from your own logs only: days logged and the average hives and itch answers. No total, no bands. */
+export function weeklyViews(checks: Check[], on = today(), weeks = 12) {
+ return Array.from({ length: weeks }, (_, i) => weekView(checks, addDays(on, -7 * i))).filter(w => w.days > 0);
+}
+/** One week on one line; `num` formats the averages for the reading language. */
+export function weekText(w: { from: string; to: string; days: number; hives: number | null; itch: number | null }, num: (x: number | null) => string) {
+ return `${w.from} to ${w.to}: ${w.days} of 7 days logged, average hives ${num(w.hives)} of 3, average itch ${num(w.itch)} of 3`;
 }
 
 /** True when a reaction was a swelling episode or listed swelling. */
@@ -44,9 +46,10 @@ export function reportSummary(p: Profile, on = today()) {
  const swellingSiteCounts = ranked(sites); const triggerCounts = ranked(triggers);
  return {
   cutoff, checks,
-  current: uas7(p.checks, on),
-  weeks: weeklyScores(p.checks, on),
-  activity: avg(c => activityOf(c)),
+  current: weekView(p.checks, on),
+  weeks: weeklyViews(p.checks, on),
+  hives: averageAnswer(checks, IDX.hives),
+  itch: averageAnswer(checks, IDX.itch),
   sleep: avg(c => answer(c, IDX.sleep)),
   antihistamine: avg(c => answer(c, IDX.antihistamine)),
   swellingDays: swellingDates.size,
@@ -63,7 +66,7 @@ export function reportSummary(p: Profile, on = today()) {
  };
 }
 /** "N check-ins in the last 90 days…", with "1 check-in" for one. */
-export function checkInsLine(n: number) { return n === 1 ? '1 check-in in the last 90 days. Each week adds up the daily hives (0 to 3) and itch (0 to 3) answers, 0 to 42. A week with missing days is marked partial.' : `${n} check-ins in the last 90 days. Each week adds up the daily hives (0 to 3) and itch (0 to 3) answers, 0 to 42. A week with missing days is marked partial.`; }
+export function checkInsLine(n: number) { return n === 1 ? '1 check-in in the last 90 days. Each week shows the days you logged and the average of your hives and itch answers on those days.' : `${n} check-ins in the last 90 days. Each week shows the days you logged and the average of your hives and itch answers on those days.`; }
 /** One reaction on one line: date, what happened, symptoms and where, cause, how long; app labels translated, the person's own words kept. */
 export function reactionText(x: { date: string; type: string; symptoms: string[]; sites: string[]; cause: string; detail: string; duration: string; note: string }, tr: (s: string) => string = s => s) {
  return [`${x.date}: ${tr(x.type)}`, x.symptoms.map(tr).join(', '), x.sites.length ? `${tr('Where: ')}${x.sites.map(tr).join(', ')}` : '', `${tr(x.cause)}${x.detail ? `: ${x.detail}` : ''}`, tr(x.duration), x.note].filter(Boolean).join(' · ');
@@ -85,9 +88,9 @@ export async function doctorReport(p: Profile) {
  const r = reportSummary(p); const tr = (x: string) => translate(x, locale);
  const list = (xs: string[]) => xs.map(tr).join(', ');
  line('HivesDaily | Doctor summary', 20); line(`${p.name || tr('Local profile')} | ${today()} | Last 90 days`); line(`Diagnosed: ${p.year || tr('Not recorded')} | Specialist: ${p.specialist || tr('Not recorded')}`);
- line('Weekly hive scores (UAS7), last 12 weeks', 13); line(checkInsLine(r.checks.length));
- line(r.weeks.map(w => w.text).join('; ') || 'None recorded');
- line('Daily averages, last 90 days', 13); line(`Hive activity: ${one(r.activity)} of 6. Sleep disturbed by itch: ${one(r.sleep)} of 3. Antihistamine doses a day: ${one(r.antihistamine)}.`);
+ line('Your weeks, last 12 weeks', 13); line(checkInsLine(r.checks.length));
+ line(r.weeks.map(w => tr(weekText(w, one))).join('; ') || 'None recorded');
+ line('Daily averages, last 90 days', 13); line(`Hives: ${one(r.hives)} of 3. Itch: ${one(r.itch)} of 3. Sleep disturbed by itch: ${one(r.sleep)} of 3. Antihistamine doses a day: ${one(r.antihistamine)}.`);
  line('Swelling (angioedema), last 90 days', 13); line(`${r.swellingDays} days with swelling in the last 90 days${r.swellingSiteCounts.length ? ` (${countsText(r.swellingSiteCounts, tr)})` : ''}. Throat or tongue: ${r.throatDays} days.`); line('Counts swelling from daily check-ins, logged reactions and flare ups, once per day.', 8);
  line('Possible triggers ticked, last 90 days', 13); line(countsText(r.triggerCounts, tr) || 'None recorded');
  line('Monthly control checks, last 12 months', 13); line(r.controls.join('; ') || 'None recorded'); line('Four questions in our own words, each 0 to 4, higher means better controlled.', 8);

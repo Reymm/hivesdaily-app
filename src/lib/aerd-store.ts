@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { canonical } from './fleet-backup/join';
 import { consentEventSchema, consentMetaSchema } from './aerd-consent-schema';
-import { CHECK_VALUE_COUNT, CONTROL_QUESTIONS, EMERGENCY_SITES, IDX, UAS7_BANDS } from './aerd-data';
+import { CHECK_VALUE_COUNT, CONTROL_QUESTIONS, EMERGENCY_SITES, IDX } from './aerd-data';
 export { download } from './aerd-export';
 export const today = () => new Date().toLocaleDateString('en-CA');
 export function addDays(date: string, days: number) { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate()+days); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -45,27 +45,19 @@ export function blankProfile():Profile { return {id:id(),name:'',year:'',contact
 export function addProfile(store:Store,profile:Profile):Store { if(store.profiles.length>=2) throw new Error('This device supports two local profiles.'); return {...store,active:profile.id,profiles:[...store.profiles,profile]}; }
 export function parseBackup(text:string) { return backupSchema.parse(JSON.parse(text)); }
 
-/** Daily hive activity: hives (0 to 3) plus itch (0 to 3), 0 to 6. */
-export function dailyActivity(values:number[]){return Math.min(3,values[IDX.hives]??0)+Math.min(3,values[IDX.itch]??0);}
 /** The answer to one check-in question, or null when it was left unanswered. */
 export function answer(c:Pick<Check,'values'|'skipped'>,field:number):number|null{return c.skipped?.includes(field)?null:c.values[field]??null;}
-/** The daily hive activity of a check-in, or null unless both hives and itch were answered. */
-export function activityOf(c:Pick<Check,'values'|'skipped'>):number|null{return answer(c,IDX.hives)===null||answer(c,IDX.itch)===null?null:dailyActivity(c.values);}
-export type Uas7={score:number;days:number;partial:boolean;band:string|null;from:string;to:string};
-/** The band for a complete weekly score, in plain words. */
-export function uas7Band(score:number){return UAS7_BANDS.find(b=>score>=b.min&&score<=b.max)?.label??null;}
 /**
- * Weekly hive score (UAS7): the sum of the daily hive activity scores of the 7 days ending on `on`.
- * Only logged days with hives and itch answered count. Until all 7 days are logged the score is partial and gets no band,
- * because a missing day is unknown, not zero.
+ * Your week, plainly (Matt, 18 Dec 2026): only the check-ins you logged in the 7 days ending on `on`.
+ * How many days you logged, the average of each answer you gave on those days, and the days you logged swelling.
+ * Descriptive only: nothing is added into a total, there are no bands or ratings, and a missed day is left out, never counted as zero.
  */
-export function uas7(checks:Check[],on=today()):Uas7{
- const from=addDays(on,-6);const byDate=new Map(checks.filter(c=>c.date>=from&&c.date<=on&&activityOf(c)!==null).map(c=>[c.date,c]));
- const score=[...byDate.values()].reduce((n,c)=>n+dailyActivity(c.values),0);const days=byDate.size;const partial=days<7;
- return {score,days,partial,band:partial?null:uas7Band(score),from,to:on};
+export type WeekView={from:string;to:string;days:number;hives:number|null;itch:number|null;sleep:number|null;swellingDays:number};
+export function averageAnswer(checks:readonly Pick<Check,'values'|'skipped'>[],field:number):number|null{const xs=checks.map(c=>answer(c,field)).filter((x):x is number=>x!==null);return xs.length?xs.reduce((n,x)=>n+x,0)/xs.length:null;}
+export function weekView(checks:readonly Check[],on=today()):WeekView{
+ const from=addDays(on,-6);const days=[...new Map(checks.filter(c=>c.date>=from&&c.date<=on).map(c=>[c.date,c])).values()];
+ return {from,to:on,days:days.length,hives:averageAnswer(days,IDX.hives),itch:averageAnswer(days,IDX.itch),sleep:averageAnswer(days,IDX.sleep),swellingDays:days.filter(c=>answer(c,IDX.swelling)===1).length};
 }
-/** Complete weekly scores for each day in a range (null where any of the 7 days is missing), for charts and reports. */
-export function uas7Series(checks:Check[],from:string,to=today()){const out:{date:string;score:number|null}[]=[];for(let d=from;d<=to;d=addDays(d,1)){const w=uas7(checks,d);out.push({date:d,score:w.partial?null:w.score});}return out;}
 /** True when the swelling answer includes the throat or tongue. */
 export function emergencySwelling(sites:readonly string[]){return sites.some(s=>EMERGENCY_SITES.includes(s));}
 /** Monthly control check total, 0 to 16, higher is better controlled. */

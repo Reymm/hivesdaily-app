@@ -26,7 +26,7 @@ export type CountryFacts = {
 
 const XOLAIR = 'Approved for chronic hives here. Ask your specialist whether it fits you and how it is covered.';
 const DUPIXENT_ASK = 'Ask your specialist. Approval of Dupixent for chronic hives differs by country.';
-const CAREFUL_CARE = 'Ask for a referral to a dermatologist or an allergy and immunology specialist with an interest in chronic hives (urticaria). Bring your weekly hive scores and photos of your hives.';
+const CAREFUL_CARE = 'Ask for a referral to a dermatologist or an allergy and immunology specialist with an interest in chronic hives (urticaria). Bring your daily hives and itch logs and photos of your hives.';
 const APPROVAL_NOTE = ' Approval is not the same as coverage; ask your specialist whether it is available to you.';
 /**
  * Rhapsido outside the US, in the build spec's verified wording (conversion-pack.md §4): US only for now.
