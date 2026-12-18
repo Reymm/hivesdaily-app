@@ -1,18 +1,14 @@
-# Screenshot To Sight
+# HivesDaily
 
-Implement exactly the screenshot and nothing else
+A free daily companion for people living with chronic hives (chronic spontaneous urticaria).
 
-This project was built with [Lovable](https://lovable.dev).
+**Site**: https://hivesdaily.com · App Store id 6840961764 · Google Play `com.hivesdaily.app`
 
-**Live app**: https://screenshot-to-sight-2955.lovable.app
+## Lovable
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e5b3e39e-0a08-4ca5-bcc7-7dad5dd591e2).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+This README used to carry AERDaily's Lovable links (copied with the code). HivesDaily's own Lovable project, if
+one is connected to this repository, is confirmed in Lovable (project Settings → GitHub), not here. Until it is,
+treat `main` on GitHub as the source of truth.
 
 ## Development
 
