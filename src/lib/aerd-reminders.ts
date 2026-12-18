@@ -223,8 +223,8 @@ export function reminderStatusLine(on: boolean, usable: boolean, s: { native: bo
   if (s.native === null || s.permission === 'checking') return 'Checking reminders…';
   if (!s.native) return 'On while HivesDaily is open in this browser. Use Add to calendar to be reminded when it is closed.';
   if (s.permission === 'denied' || (s.last && !s.last.ok && s.last.reason === 'blocked')) return 'Blocked by phone settings. Turn on notifications for HivesDaily in your phone Settings.';
-  if (s.last && !s.last.ok && s.last.reason === 'error') return 'Could not be set on this phone. Open Reminder check-in Settings to try again.';
-  if (s.permission === 'unknown') return 'Could not be checked. Open Reminder check-in Settings to try again.';
+  if (s.last && !s.last.ok && s.last.reason === 'error') return 'Could not be set on this phone. Open Reminder check in Settings to try again.';
+  if (s.permission === 'unknown') return 'Could not be checked. Open Reminder check in Settings to try again.';
   if (s.permission === 'prompt') return 'Waiting for your permission to send notifications.';
   return `On and set for ${time} on this phone.`;
 }

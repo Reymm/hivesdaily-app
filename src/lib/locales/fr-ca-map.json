@@ -1128,9 +1128,9 @@
   "Check again": "Vérifier de nouveau",
   "Checking reminders…": "Vérification des rappels…",
   "Could not be checked": "Vérification impossible",
-  "Could not be checked. Open Reminder check-in Settings to try again.": "Impossible de vérifier. Ouvre Vérification des rappels dans Réglages pour réessayer.",
+  "Could not be checked. Open Reminder check in Settings to try again.": "Impossible de vérifier. Ouvre Vérification des rappels dans Réglages pour réessayer.",
   "Could not be read": "Lecture impossible",
-  "Could not be set on this phone. Open Reminder check-in Settings to try again.": "Impossible de le programmer sur ce téléphone. Ouvre Vérification des rappels dans Réglages pour réessayer.",
+  "Could not be set on this phone. Open Reminder check in Settings to try again.": "Impossible de le programmer sur ce téléphone. Ouvre Vérification des rappels dans Réglages pour réessayer.",
   "Delete {v1} from {v2}": "Supprimer {v1} du {v2}",
   "Last reminder update failed: ": "La dernière mise à jour des rappels a échoué : ",
   "Last reminder update: ": "Dernière mise à jour des rappels : ",
@@ -1148,7 +1148,7 @@
   "Reminder check": "Vérification des rappels",
   "Reminder is off.": "Le rappel est désactivé.",
   "Reminders are not set: notifications are off for HivesDaily in your phone Settings.": "Les rappels ne sont pas programmés : les notifications sont désactivées pour HivesDaily dans les réglages de ton téléphone.",
-  "Reminders could not be set on this phone. Open Reminder check-in Settings.": "Les rappels n’ont pas pu être programmés sur ce téléphone. Ouvre Vérification des rappels dans Réglages.",
+  "Reminders could not be set on this phone. Open Reminder check in Settings.": "Les rappels n’ont pas pu être programmés sur ce téléphone. Ouvre Vérification des rappels dans Réglages.",
   "Reminders could not be set.": "Les rappels n’ont pas pu être programmés.",
   "Reminders waiting on this phone": "Rappels en attente sur ce téléphone",
   "Running as": "Fonctionne comme",
@@ -1339,5 +1339,7 @@
   "Check-in saved.": "Bilan enregistré.",
   "Sign in": "Se connecter",
   "Your account": "Ton compte",
-  "Research sharing and invitations are for adults only. Both stay off until you choose your country and confirm you are 18 or older. Your existing records are not changed.": "Le partage pour la recherche et les invitations sont réservés aux adultes. Les deux restent désactivés tant que tu n’as pas choisi ton pays et confirmé que tu as 18 ans ou plus. Tes données existantes ne changent pas."
+  "Research sharing and invitations are for adults only. Both stay off until you choose your country and confirm you are 18 or older. Your existing records are not changed.": "Le partage pour la recherche et les invitations sont réservés aux adultes. Les deux restent désactivés tant que tu n’as pas choisi ton pays et confirmé que tu as 18 ans ou plus. Tes données existantes ne changent pas.",
+  "The store didn't respond. Please try again.": "La boutique n’a pas répondu. Réessaie, s’il te plaît.",
+  "Supporter options are not available right now.": "Les options de soutien ne sont pas offertes pour l’instant."
 }

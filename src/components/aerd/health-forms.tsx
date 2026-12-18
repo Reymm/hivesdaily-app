@@ -4,7 +4,7 @@ import { Check, Download, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { CHECK_FIELDS, IDX, PRESETS, PRESET_NOTE, SOURCES, SOURCE_TITLES, SWELLING_SITES, TRIGGERS, URGENT_LINE } from '@/lib/aerd-data';
-import { answer, dailyActivity, download, emergencySwelling, id, today, cycleEnabled, type Reaction } from '@/lib/aerd-store';
+import { answer, dailyActivity, download, emergencySwelling, id, today, cycleEnabled, stampCheck, type Reaction } from '@/lib/aerd-store';
 import { countryFacts } from '@/lib/aerd-countries';
 import { useCountry } from './country-context';
 import { Choices, Field, Source, useAerd } from './app-shell';
@@ -37,7 +37,7 @@ function CheckIn(){const {text:readText,locale}=useReadingLanguage();const {prof
  function save(e:React.FormEvent){e.preventDefault();
   const final=values.map((v,i)=>i===IDX.antihistamine&&counted?Math.min(4,antihistamineCount):v);
   const skipped=final.flatMap((v,i)=>v===null?[i]:[]);
-  const c={id:existing?.id??id(),date:day,values:final.map(v=>v??0),...(skipped.length?{skipped}:{}),swelling:swollen?sites:[],taken:treatments.filter(t=>(slots[t.id]??[]).length).map(t=>t.id),pills:{},triggers,note};
+  /* Only a real change gets a new edit time, so the newest edit wins between devices (AERDaily 36a2514); a day opened and saved as it was stays exactly as stored. */const c=stampCheck(existing,{id:existing?.id??id(),date:day,values:final.map(v=>v??0),...(skipped.length?{skipped}:{}),swelling:swollen?sites:[],taken:treatments.filter(t=>(slots[t.id]??[]).length).map(t=>t.id),pills:{},triggers,note},new Date().toISOString())??existing!;
   update(p=>{let ps=p.periods;if(cycleEnabled(p)){if(periodStart&&!startedToday)ps=[...ps,{id:id(),start:day,end:''}];if(!periodStart&&startedToday)ps=ps.filter(x=>x.start!==day);if(periodEnd&&!endedToday){const o=[...ps].sort((a,b)=>a.start.localeCompare(b.start)).filter(x=>!x.end&&x.start<=day).pop();if(o)ps=ps.map(x=>x.id===o.id?{...x,end:day}:x);}if(!periodEnd&&endedToday)ps=ps.map(x=>x.end===day?{...x,end:''}:x);}return {...p,periods:ps,treatments:p.treatments.map(t=>t.id in slots?setDosesOn(t,day,slots[t.id]!):t),checks:[...p.checks.filter(x=>x.date!==c.date),c]};});
   close();}
  const taken=(t:{id:string})=>(slots[t.id]??[]).length>0;

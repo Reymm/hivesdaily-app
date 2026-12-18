@@ -15,7 +15,7 @@ import { useAerd } from './app-shell';
 import { useReadingLanguage } from './reading-language';
 import { isSignedInUser, passwordSignupCall, signUpOutcome } from '@/lib/fleet-backup/client';
 import { listenOAuthReturn, providersFor, startOAuth, surfaceNow, type OAuthSetup, type Surface } from '@/lib/fleet-backup/oauth';
-import { ensureAutoBackup, FLEET_KEY } from './extras';
+import { ensureAutoBackup, FLEET_KEY, HIVES_JOIN } from './extras';
 import { backupOnForSignIn, lastBackup, LAST_BACKUP_KEY, useBackupOn } from '@/lib/aerd-backup';
 
 async function token() {
@@ -81,7 +81,7 @@ export function useHivesBackupApp(): FleetBackupApp<Store> {
     parse: d => backupSchema.parse(d),
     save: saveStore,
     push: s => ensureAutoBackup(s, { force: true }),
-    join: { perDay: ['checks'], settingsLists: ['treatments'], maxProfiles: 2 },
+    join: HIVES_JOIN,
     providers: providersFor(OAUTH, surface),
     signIn: async (how, purpose, email) => {
       backupOnForSignIn();

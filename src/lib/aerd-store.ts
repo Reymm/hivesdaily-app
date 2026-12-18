@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { canonical } from './fleet-backup/join';
 import { consentEventSchema, consentMetaSchema } from './aerd-consent-schema';
 import { CHECK_VALUE_COUNT, CONTROL_QUESTIONS, EMERGENCY_SITES, IDX, UAS7_BANDS } from './aerd-data';
 export { download } from './aerd-export';
@@ -13,7 +14,7 @@ const cycleSchema = z.object({on:z.number().int().min(1).max(365),off:z.number()
 const treatmentSchema=z.object({id:z.string(),name:z.string(),kind:z.string(),days:z.number().min(0).max(365),next:z.string(),dose:z.string(),reminder:z.boolean(),time:z.string().default('09:00'),times:z.array(z.string()).max(6).optional(),started:z.string().default(''),weekdays:z.array(z.number().int().min(0).max(6)).optional(),perDay:z.number().int().min(1).max(6).optional(),cycle:cycleSchema.optional(),notes:z.array(noteSchema).default([]),history:z.array(doseSchema)});
 /** values: 8 picked option indexes, see CHECK_FIELDS in aerd-data. swelling: where (only when values[2] is yes). taken: ids of treatments taken today. */
 /** skipped: indexes of questions left unanswered (their `values` entry is a 0 placeholder and never counts). Older check-ins have none. */
-const checkSchema=z.object({id:z.string(),date:z.string(),values:z.array(z.number().int().min(0).max(10)).length(CHECK_VALUE_COUNT),skipped:z.array(z.number().int().min(0).max(CHECK_VALUE_COUNT-1)).optional(),swelling:z.array(z.string()).default([]),taken:z.array(z.string()).default([]),pills:z.record(z.string(),z.number().int().min(0).max(2)).default({}),triggers:z.array(z.string()),note:z.string()});
+const checkSchema=z.object({id:z.string(),date:z.string(),values:z.array(z.number().int().min(0).max(10)).length(CHECK_VALUE_COUNT),skipped:z.array(z.number().int().min(0).max(CHECK_VALUE_COUNT-1)).optional(),swelling:z.array(z.string()).default([]),taken:z.array(z.string()).default([]),pills:z.record(z.string(),z.number().int().min(0).max(2)).default({}),triggers:z.array(z.string()),note:z.string(),at:z.string().optional()});
 /** Monthly control check: four answers, each 0 to 4, higher is better controlled. */
 const controlSchema=z.object({id:z.string(),date:z.string(),answers:z.array(z.number().int().min(0).max(4)).length(CONTROL_QUESTIONS.length)});
 /** sites: where the swelling was, for a swelling reaction (older reactions have none). */
@@ -107,3 +108,8 @@ export function deleteEntry(p:Profile,kind:EntryKind,entryId:string):Profile{
 export function redateDose(p:Profile,doseId:string,date:string):Profile{return {...p,treatments:p.treatments.map(t=>({...t,history:t.history.map(h=>h.id===doseId?{...h,date}:h)}))};}
 /** Removes a treatment and its own logs and notes; check-ins and other records are untouched. */
 export function deleteTreatment(p:Profile,treatmentId:string):Profile{return {...p,treatments:p.treatments.filter(t=>t.id!==treatmentId)};}
+
+/** One check-in per day (sync rule, as in AERDaily): when two devices logged the same date, the entry edited last is kept (`at`); with no time on either, the first one stays. Values are never altered. */
+export function onePerDay<S extends {profiles:{checks:{date:string;at?:string|undefined}[]}[]}>(s:S):S{let changed=false;const profiles=s.profiles.map(p=>{const best=new Map<string,{date:string;at?:string|undefined}>();for(const c of p.checks){const b=best.get(c.date);if(!b||(c.at??'')>(b.at??''))best.set(c.date,c);}if(best.size===p.checks.length)return p;changed=true;return {...p,checks:p.checks.filter(c=>best.get(c.date)===c)};});return changed?{...s,profiles}:s;}
+/** Saving a check-in (as in AERDaily): null when nothing in it changed (the saved entry and its edit time stay as they are); otherwise the entry with a fresh edit time. */
+export function stampCheck(before:Check|undefined,draft:Omit<Check,'at'>,now:string):Check|null{if(before){const {at:_at,...old}=before;if(canonical(old)===canonical(draft))return null;}return {...draft,at:now};}
