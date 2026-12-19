@@ -4,10 +4,18 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      play_internal:
+        description: 'Also upload the signed AAB to Google Play internal testing (needs PLAY_SERVICE_ACCOUNT_JSON). Never production, never review.'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      PLAY_JSON_SET: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -327,6 +335,23 @@ jobs:
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: aerdaily-android
+          name: hivesdaily-android
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+
+      # Google Play internal testing (dispatch option only). Needs a Play Console service account key with release
+      # rights on com.hivesdaily.app, saved as the repository secret PLAY_SERVICE_ACCOUNT_JSON. Internal track only.
+      - name: Play internal upload needs its key
+        if: ${{ inputs.play_internal && env.PLAY_JSON_SET != 'true' }}
+        run: |
+          echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set in this repository: the AAB artifact is ready, upload it in Play Console, Testing, Internal testing"
+          exit 1
+      - name: Upload to Google Play internal testing
+        if: ${{ inputs.play_internal && env.PLAY_JSON_SET == 'true' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.hivesdaily.app
+          releaseFiles: android/app/build/outputs/bundle/release/*.aab
+          track: internal
+          status: completed

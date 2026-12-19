@@ -11,6 +11,11 @@ on:
         default: none
         type: choice
         options: [none, readback, fill]
+      testflight:
+        description: 'Also upload the signed IPA to App Store Connect for TestFlight (internal testing). Never submits for review.'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build-ios:
@@ -222,6 +227,25 @@ jobs:
             ${{ runner.temp }}/export/*.ipa
             ${{ runner.temp }}/export/SHA256.txt
           if-no-files-found: error
+
+      # TestFlight upload (dispatch option only): the same App Store Connect API key that makes the profile above.
+      # It uploads the build so it appears in TestFlight for internal testers; it never submits anything for review.
+      - name: Upload to TestFlight (App Store Connect API key)
+        if: ${{ inputs.testflight }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -e
+          [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] || { echo "::error::ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 are needed to upload"; exit 1; }
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
+          xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal
+          rm -f "$KEY"
+          echo "Uploaded build $(( ${{ github.run_number }} + 100 )) to App Store Connect; it shows in TestFlight after Apple's processing."
 
   # --- Simulator gate -------------------------------------------------
   # The App Store (archive) build runs on macos-latest, whose Xcode
