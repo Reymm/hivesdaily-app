@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Camera, Download, KeyRound, Printer, RotateCcw, Merge, Mail } from 'lucide-react';
 import { canonicalCode, codeSaved, codeWords, homeSafety, markAskShown, markCodeSaved, markNotNow, newCode, parseCode, storageState, storeCode, storedCode, type CodeLanguage, type StorageState } from './backup-code';
-import { backupCodeCall, emailCodeCall, emailCodeOf, parseEmailLink, type BackupCodeAnswer, type EmailLinkType } from './client';
+import { backupCodeCall, emailCodeOf, parseEmailLink, type BackupCodeAnswer, type EmailLinkType } from './client';
 import { countLogs, joinStores, mergeProfiles, unnamedPair, type JoinOptions } from './join';
 import { BACKUP_STRINGS, backupText, type BackupStrings } from './strings';
 import { isSocialBrowser } from './oauth';
@@ -540,7 +540,7 @@ function EmailCodeForm({ app, door }: { app: FleetBackupApp<unknown>; door: Emai
   return <form className="account-email" data-testid={`email-door-${door}`} onSubmit={async e => {
     e.preventDefault(); const to = email.trim(); if (!to) return; setBusy(true);
     try { setCodeFirst(await sendEmailDoor(app, to, door)); setSentTo(to); }
-    catch (x) { toast.error(x instanceof Error && x.message && x.name === 'EmailDoorError' ? x.message : t(app, 'errOffline')); }
+    catch (x) { toast.error(t(app, emailDoorProblem(x))); }
     setBusy(false);
   }}>
     <input className="field" type="email" required autoComplete="email" aria-label={t(app, 'emailLabel')} placeholder={t(app, 'emailLabel')} value={email} onChange={e => setEmail(e.target.value)} />
@@ -548,20 +548,20 @@ function EmailCodeForm({ app, door }: { app: FleetBackupApp<unknown>; door: Emai
   </form>;
 }
 
+/** The backend's answer to a sign-in email, in plain words: too many emails, a bad address, no connection, or it did not work. */
+export function emailDoorProblem(e: unknown): keyof BackupStrings {
+  const k = passwordProblem(e, 'signup');
+  return k === 'pwTooMany' || k === 'pwBadEmail' || k === 'errOffline' ? k : 'pwFailed';
+}
+
 /**
- * Sends the sign-in email for any of the three doors. True when the email carries a typed code (the app's own email, or a
- * backend template with one), false when it carries a link only.
+ * Sends the sign-in email for any of the three doors: the backend's own sign-in email, which Lovable's email service
+ * renders with HivesDaily's branded template (src/routes/lovable/email/auth/webhook.ts). There is no second mailer.
+ * True when the email carries a typed code, false when it carries a link only.
  */
-export async function sendEmailDoor(app: FleetBackupApp<unknown>, email: string, door: EmailDoor, call = emailCodeCall): Promise<boolean> {
+export async function sendEmailDoor(app: FleetBackupApp<unknown>, email: string, _door: EmailDoor): Promise<boolean> {
   await codeForClaim(app);
   localStorage.setItem(pendingSignInKey(app.key), '1');
-  const r = await call(await app.origin().catch(() => ''), { action: 'email-code', email, mode: door, lang: String(app.textLang ?? app.lang) });
-  if (r.ok) return true;
-  if (r.kind === 'bad-email' || r.kind === 'too-many') {
-    localStorage.removeItem(pendingSignInKey(app.key));
-    throw Object.assign(new Error(r.message), { name: 'EmailDoorError' });
-  }
-  // The app's own email is not set up here yet: the backend's own sign-in email.
   try { await app.signIn('email', 'restore', email); } catch (e) { localStorage.removeItem(pendingSignInKey(app.key)); throw e; }
   return app.emailCode === true;
 }
@@ -631,8 +631,7 @@ export async function finishSignIn<S>(app: FleetBackupApp<S>, call = backupCodeC
     localStorage.setItem(`${app.key}-backup-code-set`, set.ok ? '1' : '');
   }
   await rememberAccount(app as FleetBackupApp<unknown>);
-  // The welcome email, once per new account (the server decides; nothing happens where the mailer is not set up).
-  if (token) void emailCodeCall(await app.origin().catch(() => ''), { action: 'welcome', lang: String((app as FleetBackupApp<unknown>).textLang ?? app.lang) }, token).catch(() => null);
+  // No separate welcome: the account's one branded email is the sign-up email itself.
   return { ok: true, mode, added, same };
 }
 

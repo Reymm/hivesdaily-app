@@ -18,11 +18,7 @@ export const Route = createFileRoute('/api/public/backup-code')({
       const headers = cors(request.headers.get('origin'));
       const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers });
       const raw = await request.text();
-      const body = (() => { try { return JSON.parse(raw) as { action?: string; code?: string; email?: unknown; lang?: unknown; password?: unknown; redirectTo?: unknown }; } catch { return {} as { action?: string; code?: string }; } })();
-      // Sign up (email code or password), Sign in, Forgot password (no token yet) and the one welcome email: the fleet's own emails.
-      const { emailAction } = await import('@/lib/email-code.server');
-      const mail = await emailAction(body, request.headers.get('authorization'));
-      if (mail) return reply(mail.status, mail.body);
+      const body = (() => { try { return JSON.parse(raw) as { action?: string; code?: string }; } catch { return {} as { action?: string; code?: string }; } })();
       const { userFromBearer } = await import('@/lib/account-delete.server');
       // A missing server setting (for example the service role key) must answer with JSON, never an error page.
       const userId = await userFromBearer(request.headers.get('authorization')).catch((e: unknown) => { console.error('auth check', e); return undefined; });

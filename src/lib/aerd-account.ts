@@ -13,6 +13,8 @@ export type DeleteOutcome =
   | { ok: false; partial: boolean; message: string };
 
 export const DELETE_UNAVAILABLE = 'Deleting your account from the phone app is not available yet. Nothing was deleted. Email us and we will delete it for you.';
+/** The website's own server could not be reached or is not set up yet: nothing was deleted, and the person is told how to get it done. */
+export const DELETE_UNAVAILABLE_WEB = 'Deleting your account is not available on this website right now. Nothing was deleted. Email us and we will delete it for you.';
 export const DELETE_FAILED = 'Could not delete your account. Nothing was deleted. Check your connection and try again.';
 export const DELETE_PARTIAL = 'Your online backup was deleted, but your account could not be removed. Nothing on this phone was changed. Try again.';
 

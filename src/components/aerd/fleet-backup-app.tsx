@@ -13,7 +13,7 @@ import { askShown, homeSafety, markAskShown } from '@/lib/fleet-backup/backup-co
 import { Button } from '@/components/ui/button';
 import { useAerd } from './app-shell';
 import { useReadingLanguage } from './reading-language';
-import { isSignedInUser, passwordSignupCall, signUpOutcome } from '@/lib/fleet-backup/client';
+import { isSignedInUser, signUpOutcome } from '@/lib/fleet-backup/client';
 import { listenOAuthReturn, providersFor, startOAuth, surfaceNow, type OAuthSetup, type Surface } from '@/lib/fleet-backup/oauth';
 import { ensureAutoBackup, FLEET_KEY, HIVES_JOIN } from './extras';
 import { backupOnForSignIn, lastBackup, LAST_BACKUP_KEY, useBackupOn } from '@/lib/aerd-backup';
@@ -33,17 +33,12 @@ const EMAIL_CODE = true;
 const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: ['apple', 'google'] };
 const APP_ID = 'com.hivesdaily.app';
 const backTo = async () => ((await isNativeApp()) ? HOSTED_ORIGIN || window.location.origin : window.location.origin);
-/** Email and password: Sign up, Sign in, Forgot password. A new account gets ONE email: the welcome with its confirm button. */
+/** Email and password: Sign up, Sign in, Forgot password. A new account gets ONE email: the branded welcome with its code and confirm button. */
 const PASSWORD: PasswordDoor = {
   signUp: async (email, password) => {
     backupOnForSignIn();
-    const native = await isNativeApp(), back = await backTo();
-    // HivesDaily's own mailer first: one email, the welcome with the confirm button. Without a mailer, the backend's own sign up.
-    const lang = typeof document !== 'undefined' && document.documentElement.lang.startsWith('fr') ? 'fr' : 'en';
-    const mine = await passwordSignupCall(native ? HOSTED_ORIGIN : '', { email, password, redirectTo: back, lang });
-    if (mine === 'confirm' || mine === 'taken') return mine;
-    if (mine === 'weak') throw Object.assign(new Error('Password is too weak.'), { code: 'weak_password' });
-    if (mine === 'bad-email') throw Object.assign(new Error('Invalid email.'), { code: 'email_address_invalid' });
+    // The backend's own sign up: ONE email, HivesDaily's branded welcome with the code and the confirm button (Lovable's email service).
+    const back = await backTo();
     const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: back } });
     if (error) throw error;
     return signUpOutcome(data);

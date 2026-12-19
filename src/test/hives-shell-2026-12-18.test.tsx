@@ -1,16 +1,15 @@
-/* HivesDaily shell copy (Matt, 18 Dec 2026): the AERDaily/BroncDaily quiet-sync shell, tailored to HivesDaily.
-   One welcome email, research off and adults only with no identified upload, sign-in pill and providers, delete and
-   backup guards, HivesDaily's own payment IDs, and no leftover AERDaily/BroncDaily branding. Every check runs offline
-   against fakes: nothing here calls a real backend, mailer or payment page. */
+/* HivesDaily shell copy (Matt, 18 Dec 2026), account email corrected 19 Dec 2026: the AERDaily/BroncDaily quiet-sync
+   shell, tailored to HivesDaily. ONE branded sign-up email through Lovable's email service (no outside mailer), research
+   off and adults only with no identified upload, sign-in pill and providers, delete and backup guards, HivesDaily's own
+   payment IDs, and no leftover AERDaily/BroncDaily branding. Every check runs offline against fakes. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { render as renderEmail } from '@react-email/render';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  adminEmailDeps, resendMailer, sendEmailCode, sendPasswordSignup, sendWelcome, welcomeMail, type EmailDeps, type Mail,
-} from '@/lib/fleet-backup/email-code';
-import { hivesMail, safeRedirect } from '@/lib/email-code.server';
-import { passwordSignupCall } from '@/lib/fleet-backup/client';
+import { EMAIL_SUBJECTS, EMAIL_TEMPLATES } from '@/lib/email-templates/registry';
+import { HIVES } from '@/lib/email-templates/hives-brand';
 import { KeepSafe, type FleetBackupApp } from '@/lib/fleet-backup/ui';
 import { askShown, storageState, uploadAllowed } from '@/lib/fleet-backup/backup-code';
 import { providersFor } from '@/lib/fleet-backup/oauth';
@@ -19,166 +18,60 @@ import { answerPopup, changeResearch } from '@/lib/aerd-consent';
 import { RESEARCH_WORDING_VERSION } from '@/lib/aerd-consent-schema';
 import { blankProfile, type Store } from '@/lib/aerd-store';
 
-const HIVES = hivesMail('en');
-const NOW = Date.parse('2026-12-18T12:00:00Z');
 const src = (f: string) => readFileSync(f, 'utf8');
+const SAMPLE = { siteName: 'HivesDaily', siteUrl: 'https://hivesdaily.com', recipient: 'a@b.co', confirmationUrl: 'https://backend.test/verify?t=1', token: '482913', email: 'a@b.co', newEmail: 'n@b.co', oldEmail: 'a@b.co' };
+const html = (type: string, props: Record<string, string | undefined> = SAMPLE) => renderEmail(React.createElement(EMAIL_TEMPLATES[type]!, props));
 
-/** A fake backend user store and inbox. The inbox keeps Resend's rule: one delivery per idempotency key. */
-function world() {
-  const users = new Map<string, { id: string; meta: Record<string, unknown>; password?: string }>();
-  const inbox: Mail[] = [];
-  const keys = new Set<string>();
-  const send = async (m: Mail) => { if (m.key && keys.has(m.key)) return; if (m.key) keys.add(m.key); inbox.push(m); };
-  const deps: EmailDeps = {
-    async otp(email) {
-      let u = users.get(email), created = false;
-      if (!u) { u = { id: `u${users.size + 1}`, meta: {} }; users.set(email, u); created = true; }
-      return { code: '123456', userId: u.id, meta: { ...u.meta }, created };
-    },
-    async signupPassword(email, password, redirectTo) {
-      if (users.has(email)) return 'taken';
-      const u = { id: `u${users.size + 1}`, meta: {}, password }; users.set(email, u);
-      return { link: `https://backend.test/verify?redirect_to=${encodeURIComponent(redirectTo)}`, userId: u.id, meta: {} };
-    },
-    async setMeta(id, meta) { for (const u of users.values()) if (u.id === id) u.meta = meta; },
-    send,
-    now: () => NOW,
-  };
-  const user = (email: string) => { const u = users.get(email)!; return { id: u.id, email, created_at: new Date(NOW - 60_000).toISOString(), app_metadata: { ...u.meta } }; };
-  return { users, inbox, deps, user };
-}
-
-describe('1. exactly one branded HivesDaily welcome email per new user', () => {
-  it('password sign up: ONE email, the welcome with the confirm button, small HivesDaily logo, signed Matt / Helping Groups', async () => {
-    const w = world();
-    expect(await sendPasswordSignup(w.deps, HIVES, 'pw@example.com', 'long-enough-1', 'https://hivesdaily.com', true)).toEqual({ ok: true, sent: true });
-    expect(w.inbox).toHaveLength(1);
-    const m = w.inbox[0]!;
-    expect(m.subject).toBe('Welcome to HivesDaily');
-    expect(m.key).toBe('welcome-u1');
-    expect(m.text).toContain('Press the button to confirm your email and open HivesDaily.');
-    expect(m.text.trim().endsWith('Take care,\nMatt\nHelping Groups')).toBe(true);
-    expect(m.html).toContain('<img src="https://hivesdaily.com/hivesdaily-email-logo.png" alt="HivesDaily" width="140" height="48"');
-    expect(m.html).toContain('>Confirm and open HivesDaily</a>');
-    expect(m.html).toContain('Helping Groups');
-    expect(m.html).not.toMatch(/AERDaily|aerdaily|BroncDaily|broncdaily/);
-    expect(w.users.get('pw@example.com')!.meta['fleet_welcomed']).toBe(NOW);
-    // After the confirm link, the app asks for the welcome: already welcomed, so nothing goes out.
-    expect(await sendWelcome(w.deps, HIVES, w.user('pw@example.com'), true)).toEqual({ ok: true, sent: false });
-    // A double sign up with the same address sends nothing.
-    expect(await sendPasswordSignup(w.deps, HIVES, 'pw@example.com', 'another-pass-1', 'https://hivesdaily.com', true)).toMatchObject({ ok: false, kind: 'taken' });
-    expect(w.inbox).toHaveLength(1);
+describe('1. exactly one branded HivesDaily sign-up email, through Lovable’s email service only', () => {
+  it('the sign-up email is the welcome and the way in: logo, code first, confirm button, one first step, signed Matt / Helping Groups', async () => {
+    const m = await html('signup');
+    expect(EMAIL_SUBJECTS['signup']).toBe('Welcome to HivesDaily — your sign-in code');
+    expect(m).toContain('https://hivesdaily.com/hivesdaily-email-logo.png');
+    expect(m).toContain('Welcome to HivesDaily');
+    expect(m).toContain('482913');
+    expect(m.indexOf('482913')).toBeLessThan(m.indexOf('Confirm and open HivesDaily'));
+    expect(m).toContain('href="https://backend.test/verify?t=1"');
+    expect(m).toMatch(/Take care,<br\/?>Matt<br\/?>Helping Groups/);
+    expect(m).toContain('Your data is never sold.');
+    expect(m).not.toMatch(/AERDaily|aerdaily|BroncDaily|broncdaily/);
   });
-  it('weak password, bad address and no mailer send nothing (the app then uses the backend’s own sign up: still one email)', async () => {
-    const w = world();
-    expect(await sendPasswordSignup(w.deps, HIVES, 'short@example.com', 'short', 'https://hivesdaily.com', true)).toMatchObject({ ok: false, kind: 'weak' });
-    expect(await sendPasswordSignup(w.deps, HIVES, 'not-an-email', 'long-enough-1', 'https://hivesdaily.com', true)).toMatchObject({ ok: false, kind: 'bad-email' });
-    expect(await sendPasswordSignup(w.deps, HIVES, 'nomail@example.com', 'long-enough-1', 'https://hivesdaily.com', false)).toMatchObject({ ok: false, kind: 'no-mailer' });
-    expect(await sendWelcome(w.deps, HIVES, { id: 'x', email: 'g@example.com', created_at: new Date(NOW).toISOString() }, false)).toEqual({ ok: true, sent: false });
-    expect(w.inbox).toHaveLength(0);
+  it('without a code the sign-up email still works by its button alone', async () => {
+    const m = await html('signup', { ...SAMPLE, token: undefined });
+    expect(m).toContain('Press the button to confirm your email and open HivesDaily.');
+    expect(m).not.toContain('Type this code');
   });
-  it('email code sign up: the new address gets the welcome WITH its code; a returning address gets the plain code, never a second welcome', async () => {
-    const w = world();
-    await sendEmailCode(w.deps, HIVES, 'new@example.com', true);
-    w.users.get('new@example.com')!.meta['fleet_code_sends'] = [];
-    await sendEmailCode(w.deps, HIVES, 'new@example.com', true);
-    expect(w.inbox.map(m => m.subject)).toEqual(['Welcome to HivesDaily', '123456 is your HivesDaily code']);
-    expect(w.inbox[0]!.text).toContain('123456');
-    expect(await sendWelcome(w.deps, HIVES, w.user('new@example.com'), true)).toEqual({ ok: true, sent: false });
-    expect(w.inbox).toHaveLength(2);
+  it('every other account email uses the same HivesDaily look and shows the code', async () => {
+    for (const type of ['magiclink', 'invite', 'recovery', 'email_change', 'reauthentication']) {
+      const m = await html(type);
+      expect(m).toContain('hivesdaily-email-logo.png');
+      expect(m).toContain('482913');
+      expect(m).toContain('Helping Groups');
+      expect(EMAIL_SUBJECTS[type]).toMatch(/HivesDaily|Confirm/);
+      expect(m).not.toMatch(/AERDaily|BroncDaily/);
+    }
   });
-  it('Google or Apple sign in: one welcome; retries and two tabs racing still deliver one (idempotency key welcome-<id>)', async () => {
-    const w = world();
-    w.users.set('race@example.com', { id: 'u9', meta: {} });
-    const stale = w.user('race@example.com');
-    await Promise.all([sendWelcome(w.deps, HIVES, stale, true), sendWelcome(w.deps, HIVES, stale, true), sendWelcome(w.deps, HIVES, stale, true)]);
-    await sendWelcome(w.deps, HIVES, w.user('race@example.com'), true);
-    expect(w.inbox.filter(m => m.subject === 'Welcome to HivesDaily')).toHaveLength(1);
-  });
-  it('the mailer sends the idempotency key, and a 409 (key already used) counts as sent, never as a failure to retry', async () => {
-    const calls: RequestInit[] = [];
-    let n = 0;
-    const fetcher = vi.fn(async (_u: string, init?: RequestInit) => { calls.push(init!); n++; return new Response('{}', { status: n === 1 ? 200 : 409 }); });
-    const send = resendMailer('re_test_dummy', 'HivesDaily <hello@hivesdaily.com>', fetcher as unknown as typeof fetch);
-    const mail = welcomeMail(HIVES, 'a@b.co', { userId: 'u1' });
-    await send(mail);
-    await expect(send(mail)).resolves.toBeUndefined();
-    expect((calls[0]!.headers as Record<string, string>)['idempotency-key']).toBe('welcome-u1');
-  });
-  it('checking an address never creates an account: no magic link probe before a password sign up; a converted magic link is a NEW account', async () => {
-    const known = new Set(['old@example.com']);
-    const admin = {
-      generateLink: vi.fn(async (p: { type: string; email: string }) => {
-        if (p.type === 'magiclink') return { data: { user: { id: p.email, app_metadata: {} }, properties: { email_otp: '111111', verification_type: known.has(p.email) ? 'magiclink' : 'signup' } }, error: null };
-        if (known.has(p.email)) return { data: { user: null }, error: { code: 'email_exists', message: 'A user with this email address has already been registered' } };
-        return { data: { user: { id: p.email, app_metadata: {} }, properties: { email_otp: '222222', action_link: 'https://backend.test/verify', verification_type: 'signup' } }, error: null };
-      }),
-      updateUserById: vi.fn(async () => ({ error: null })),
-    };
-    const deps = adminEmailDeps(admin as never, async () => {});
-    expect((await deps.otp('old@example.com')).created).toBe(false);
-    expect((await deps.otp('new@example.com')).created).toBe(true);
-    admin.generateLink.mockClear();
-    expect(await deps.signupPassword!('old@example.com', 'long-enough-1', 'https://hivesdaily.com')).toBe('taken');
-    expect(await deps.signupPassword!('fresh@example.com', 'long-enough-1', 'https://hivesdaily.com')).toMatchObject({ link: 'https://backend.test/verify', userId: 'fresh@example.com' });
-    expect(admin.generateLink.mock.calls.map(c => c[0].type)).toEqual(['signup', 'signup']);
-  });
-  it('French keeps parity: welcome, code lead, logo, Matt and Helping Groups', () => {
-    const m = welcomeMail(hivesMail('fr'), 'a@b.co', { code: '222222', userId: 'u2' });
-    expect(m.subject).toBe('Bienvenue dans HivesDaily');
-    expect(m.text).toContain('Ton code de connexion est ci-dessous.');
-    expect(m.html).toContain('hivesdaily-email-logo.png');
-    expect(m.text.trim().endsWith('Prends soin de toi,\nMatt\nHelping Groups')).toBe(true);
-  });
-  it('a confirm link may only return over https or to the HivesDaily phone app', () => {
-    expect(safeRedirect('https://hivesdaily.com')).toBe('https://hivesdaily.com/');
-    expect(safeRedirect('com.hivesdaily.app://auth-callback')).toBe('com.hivesdaily.app://auth-callback');
-    expect(safeRedirect('com.broncdaily.app://auth-callback')).toBeNull();
-    expect(safeRedirect('http://evil.test')).toBeNull();
-    expect(safeRedirect('javascript:alert(1)')).toBeNull();
-  });
-  it('the email logo is HivesDaily’s own file, and the server never logs a password', () => {
+  it('the Lovable auth email route sends every type from Hives Daily <hello@hivesdaily.com> on notify.hivesdaily.com', () => {
+    const hook = src('src/routes/lovable/email/auth/webhook.ts');
+    expect(hook).toContain("import { createAuthEmailHandler } from '@lovable.dev/email-js';");
+    expect(hook).toContain("createFileRoute('/lovable/email/auth/webhook')");
+    expect(hook).toContain("const SENDER_DOMAIN = 'notify.hivesdaily.com';");
+    expect(hook).toContain("apiKey: process.env['LOVABLE_API_KEY']!");
+    for (const t of ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'reauthentication']) expect(hook).toContain(`${t}: as('${t}')`);
+    expect(HIVES.fromName).toBe('Hives Daily');
+    expect(HIVES.fromAddress).toBe('hello@hivesdaily.com');
+    expect(src('src/routes/lovable/email/auth/preview.ts')).toContain("authHeader !== 'Bearer ' + apiKey");
     expect(statSync('public/hivesdaily-email-logo.png').size).toBeGreaterThan(1000);
-    expect(src('src/lib/hives-mail-brand.ts')).toContain("src: 'https://hivesdaily.com/hivesdaily-email-logo.png'");
-    expect(src('src/lib/email-code.server.ts')).not.toMatch(/console\.\w+\([^)]*password/);
-    expect(src('src/routes/api/public/backup-code.ts')).toContain("emailAction(body, request.headers.get('authorization'))");
   });
-});
-
-describe('1b. the welcome route needs a real signed-in token; the password sign up goes through the app’s own server first', () => {
-  const env = { ...process.env };
-  afterEach(() => { process.env = { ...env }; vi.doUnmock('@/integrations/supabase/client.server'); vi.unstubAllGlobals(); vi.resetModules(); });
-  it('welcome without a token or without a mailer sends nothing; with a token it welcomes that account once', async () => {
-    const sent: string[] = [];
-    let meta: Record<string, unknown> = {};
-    vi.doMock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { auth: {
-      getUser: async (t: string) => (t === 'good.jwt.token' ? { data: { user: { id: 'u1', email: 'g@example.com', created_at: new Date().toISOString(), app_metadata: meta } }, error: null } : { data: { user: null }, error: new Error('bad') }),
-      admin: { updateUserById: async (_id: string, a: { app_metadata: Record<string, unknown> }) => { meta = a.app_metadata; return { error: null }; }, generateLink: async () => ({ data: null, error: new Error('unused') }) },
-    } } }));
-    vi.stubGlobal('fetch', vi.fn(async (_u: string, init: RequestInit) => { sent.push(String(init.body)); return new Response('{}', { status: 200 }); }));
-    const { emailAction } = await import('@/lib/email-code.server');
-    delete process.env['RESEND_API_KEY'];
-    expect(await emailAction({ action: 'welcome' }, 'Bearer good.jwt.token')).toEqual({ status: 200, body: { ok: true, sent: false } });
-    process.env['RESEND_API_KEY'] = 're_test_dummy'; process.env['FLEET_EMAIL_FROM'] = 'HivesDaily <hello@hivesdaily.com>';
-    expect(await emailAction({ action: 'welcome' }, null)).toEqual({ status: 200, body: { ok: true, sent: false } });
-    expect((await emailAction({ action: 'welcome' }, 'Bearer bad.jwt.token'))!.status).toBe(401);
-    expect(await emailAction({ action: 'welcome' }, 'Bearer good.jwt.token')).toEqual({ status: 200, body: { ok: true, sent: true } });
-    expect(await emailAction({ action: 'welcome' }, 'Bearer good.jwt.token')).toEqual({ status: 200, body: { ok: true, sent: false } });
-    expect(sent).toHaveLength(1);
-    expect(JSON.parse(sent[0]!).subject).toBe('Welcome to HivesDaily');
-    expect(await emailAction({ action: 'password-signup', email: 'a@b.co', password: 'long-enough-1', redirectTo: 'http://evil.test' })).toMatchObject({ status: 400 });
-  });
-  it('the app’s password sign up asks its own server first, and falls back to the backend only with no mailer', async () => {
-    const answer = (body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status: 200 })) as unknown as typeof fetch;
-    const args = { email: 'a@b.co', password: 'long-enough-1', redirectTo: 'https://hivesdaily.com', lang: 'en' };
-    expect(await passwordSignupCall('', args, answer({ ok: true, sent: true }))).toBe('confirm');
-    expect(await passwordSignupCall('', args, answer({ ok: false, kind: 'taken' }))).toBe('taken');
-    expect(await passwordSignupCall('', args, answer({ ok: false, kind: 'no-mailer' }))).toBe('no-mailer');
-    expect(await passwordSignupCall('', args, vi.fn(async () => { throw new Error('offline'); }) as unknown as typeof fetch)).toBe('no-mailer');
+  it('no second email from anywhere: no welcome call, no app mailer, sign up and sign in go straight to the backend', () => {
+    const ui = src('src/lib/fleet-backup/ui.tsx');
+    expect(ui).not.toMatch(/action: 'welcome'|emailCodeCall/);
     const adapter = src('src/components/aerd/fleet-backup-app.tsx');
     const signUp = adapter.slice(adapter.indexOf('signUp: async'), adapter.indexOf('signIn: async'));
-    expect(signUp.indexOf('passwordSignupCall(')).toBeGreaterThan(0);
-    expect(signUp.indexOf('supabase.auth.signUp(')).toBeGreaterThan(signUp.indexOf("if (mine === 'confirm' || mine === 'taken') return mine;"));
+    expect(signUp).toContain('supabase.auth.signUp(');
+    expect(signUp).not.toMatch(/fetch|HOSTED_ORIGIN|Call\(/);
+    const route = src('src/routes/api/public/backup-code.ts');
+    expect(route).not.toMatch(/email|welcome|password/i);
+    for (const gone of ['src/lib/email-code.server.ts', 'src/lib/fleet-backup/email-code.ts', 'src/lib/hives-mail-brand.ts']) expect(() => statSync(gone)).toThrow();
   });
 });
 
@@ -186,6 +79,7 @@ const store = (country: string, ageBand?: string): Store => {
   const p = { ...blankProfile(), country, ...(ageBand ? { researchAgeBand: ageBand } : {}) } as ReturnType<typeof blankProfile>;
   return { version: 1, active: p.id, profiles: [p] } as Store;
 };
+
 
 describe('2. research: off by default, adults only everywhere, nothing identified uploaded, withdrawal recorded', () => {
   it('off by default, and locked in every country until 18 or older is confirmed', () => {

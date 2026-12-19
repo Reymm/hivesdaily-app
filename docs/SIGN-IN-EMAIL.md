@@ -1,74 +1,35 @@
-# HivesDaily: sign-in emails (owner-approved pattern, 4 December 2026)
+# HivesDaily: account emails (Lovable email only, Matt, 19 December 2026)
 
-A short personal welcome from Matt (first name only), then the link, then one plain line that the link
-expires and to ignore the email if it was not asked for. No sell wording and no marketing.
+HivesDaily sends its account emails the same way as AERDaily and BroncDaily: through Lovable's email
+service, never through an outside mail provider. There is no mail key in the app and none on the website host.
 
-Language: English. The app shows other languages too, but the auth project sends one template to everyone, so it is in English (no mixed languages in one email).
+## How it works
 
-The app sends one email that works two ways: tap the link, or type the 6-digit code in the app
-(`signInWithOtp` / `verifyOtp`). Both templates carry `{{ .ConfirmationURL }}` and `{{ .Token }}`. "Expire in one hour"
-matches the auth default email OTP expiry (3600 seconds); keep it at that.
+1. The app asks the backend for the email: `signInWithOtp` (email code door) or `signUp` (email and password door),
+   `resetPasswordForEmail` for Forgot password.
+2. The backend hands the email to Lovable's email service, which calls this app's route
+   `src/routes/lovable/email/auth/webhook.ts` (`createAuthEmailHandler` from `@lovable.dev/email-js`).
+3. The route renders HivesDaily's branded template (`src/lib/email-templates/`) and Lovable sends it from
+   `Hives Daily <hello@hivesdaily.com>`, verified sender domain `notify.hivesdaily.com`.
 
-Where it goes: this app's backend auth settings (Lovable Cloud: Authentication, Email templates), which
-Lovable manages. Hosted auth only sends custom template text through a custom SMTP sender, so a sender
-address for this app has to be set up there first. Until then the default auth email is sent.
+The route reads `LOVABLE_API_KEY` (and `LOVABLE_SEND_URL` if Lovable sets it) on the server only; Lovable provides them.
 
-## 1. Magic Link (sign in to an existing account)
+## One email per new account
 
-Subject: `Your HivesDaily sign-in link`
+A new account gets exactly ONE email: the signup template ("Welcome to HivesDaily — your sign-in code"), which is the
+welcome and the way in together: the typed code first, the confirm button as the backup, then one gentle first step,
+signed Matt, Helping Groups. No separate welcome email is sent from anywhere.
 
-```html
-<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#111827;max-width:520px">
-  <p>Hi, it's Matt. Thank you for using HivesDaily. I hope it makes the itchy days a little easier to keep track of.</p>
-  <p>Tap the button to sign in:</p>
-  <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#a85f12;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">Sign in to HivesDaily</a></p>
-  <p>Or type this code in the app: <b>{{ .Token }}</b></p>
-  <p style="color:#4b5563;font-size:14px">This link and code expire in one hour. If you didn't ask for this, you can ignore this email.</p>
-  <p>Matt</p>
-</div>
-```
+Other emails use the same look (`action-email.tsx`): sign in (magic link), reset password, change of email,
+confirm it is you, invite. Every template shows the code where the backend gives one ({{ .Token }}).
 
-Plain text:
+Language: English. The backend sends one template to everyone, so it is in English (no mixed languages in one email).
 
-```
-Hi, it's Matt. Thank you for using HivesDaily. I hope it makes the itchy days a little easier to keep track of.
+## Until Lovable's email is set up for this project
 
-Tap the button to sign in:
-{{ .ConfirmationURL }}
+Until the sender domain is verified in Lovable, the backend's default sign-in email still goes out (unbranded), so
+sign in never breaks. Lovable setup steps for Matt are in the fleet REPORT.md (HivesDaily Round 10).
 
-Or type this code in the app: {{ .Token }}
+## Preview
 
-This link and code expire in one hour. If you didn't ask for this, you can ignore this email.
-
-Matt
-```
-
-## 2. Change Email Address (add an email to your backup account)
-
-Subject: `Confirm your email for HivesDaily`
-
-```html
-<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#111827;max-width:520px">
-  <p>Hi, it's Matt. Thank you for using HivesDaily. I hope it makes the itchy days a little easier to keep track of.</p>
-  <p>Tap the button to add this email to your HivesDaily backup:</p>
-  <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#a85f12;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">Confirm this email</a></p>
-  <p>Or type this code in the app: <b>{{ .Token }}</b></p>
-  <p style="color:#4b5563;font-size:14px">This link and code expire in one hour. If you didn't ask for this, you can ignore this email.</p>
-  <p>Matt</p>
-</div>
-```
-
-Plain text:
-
-```
-Hi, it's Matt. Thank you for using HivesDaily. I hope it makes the itchy days a little easier to keep track of.
-
-Tap the button to add this email to your HivesDaily backup:
-{{ .ConfirmationURL }}
-
-Or type this code in the app: {{ .Token }}
-
-This link and code expire in one hour. If you didn't ask for this, you can ignore this email.
-
-Matt
-```
+`src/routes/lovable/email/auth/preview.ts` renders any template for Lovable's email preview (needs the Lovable key as the bearer).
