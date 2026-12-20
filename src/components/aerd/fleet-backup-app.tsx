@@ -27,10 +27,12 @@ async function token() {
 /** This backend's sign in emails carry a typed code ({{ .Token }} added to its templates, Dec 12): the code is the main way
  *  in, the link the backup. */
 const EMAIL_CODE = true;
-/** Sign in choices: Google everywhere (the website and the phone apps, through this app's own Supabase project; the phone
- *  apps come back through com.hivesdaily.app://auth-callback), Apple on iPhone only (rule 4.8), and email and password.
- *  Each provider needs its keys in the Supabase dashboard and the return addresses allowed first (see the hand-off notes). */
-const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: ['apple', 'google'] };
+/** Sign in choices: Google on the website and Android (through this app's own Supabase project; the Android app comes
+ *  back through com.hivesdaily.app://auth-callback), and email on every surface. iPhone lists no provider: Apple is not set
+ *  up for HivesDaily (no Services ID or key, 19 Dec 2026) and iPhone may show Google only together with Apple (rule 4.8),
+ *  so a dead Apple button never reaches review. Add 'apple', 'google' to ios once Apple is set up and seen to finish, as
+ *  AERDaily lists a provider only once it works. */
+const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: [] };
 const APP_ID = 'com.hivesdaily.app';
 const backTo = async () => ((await isNativeApp()) ? HOSTED_ORIGIN || window.location.origin : window.location.origin);
 /** Email and password: Sign up, Sign in, Forgot password. A new account gets ONE email: the branded welcome with its code and confirm button. */

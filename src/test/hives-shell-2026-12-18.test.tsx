@@ -173,7 +173,7 @@ describe('4. sign in: pill top right, Google with its G, Apple on iPhone only, e
     expect(src('src/components/aerd/fleet-backup-app.tsx')).toContain('className="header-sign-in" data-testid="header-sign-in"');
   });
   it('Google on the web and Android; Apple and Google on iPhone; never Apple on the web or Android', () => {
-    expect(src('src/components/aerd/fleet-backup-app.tsx')).toContain("const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: ['apple', 'google'] };");
+    expect(src('src/components/aerd/fleet-backup-app.tsx')).toContain("const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: [] };");
     const OAUTH = { web: ['google' as const], android: ['google' as const], ios: ['apple' as const, 'google' as const] };
     expect(providersFor(OAUTH, 'web')).toEqual(['google']);
     expect(providersFor(OAUTH, 'android')).toEqual(['google']);

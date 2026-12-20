@@ -33,3 +33,15 @@ sign in never breaks. Lovable setup steps for Matt are in the fleet REPORT.md (H
 ## Preview
 
 `src/routes/lovable/email/auth/preview.ts` renders any template for Lovable's email preview (needs the Lovable key as the bearer).
+
+## 20 Dec 2026: branded emails without a Lovable project
+
+HivesDaily has no Lovable project, so Lovable's email service cannot call `/lovable/email/auth/webhook` for it. Until
+that changes, HivesDaily's own Supabase project sends the account emails. To make them the branded ones at no cost and
+with no other mail service, paste each file in `docs/supabase-email-templates/` into the matching template in the
+Supabase project (Authentication, Emails, Templates) with the subject in `SUBJECTS.md`. The sign-up template
+("Confirm signup") is the ONE welcome email; no other welcome is sent. Regenerate the files with
+`npx tsx scripts/export-supabase-email-templates.tsx`; a test fails if they fall out of step with the source.
+
+Supabase's built-in mail server only delivers to the project team's own addresses and at a low hourly limit. If the
+project has no custom mail server (Authentication, Emails, SMTP settings), real users will not receive their codes.
