@@ -34,9 +34,9 @@ describe('research: adults only, nothing preselected', () => {
 });
 
 describe('sign in buttons: none that cannot finish', () => {
-  it('iPhone lists no provider while Apple is not set up; Google on the web and Android; email always', () => {
+  it('iPhone lists Apple and Google (Apple set up first); Google on the web and Android; email always', () => {
     const a = read('src/components/aerd/fleet-backup-app.tsx');
-    expect(a).toContain("const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: [] };");
+    expect(a).toContain("const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: ['apple', 'google'] };");
     expect(a).toContain("const APP_ID = 'com.hivesdaily.app';");
   });
 });

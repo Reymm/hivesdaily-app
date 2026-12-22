@@ -45,7 +45,7 @@ describe('Apple and Google only where they can finish; email leads everywhere', 
   });
   it('Matt, 18 Dec 2026: Google on the web and Android, Apple and Google on iOS, email (code or password) always', () => {
     const src = readFileSync('src/components/aerd/fleet-backup-app.tsx', 'utf8');
-    expect(src).toContain("const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: [] };");
+    expect(src).toContain("const OAUTH: OAuthSetup = { web: ['google'], android: ['google'], ios: ['apple', 'google'] };");
     expect(src).toContain('password: PASSWORD,');
     expect(src).toContain('providers: providersFor(OAUTH, surface),');
   });
