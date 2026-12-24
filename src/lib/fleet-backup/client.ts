@@ -22,6 +22,18 @@ export async function backupCodeCall(origin: string, token: string, action: Back
   } catch { return { ok: false, kind: 'offline', message: 'No connection. Try again when you are online.' }; }
 }
 
+/** Ask for the welcome email after a sign in. The server decides (once per account, only an account made with Google
+ *  or Apple, through Lovable's email only); this never throws and never holds up the sign in. */
+export async function welcomeCall(origin: string, token: string, fetcher: typeof fetch = fetch): Promise<void> {
+  try {
+    await fetcher(`${origin.replace(/\/$/, '')}${BACKUP_CODE_ROUTE}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'welcome' }),
+    });
+  } catch { /* offline: the next sign in asks again */ }
+}
+
 /** Accounts opened by backup code get an address on this reserved, undeliverable domain (see server.ts). Never shown. */
 export const CODE_EMAIL_DOMAIN = 'backup-code.invalid';
 export const isCodeEmail = (email: string | null | undefined) => Boolean(email && email.toLowerCase().endsWith(`@${CODE_EMAIL_DOMAIN}`));

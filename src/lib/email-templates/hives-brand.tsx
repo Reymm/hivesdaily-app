@@ -35,8 +35,6 @@ export function HivesShell({ preview, children }: { preview: string; children: R
             Take care,
             <br />
             Matt
-            <br />
-            Helping Groups
           </Text>
           <Text style={{ color: HIVES.muted, fontSize: '12px', lineHeight: '18px', margin: '16px 0 0' }}>
             HivesDaily — a free daily check-in for people living with chronic hives. Private by default. No ads, no trackers. Your data is never sold.

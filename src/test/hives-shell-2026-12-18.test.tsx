@@ -23,7 +23,7 @@ const SAMPLE = { siteName: 'HivesDaily', siteUrl: 'https://hivesdaily.com', reci
 const html = (type: string, props: Record<string, string | undefined> = SAMPLE) => renderEmail(React.createElement(EMAIL_TEMPLATES[type]!, props));
 
 describe('1. exactly one branded HivesDaily sign-up email, through Lovable’s email service only', () => {
-  it('the sign-up email is the welcome and the way in: logo, code first, confirm button, one first step, signed Matt / Helping Groups', async () => {
+  it('the sign-up email is the welcome and the way in: logo, code first, confirm button, one first step, signed just Matt (Dec 24)', async () => {
     const m = await html('signup');
     expect(EMAIL_SUBJECTS['signup']).toBe('Welcome to HivesDaily — your sign-in code');
     expect(m).toContain('https://hivesdaily.com/hivesdaily-email-logo.png');
@@ -31,7 +31,8 @@ describe('1. exactly one branded HivesDaily sign-up email, through Lovable’s e
     expect(m).toContain('482913');
     expect(m.indexOf('482913')).toBeLessThan(m.indexOf('Confirm and open HivesDaily'));
     expect(m).toContain('href="https://backend.test/verify?t=1"');
-    expect(m).toMatch(/Take care,<br\/?>Matt<br\/?>Helping Groups/);
+    expect(m).toMatch(/Take care,<br\/?>Matt/);
+    expect(m).not.toContain('Helping Groups');
     expect(m).toContain('Your data is never sold.');
     expect(m).not.toMatch(/AERDaily|aerdaily|BroncDaily|broncdaily/);
   });
@@ -45,7 +46,7 @@ describe('1. exactly one branded HivesDaily sign-up email, through Lovable’s e
       const m = await html(type);
       expect(m).toContain('hivesdaily-email-logo.png');
       expect(m).toContain('482913');
-      expect(m).toContain('Helping Groups');
+      expect(m).toMatch(/Take care,<br\/?>Matt/);
       expect(EMAIL_SUBJECTS[type]).toMatch(/HivesDaily|Confirm/);
       expect(m).not.toMatch(/AERDaily|BroncDaily/);
     }
@@ -63,14 +64,15 @@ describe('1. exactly one branded HivesDaily sign-up email, through Lovable’s e
     expect(statSync('public/hivesdaily-email-logo.png').size).toBeGreaterThan(1000);
   });
   it('no second email from anywhere: no welcome call, no app mailer, sign up and sign in go straight to the backend', () => {
+    // Dec 24: the one welcome for a Google or Apple account is asked for after sign in; the server decides (fleet-welcome.ts).
     const ui = src('src/lib/fleet-backup/ui.tsx');
-    expect(ui).not.toMatch(/action: 'welcome'|emailCodeCall/);
+    expect(ui).not.toMatch(/emailCodeCall/);
     const adapter = src('src/components/aerd/fleet-backup-app.tsx');
     const signUp = adapter.slice(adapter.indexOf('signUp: async'), adapter.indexOf('signIn: async'));
     expect(signUp).toContain('supabase.auth.signUp(');
     expect(signUp).not.toMatch(/fetch|HOSTED_ORIGIN|Call\(/);
     const route = src('src/routes/api/public/backup-code.ts');
-    expect(route).not.toMatch(/email|welcome|password/i);
+    expect(route.replace(/\/\/ The welcome email[^\n]*\n[\s\S]*?welcome-email\.server[\s\S]*?\n      \}\n/, '')).not.toMatch(/email|welcome|password/i);
     for (const gone of ['src/lib/email-code.server.ts', 'src/lib/fleet-backup/email-code.ts', 'src/lib/hives-mail-brand.ts']) expect(() => statSync(gone)).toThrow();
   });
 });

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Camera, Download, KeyRound, Printer, RotateCcw, Merge, Mail } from 'lucide-react';
 import { canonicalCode, codeSaved, codeWords, homeSafety, markAskShown, markCodeSaved, markNotNow, newCode, parseCode, storageState, storeCode, storedCode, type CodeLanguage, type StorageState } from './backup-code';
-import { backupCodeCall, emailCodeOf, parseEmailLink, type BackupCodeAnswer, type EmailLinkType } from './client';
+import { backupCodeCall, emailCodeOf, parseEmailLink, welcomeCall, type BackupCodeAnswer, type EmailLinkType } from './client';
 import { countLogs, joinStores, mergeProfiles, unnamedPair, type JoinOptions } from './join';
 import { BACKUP_STRINGS, backupText, type BackupStrings } from './strings';
 import { isSocialBrowser } from './oauth';
@@ -631,7 +631,9 @@ export async function finishSignIn<S>(app: FleetBackupApp<S>, call = backupCodeC
     localStorage.setItem(`${app.key}-backup-code-set`, set.ok ? '1' : '');
   }
   await rememberAccount(app as FleetBackupApp<unknown>);
-  // No separate welcome: the account's one branded email is the sign-up email itself.
+  // The welcome, once per account, as in AERDaily. An email sign up's welcome is its sign-up email, so the server only
+  // sends this one to an account made with Google or Apple (src/lib/fleet-welcome.ts). Never waits, never throws.
+  if (token) void app.origin().then(origin => welcomeCall(origin, token)).catch(() => null);
   return { ok: true, mode, added, same };
 }
 

@@ -53,11 +53,14 @@ describe('one account system (owner decision, Dec 12)', () => {
     expect(emailDoorProblem(new Error('boom'))).toBe('pwFailed');
   });
 
-  it('after a sign in no second (welcome) email is asked for: the sign-up email is the only one', async () => {
+  it('after a sign in the welcome is asked for once, and the server decides (Dec 24: only Google or Apple accounts get it)', async () => {
     const f = answer({ ok: true }); globalThis.fetch = f as unknown as typeof fetch;
     localStorage.setItem(pendingSignInKey('one'), '1');
     await finishSignIn(base({ linked: async () => true, token: async () => 'tok' }));
-    expect(f.mock.calls.some(c => String(c[1]?.body).includes('welcome'))).toBe(false);
+    await new Promise(r => setTimeout(r, 0));
+    const asks = f.mock.calls.filter(c => String(c[1]?.body) === JSON.stringify({ action: 'welcome' }));
+    expect(asks).toHaveLength(1);
+    expect(String(asks[0]![0])).toContain('/api/public/backup-code');
   });
 });
 

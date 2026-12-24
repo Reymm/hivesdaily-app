@@ -1,6 +1,7 @@
 import type * as React from 'react';
 import { SignupEmail } from './signup';
 import { makeActionEmail } from './action-email';
+import { template as welcomeTemplate } from './welcome';
 
 /** HivesDaily's auth email templates, rendered by src/routes/lovable/email/auth/webhook.ts (Lovable's email service). */
 export const EMAIL_TEMPLATES: Record<string, React.ComponentType<Record<string, string | undefined>>> = {
@@ -19,4 +20,23 @@ export const EMAIL_SUBJECTS: Record<string, string> = {
   recovery: 'Reset your HivesDaily password',
   email_change: 'Confirm your new HivesDaily email',
   reauthentication: 'Your HivesDaily confirmation code',
+};
+
+/** A Lovable app email (transactional): its React component, subject and preview data. */
+export interface TemplateEntry {
+  component: React.ComponentType<any>;
+  subject: string | ((data: Record<string, any>) => string);
+  displayName?: string;
+  previewData?: Record<string, any>;
+  /** Fixed recipient: overrides the caller's recipient when set. */
+  to?: string;
+}
+
+/**
+ * HivesDaily's one app email, 'welcome', for an account made with Google or Apple. An email sign up's welcome is its
+ * sign-up email (signup above), so every new account gets exactly one welcome (src/lib/fleet-welcome.ts).
+ * Sent by src/lib/email-templates/send-email.ts; listed for Lovable by src/routes/lovable/email/transactional/preview.ts.
+ */
+export const TEMPLATES: Record<string, TemplateEntry> = {
+  welcome: welcomeTemplate,
 };

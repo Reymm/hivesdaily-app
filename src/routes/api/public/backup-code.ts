@@ -18,6 +18,12 @@ export const Route = createFileRoute('/api/public/backup-code')({
       const headers = cors(request.headers.get('origin'));
       const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers });
       const raw = await request.text();
+      // The welcome email (once per account, Lovable's email only, src/lib/fleet-welcome.ts). It never touches the backup code.
+      if ((() => { try { return (JSON.parse(raw) as { action?: string }).action === 'welcome'; } catch { return false; } })()) {
+        const { welcomeAction } = await import('@/lib/welcome-email.server');
+        const r = await welcomeAction(request.headers.get('authorization'));
+        return new Response(JSON.stringify(r.body), { status: r.status, headers });
+      }
       const body = (() => { try { return JSON.parse(raw) as { action?: string; code?: string }; } catch { return {} as { action?: string; code?: string }; } })();
       const { userFromBearer } = await import('@/lib/account-delete.server');
       // A missing server setting (for example the service role key) must answer with JSON, never an error page.
