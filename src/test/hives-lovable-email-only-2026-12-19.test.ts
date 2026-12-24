@@ -31,8 +31,9 @@ describe('HivesDaily email is Lovable only', () => {
     const names = new Set(server.flatMap(f => [...read(f).matchAll(/process\.env\[['"]([A-Z_]+)['"]\]/g)].map(m => m[1]!)));
     expect([...names].sort()).toEqual(['LOVABLE_API_KEY', 'LOVABLE_CRON_SECRET', 'LOVABLE_CRON_SECRET_PREVIOUS', 'LOVABLE_SEND_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_URL']);
   });
-  it('LOVABLE_API_KEY stays on the server: only the Lovable email routes read it', () => {
+  it('LOVABLE_API_KEY stays on the server: only the Lovable email files read it, all server side', () => {
     const readers = tracked.filter(f => /^src\/(?!test\/)/.test(f) && read(f).includes('LOVABLE_API_KEY'));
-    expect(readers.sort()).toEqual(['src/routes/lovable/email/auth/preview.ts', 'src/routes/lovable/email/auth/webhook.ts']);
+    // Dec 24: plus the welcome app email, server only (send-email.ts, the transactional preview, the welcome action).
+    expect(readers.sort()).toEqual(['src/lib/email-templates/send-email.ts', 'src/lib/welcome-email.server.ts', 'src/routes/lovable/email/auth/preview.ts', 'src/routes/lovable/email/auth/webhook.ts', 'src/routes/lovable/email/transactional/preview.ts']);
   });
 });
