@@ -5,13 +5,12 @@ import { HivesShell, buttonStyle, codeStyle, headingStyle, textStyle } from './h
 export interface SignupEmailProps { siteName: string; siteUrl: string; recipient: string; confirmationUrl: string; token?: string }
 
 /**
- * The ONE email a new HivesDaily account gets: the welcome and the way in together (the typed code first, the button as
- * the backup). No second welcome is sent from anywhere else.
+ * The sign-up email: it confirms the address, the typed code first and the button as the backup. The welcome is its own
+ * email (welcome.tsx), once per account, after the first sign in.
  */
 export const SignupEmail = ({ confirmationUrl, token }: SignupEmailProps) => (
-  <HivesShell preview="Welcome to HivesDaily. Your sign-in code is inside.">
-    <Heading style={headingStyle}>Welcome to HivesDaily</Heading>
-    <Text style={textStyle}>Hello, and welcome. HivesDaily is a free daily check-in to help you keep track of your hives, itch, sleep and swelling, in your own words, ready for your appointment.</Text>
+  <HivesShell preview="Confirm your email. Your HivesDaily code is inside.">
+    <Heading style={headingStyle}>Confirm your email</Heading>
     {token ? <>
       <Text style={textStyle}>Type this code in HivesDaily to finish signing up. It works once.</Text>
       <Text style={codeStyle}>{token}</Text>
@@ -20,7 +19,6 @@ export const SignupEmail = ({ confirmationUrl, token }: SignupEmailProps) => (
     <Section style={{ textAlign: 'center', margin: '20px 0' }}>
       <Button href={confirmationUrl} style={buttonStyle}>Confirm and open HivesDaily</Button>
     </Section>
-    <Text style={textStyle}>A gentle first step: do today’s check-in. It takes about a minute.</Text>
     <Text style={textStyle}>If you did not sign up for HivesDaily, you can ignore this email. Nobody can sign in without the code.</Text>
   </HivesShell>
 );

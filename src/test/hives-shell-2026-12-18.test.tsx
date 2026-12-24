@@ -23,11 +23,11 @@ const SAMPLE = { siteName: 'HivesDaily', siteUrl: 'https://hivesdaily.com', reci
 const html = (type: string, props: Record<string, string | undefined> = SAMPLE) => renderEmail(React.createElement(EMAIL_TEMPLATES[type]!, props));
 
 describe('1. exactly one branded HivesDaily sign-up email, through Lovable’s email service only', () => {
-  it('the sign-up email is the welcome and the way in: logo, code first, confirm button, one first step, signed just Matt (Dec 24)', async () => {
+  it('the sign-up email confirms the address: logo, code first, confirm button, signed just Matt (Dec 24)', async () => {
     const m = await html('signup');
-    expect(EMAIL_SUBJECTS['signup']).toBe('Welcome to HivesDaily — your sign-in code');
+    expect(EMAIL_SUBJECTS['signup']).toBe('Confirm your HivesDaily email');
     expect(m).toContain('https://hivesdaily.com/hivesdaily-email-logo.png');
-    expect(m).toContain('Welcome to HivesDaily');
+    expect(m).not.toMatch(/welcome/i);
     expect(m).toContain('482913');
     expect(m.indexOf('482913')).toBeLessThan(m.indexOf('Confirm and open HivesDaily'));
     expect(m).toContain('href="https://backend.test/verify?t=1"');

@@ -1,7 +1,7 @@
 /**
  * Renders HivesDaily's branded account emails in Supabase's own template format, for HivesDaily's Supabase project
- * (Authentication > Emails > Templates). HivesDaily has no Lovable project, so Lovable's email service cannot send them;
- * pasting these into Supabase sends the same branded emails with no Lovable credits and no other mail service.
+ * (Authentication > Emails > Templates). They are the fallback look, used only while the Send Email hook is off
+ * (docs/SIGN-IN-EMAIL.md): with the hook on, Lovable's email service sends the same templates.
  * Run: npx tsx scripts/export-supabase-email-templates.tsx  (writes docs/supabase-email-templates/)
  */
 import * as React from 'react';

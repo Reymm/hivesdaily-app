@@ -1,6 +1,6 @@
 /**
  * Dec 24 (Matt): exactly ONE branded welcome per new HivesDaily account, through Lovable's email only.
- * Email sign up: its sign-up email is the welcome. Google or Apple: the 'welcome' app email, once.
+ * The sign-up email only confirms; the 'welcome' app email goes to every new account, once.
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -42,14 +42,10 @@ describe("one welcome per HivesDaily account", () => {
     ).toBe(false);
     expect(again.send).not.toHaveBeenCalled();
   });
-  it("email sign up: only marked, its sign-up email was the welcome", async () => {
+  it("an email sign up gets it too: its sign-up email only confirmed the address", async () => {
     const d = deps();
-    expect(await runWelcome(d, user({ app_metadata: { provider: "email" } }), true)).toEqual({
-      ok: true,
-      sent: false,
-      why: "email-sign-up",
-    });
-    expect(d.send).not.toHaveBeenCalled();
+    expect(await runWelcome(d, user({ app_metadata: { provider: "email" } }), true)).toEqual({ ok: true, sent: true });
+    expect(d.send).toHaveBeenCalledTimes(1);
   });
   it("no Lovable email key on the server: nothing sent, nothing marked", async () => {
     const d = deps();

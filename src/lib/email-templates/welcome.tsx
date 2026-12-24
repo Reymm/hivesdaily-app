@@ -20,8 +20,8 @@ const headingStyle = {
 const textStyle = { color: HIVES.ink, fontSize: "15px", lineHeight: "23px", margin: "0 0 12px" };
 
 /**
- * The welcome app email, once per account, for an account made with Google or Apple (an email sign up's welcome is
- * its sign-up email, signup.tsx). Sent only through Lovable's email service (src/lib/welcome-email.server.ts).
+ * The welcome app email, once per account, for every new account (the sign-up email, signup.tsx, only
+ * confirms the address). Sent only through Lovable's email service (src/lib/welcome-email.server.ts).
  * One welcome per account: src/lib/fleet-welcome.ts.
  */
 export function WelcomeEmail() {

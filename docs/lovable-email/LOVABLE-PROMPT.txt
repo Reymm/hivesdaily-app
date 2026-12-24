@@ -1,0 +1,398 @@
+Make this new project "HivesDaily Mail" in ONE pass. It only sends HivesDaily's emails through Lovable's email service. Do everything below, then stop.
+
+CREDIT CAP: 8 credits for this whole job. No planning round, no extra features, no automatic fix loop. If one fix does not make the build pass, or the cap is near, stop and report where you are.
+
+RULES
+- HivesDaily's users and logs live in another backend and stay there. Do not import, copy, connect or ask for them.
+- Lovable Cloud is on here only because Lovable email needs it. Create no tables, no sign-in, no users, no storage and no Edge Functions.
+- Lovable email only. Add no other mail provider, mail key or mail package.
+
+DO
+1. TanStack Start app. Its one page is plain white with the words "HivesDaily Mail" and noindex. Nothing else.
+2. Add the packages @lovable.dev/email-js at exactly 0.17.0, @react-email/components and @react-email/render.
+3. Create exactly the 9 files at the end, word for word.
+4. Turn on Lovable email for app emails, with the sender Hives Daily <hello@hivesdaily.com> and the sending domain notify.hivesdaily.com. If the domain is not verified yet, leave the code as it is and tell me.
+5. Ask me for one server secret named HIVES_EMAIL_HOOK_SECRET. I type it in the secrets box myself. Never print it, and never put it in code.
+
+CHECK, then answer in one short list
+- The build passes.
+- GET /api/public/supabase-email-hook and GET /api/public/hives-welcome answer JSON with status 405.
+- POST to /api/public/hives-welcome with no sign-in token answers 401. POST to /api/public/supabase-email-hook with no signature answers 401, or 500 while the secret is not set. Neither sends an email.
+- Nothing was published. I publish myself.
+
+FILES
+
+===== src/lib/email-templates/hives-brand.tsx =====
+import * as React from 'react';
+import { Body, Container, Head, Html, Img, Preview, Section, Text } from '@react-email/components';
+
+/**
+ * HivesDaily's email look, the same pattern as BroncDaily and AERDaily: the small HivesDaily lockup
+ * (public/hivesdaily-email-logo.png, made from public/hivesdaily-logo-full.png on white, never redrawn) at an
+ * absolute https address, and the app's own colours. Sent through Lovable's email service only.
+ */
+export const HIVES = {
+  name: 'HivesDaily',
+  fromName: 'Hives Daily',
+  fromAddress: 'hello@hivesdaily.com',
+  logo: 'https://hivesdaily.com/hivesdaily-email-logo.png',
+  page: '#fefcfa',
+  ink: '#3a2a1f',
+  accent: '#ac5800',
+  muted: '#6b5a4e',
+};
+
+export function HivesShell({ preview, children }: { preview: string; children: React.ReactNode }) {
+  return (
+    <Html lang="en" dir="ltr">
+      <Head>
+        <meta name="color-scheme" content="light only" />
+        <meta name="supported-color-schemes" content="light only" />
+      </Head>
+      <Preview>{preview}</Preview>
+      <Body style={{ backgroundColor: HIVES.page, fontFamily: 'Arial, sans-serif', margin: 0, padding: '24px 12px' }}>
+        <Container style={{ backgroundColor: '#ffffff', border: '1px solid #efe2d6', borderRadius: '16px', margin: '0 auto', maxWidth: '520px', padding: '28px 28px 24px' }}>
+          <Section style={{ textAlign: 'center' }}>
+            <Img src={HIVES.logo} alt="HivesDaily" width="140" height="48" style={{ margin: '0 auto', backgroundColor: '#ffffff' }} />
+          </Section>
+          {children}
+          <Text style={{ color: HIVES.muted, fontSize: '13px', lineHeight: '20px', margin: '24px 0 0' }}>
+            Take care,
+            <br />
+            Matt
+          </Text>
+          <Text style={{ color: HIVES.muted, fontSize: '12px', lineHeight: '18px', margin: '16px 0 0' }}>
+            HivesDaily — a free daily check-in for people living with chronic hives. Private by default. No ads, no trackers. Your data is never sold.
+          </Text>
+        </Container>
+      </Body>
+    </Html>
+  );
+}
+
+export const headingStyle: React.CSSProperties = { color: HIVES.ink, fontSize: '24px', lineHeight: '32px', margin: '20px 0 8px', textAlign: 'center' };
+export const textStyle: React.CSSProperties = { color: HIVES.ink, fontSize: '16px', lineHeight: '24px', margin: '8px 0' };
+export const codeStyle: React.CSSProperties = { color: HIVES.accent, fontSize: '34px', fontWeight: 'bold', letterSpacing: '6px', lineHeight: '42px', margin: '12px 0', textAlign: 'center' };
+export const buttonStyle: React.CSSProperties = { backgroundColor: HIVES.accent, borderRadius: '999px', color: '#ffffff', display: 'inline-block', fontSize: '16px', fontWeight: 'bold', padding: '14px 28px', textDecoration: 'none' };
+
+===== src/lib/email-templates/action-email.tsx =====
+import * as React from 'react';
+import { Button, Heading, Section, Text } from '@react-email/components';
+import { HivesShell, buttonStyle, codeStyle, headingStyle, textStyle } from './hives-brand';
+
+export interface ActionEmailProps { siteName?: string; siteUrl?: string; recipient?: string; confirmationUrl?: string; token?: string; email?: string; newEmail?: string; oldEmail?: string }
+
+/** Every other account email (sign in, reset, change of email, confirm it is you): same look, the code first, the button as the backup. */
+export function makeActionEmail(heading: string, intro: string, buttonLabel: string) {
+  return function ActionEmail({ confirmationUrl, token }: ActionEmailProps) {
+    return (
+      <HivesShell preview={heading + ' — HivesDaily'}>
+        <Heading style={headingStyle}>{heading}</Heading>
+        <Text style={textStyle}>{intro}</Text>
+        {token ? <>
+          <Text style={textStyle}>Type this code in HivesDaily. It works once.</Text>
+          <Text style={codeStyle}>{token}</Text>
+        </> : null}
+        {confirmationUrl ? (
+          <Section style={{ textAlign: 'center', margin: '20px 0' }}>
+            <Button href={confirmationUrl} style={buttonStyle}>{buttonLabel}</Button>
+          </Section>
+        ) : null}
+        <Text style={textStyle}>If you did not ask for this, you can ignore this email.</Text>
+      </HivesShell>
+    );
+  };
+}
+
+===== src/lib/email-templates/signup.tsx =====
+import * as React from 'react';
+import { Button, Heading, Section, Text } from '@react-email/components';
+import { HivesShell, buttonStyle, codeStyle, headingStyle, textStyle } from './hives-brand';
+
+export interface SignupEmailProps { siteName: string; siteUrl: string; recipient: string; confirmationUrl: string; token?: string }
+
+/**
+ * The sign-up email: it confirms the address, the typed code first and the button as the backup. The welcome is its own
+ * email (welcome.tsx), once per account, after the first sign in.
+ */
+export const SignupEmail = ({ confirmationUrl, token }: SignupEmailProps) => (
+  <HivesShell preview="Confirm your email. Your HivesDaily code is inside.">
+    <Heading style={headingStyle}>Confirm your email</Heading>
+    {token ? <>
+      <Text style={textStyle}>Type this code in HivesDaily to finish signing up. It works once.</Text>
+      <Text style={codeStyle}>{token}</Text>
+      <Text style={textStyle}>Or use the button:</Text>
+    </> : <Text style={textStyle}>Press the button to confirm your email and open HivesDaily.</Text>}
+    <Section style={{ textAlign: 'center', margin: '20px 0' }}>
+      <Button href={confirmationUrl} style={buttonStyle}>Confirm and open HivesDaily</Button>
+    </Section>
+    <Text style={textStyle}>If you did not sign up for HivesDaily, you can ignore this email. Nobody can sign in without the code.</Text>
+  </HivesShell>
+);
+
+export default SignupEmail;
+
+===== src/lib/email-templates/welcome.tsx =====
+import * as React from "react";
+import { Heading, Text } from "@react-email/components";
+import { HIVES, HivesShell } from "./hives-brand";
+import type { TemplateEntry } from "./registry";
+
+/** The welcome's words: short, the same voice as the sign-up email (signup.tsx), without the code. Signed Matt by the shell. */
+export const WELCOME_SUBJECT = "Welcome to HivesDaily";
+export const WELCOME_LINES = [
+  "Hello, and welcome. HivesDaily is a free daily check-in to help you keep track of your hives, itch, sleep and swelling, in your own words, ready for your appointment.",
+  "A gentle first step: do today’s check-in. It takes about a minute.",
+  "Private by default. No ads, no trackers. Your data is never sold.",
+];
+
+const headingStyle = {
+  color: HIVES.ink,
+  fontSize: "22px",
+  lineHeight: "30px",
+  margin: "24px 0 12px",
+};
+const textStyle = { color: HIVES.ink, fontSize: "15px", lineHeight: "23px", margin: "0 0 12px" };
+
+/**
+ * The welcome app email, once per account, for every new account (the sign-up email, signup.tsx, only
+ * confirms the address). Sent only through Lovable's email service (src/lib/welcome-email.server.ts).
+ * One welcome per account: src/lib/fleet-welcome.ts.
+ */
+export function WelcomeEmail() {
+  return (
+    <HivesShell preview={WELCOME_LINES[0]!}>
+      <Heading style={headingStyle}>Welcome to HivesDaily</Heading>
+      {WELCOME_LINES.map((line) => (
+        <Text key={line} style={textStyle}>
+          {line}
+        </Text>
+      ))}
+    </HivesShell>
+  );
+}
+
+export const template = {
+  component: WelcomeEmail,
+  subject: WELCOME_SUBJECT,
+  displayName: "Welcome",
+  previewData: {},
+} satisfies TemplateEntry;
+
+===== src/lib/email-templates/registry.ts =====
+import type * as React from 'react';
+import { SignupEmail } from './signup';
+import { makeActionEmail } from './action-email';
+import { template as welcomeTemplate } from './welcome';
+
+/** HivesDaily's auth email templates, rendered by src/routes/lovable/email/auth/webhook.ts (Lovable's email service). */
+export const EMAIL_TEMPLATES: Record<string, React.ComponentType<Record<string, string | undefined>>> = {
+  signup: SignupEmail as never,
+  magiclink: makeActionEmail('Your HivesDaily sign-in code', 'Hello again. Sign in to HivesDaily with the code below. No password needed.', 'Sign in to HivesDaily') as never,
+  invite: makeActionEmail('You are invited to HivesDaily', 'Hello, and welcome. You have been invited to HivesDaily, a free daily check-in for people living with chronic hives.', 'Accept the invitation') as never,
+  recovery: makeActionEmail('Reset your HivesDaily password', 'Hello. Use the code or the button below to choose a new password for your HivesDaily account.', 'Reset my password') as never,
+  email_change: makeActionEmail('Confirm your new email', 'Hello. Please confirm this new email address for your HivesDaily account.', 'Confirm new email') as never,
+  reauthentication: makeActionEmail('Confirm it is you', 'Hello. Enter the code below in HivesDaily to confirm it is you.', 'Confirm') as never,
+};
+
+export const EMAIL_SUBJECTS: Record<string, string> = {
+  signup: 'Confirm your HivesDaily email',
+  magiclink: 'Your HivesDaily sign-in code',
+  invite: 'You are invited to HivesDaily',
+  recovery: 'Reset your HivesDaily password',
+  email_change: 'Confirm your new HivesDaily email',
+  reauthentication: 'Your HivesDaily confirmation code',
+};
+
+/** A Lovable app email (transactional): its React component, subject and preview data. */
+export interface TemplateEntry {
+  component: React.ComponentType<any>;
+  subject: string | ((data: Record<string, any>) => string);
+  displayName?: string;
+  previewData?: Record<string, any>;
+  /** Fixed recipient: overrides the caller's recipient when set. */
+  to?: string;
+}
+
+/**
+ * HivesDaily's one app email, 'welcome': once per new account (email, Google or Apple), after its first sign in; the
+ * sign-up email above only confirms the address (src/lib/fleet-welcome.ts).
+ * Sent by src/lib/email-templates/send-email.ts; listed for Lovable by src/routes/lovable/email/transactional/preview.ts.
+ */
+export const TEMPLATES: Record<string, TemplateEntry> = {
+  welcome: welcomeTemplate,
+};
+
+===== src/lib/fleet-welcome.ts =====
+/**
+ * The fleet's ONE welcome email, as in AERDaily: every new account gets it once, after its first sign in, however it was
+ * made (email, Google or Apple). The sign-up email only confirms the address (code and button), so the two never repeat
+ * each other. Pure: no imports.
+ * Once: the account is marked (app_metadata.fleet_welcomed) before sending, and the send carries the idempotency key
+ * welcome-<account id>, so a retry, a second device or a re-login never sends a second. A failed send takes the mark
+ * back, so the next sign in tries again. An account older than a week is only marked. Nothing is marked while the
+ * mailer is not set up (no Lovable email key), so the welcome still goes out once it is.
+ */
+export type WelcomeUser = { id: string; email?: string | null; created_at?: string; app_metadata?: Record<string, unknown> };
+export type WelcomeDeps = {
+  setMeta(userId: string, meta: Record<string, unknown>): Promise<void>;
+  send(to: string, idempotencyKey: string): Promise<void>;
+  now(): number;
+};
+export type WelcomeAnswer = { ok: true; sent: boolean; why?: 'not-ready' | 'done' | 'no-email' | 'old-account' };
+export const WELCOME_FRESH_MS = 7 * 86400_000;
+export const welcomeKey = (userId: string) => `welcome-${userId}`;
+
+export function welcomeDecision(user: WelcomeUser, now: number): { act: 'send' | 'mark' | 'skip'; why?: 'done' | 'no-email' | 'old-account' } {
+  if ((user.app_metadata ?? {})['fleet_welcomed']) return { act: 'skip', why: 'done' };
+  if (!user.email || user.email.endsWith('.invalid')) return { act: 'skip', why: 'no-email' };
+  if (!(now - Date.parse(user.created_at ?? '') < WELCOME_FRESH_MS)) return { act: 'mark', why: 'old-account' };
+  return { act: 'send' };
+}
+
+export async function runWelcome(deps: WelcomeDeps, user: WelcomeUser, ready: boolean): Promise<WelcomeAnswer> {
+  if (!ready) return { ok: true, sent: false, why: 'not-ready' };
+  const d = welcomeDecision(user, deps.now());
+  if (d.act === 'skip') return { ok: true, sent: false, ...(d.why ? { why: d.why } : {}) };
+  const before = user.app_metadata ?? {};
+  await deps.setMeta(user.id, { ...before, fleet_welcomed: deps.now() });
+  if (d.act === 'mark') return { ok: true, sent: false, ...(d.why ? { why: d.why } : {}) };
+  try { await deps.send(user.email!, welcomeKey(user.id)); }
+  // null, not a missing key: the backend merges app_metadata, so only null takes the mark away again.
+  catch (e) { await deps.setMeta(user.id, { ...before, fleet_welcomed: null }).catch(() => null); throw e; }
+  return { ok: true, sent: true };
+}
+
+===== src/lib/hives-mail-relay.server.ts =====
+/**
+ * HivesDaily's mail relay. HivesDaily's accounts and logs live in its own Supabase project and stay there. A small
+ * Lovable project ("HivesDaily Mail") runs this file only to send HivesDaily's emails through Lovable's email service.
+ * It has no users, no logs and no key to HivesDaily's data.
+ *
+ * supabaseEmailHook: Supabase Auth's "Send Email" hook calls it for every account email, signed (Standard Webhooks) with
+ *   the secret Supabase makes (HIVES_EMAIL_HOOK_SECRET). A call without that signature sends nothing.
+ * hivesWelcome: the one welcome, after a person's first sign in. The person's own sign-in token is checked with
+ *   HivesDaily's Supabase, and the once-only mark goes on that person's own account with that same token.
+ * No code, link, token or address is ever logged. Server only.
+ */
+import * as React from 'react';
+import { EMAIL_SUBJECTS, EMAIL_TEMPLATES, TEMPLATES } from './email-templates/registry';
+import { HIVES } from './email-templates/hives-brand';
+import { runWelcome } from './fleet-welcome';
+
+export const HIVES_BACKEND = 'https://hfuhzuwzogycjtwosbck.supabase.co';
+const SENDER_DOMAIN = 'notify.hivesdaily.com';
+const json = (status: number, body: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
+/** The answer shape Supabase Auth reads from a hook. */
+const hookError = (status: number, message: string, headers = {}) => json(status, { error: { http_code: status, message } }, headers);
+
+async function send(to: string, subject: string, element: React.ReactElement, key: string, label: string, essential: boolean) {
+  const [{ render }, { sendLovableEmail }] = await Promise.all([import('@react-email/render'), import('@lovable.dev/email-js')]);
+  await sendLovableEmail({
+    to, from: { name: HIVES.fromName, address: HIVES.fromAddress }, sender_domain: SENDER_DOMAIN, subject,
+    html: await render(element), text: await render(element, { plainText: true }),
+    purpose: 'transactional', label, idempotency_key: key, ...(essential ? { essential: true } : {}),
+  }, { apiKey: process.env['LOVABLE_API_KEY']!, sendUrl: process.env['LOVABLE_SEND_URL'] });
+}
+
+/** Standard Webhooks: HMAC-SHA256 over "id.timestamp.body", at most five minutes old. */
+export async function signedBySupabase(raw: string, headers: Headers, secret: string, now = Date.now()): Promise<boolean> {
+  const id = headers.get('webhook-id'), at = headers.get('webhook-timestamp'), given = headers.get('webhook-signature');
+  if (!id || !at || !given || !(Math.abs(now / 1000 - Number(at)) <= 300)) return false;
+  let bytes: Uint8Array<ArrayBuffer>;
+  try { bytes = Uint8Array.from(atob(secret.trim().replace(/^v1,/, '').replace(/^whsec_/, '')), c => c.charCodeAt(0)); } catch { return false; }
+  if (bytes.length < 16) return false;
+  const key = await crypto.subtle.importKey('raw', bytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  for (const part of given.split(' ')) {
+    const [version, sig] = part.split(',');
+    if (version !== 'v1' || !sig) continue;
+    try { if (await crypto.subtle.verify('HMAC', key, Uint8Array.from(atob(sig), c => c.charCodeAt(0)), new TextEncoder().encode(`${id}.${at}.${raw}`))) return true; } catch { /* not base64 */ }
+  }
+  return false;
+}
+
+type HookBody = {
+  user?: { email?: string; new_email?: string };
+  email_data?: { token?: string; token_hash?: string; redirect_to?: string; email_action_type?: string; token_new?: string; token_hash_new?: string };
+};
+export type OutMail = { to: string; type: string; token: string; url: string | undefined };
+
+/** Which emails one hook call means. An empty list: a type HivesDaily does not send. */
+export function mailsOf(body: HookBody): OutMail[] {
+  const d = body.email_data ?? {}, kind = d.email_action_type ?? '', type = kind === 'email' ? 'magiclink' : kind;
+  if (!(type in EMAIL_TEMPLATES)) return [];
+  const url = (hash: string | undefined) => hash ? `${HIVES_BACKEND}/auth/v1/verify?${new URLSearchParams({ token: hash, type: kind, redirect_to: d.redirect_to || 'https://hivesdaily.com' })}` : undefined;
+  const to = body.user?.email ?? '', next = body.user?.new_email ?? '';
+  if (type === 'reauthentication') return to ? [{ to, type, token: d.token ?? '', url: undefined }] : [];
+  if (type !== 'email_change') return to ? [{ to, type, token: d.token ?? '', url: url(d.token_hash) }] : [];
+  // Supabase's field names are crossed here on purpose (its docs say so): the current address gets token with
+  // token_hash_new, the new address gets token_new with token_hash. With one code only, it goes to the new address.
+  if (!next) return [];
+  if (d.token && d.token_new && d.token_hash && d.token_hash_new && to) return [{ to, type, token: d.token, url: url(d.token_hash_new) }, { to: next, type, token: d.token_new, url: url(d.token_hash) }];
+  return [{ to: next, type, token: d.token_new || d.token || '', url: url(d.token_hash || d.token_hash_new) }];
+}
+
+const OTHER_KINDS = /_notification$/;
+export async function supabaseEmailHook(request: Request): Promise<Response> {
+  const secret = process.env['HIVES_EMAIL_HOOK_SECRET'] ?? '';
+  if (!secret || !process.env['LOVABLE_API_KEY']) return hookError(500, 'Email is not set up yet.');
+  const raw = await request.text();
+  if (!(await signedBySupabase(raw, request.headers, secret))) return hookError(401, 'Not signed.');
+  let body: HookBody;
+  try { body = JSON.parse(raw) as HookBody; } catch { return hookError(500, 'Bad message.'); }
+  const mails = mailsOf(body);
+  if (!mails.length) return OTHER_KINDS.test(body.email_data?.email_action_type ?? '') ? json(200, {}) : hookError(500, 'No email for this action.');
+  try {
+    await Promise.all(mails.map((m, i) => send(m.to, EMAIL_SUBJECTS[m.type]!, React.createElement(EMAIL_TEMPLATES[m.type]!, {
+      siteName: HIVES.name, siteUrl: 'https://hivesdaily.com', recipient: m.to, confirmationUrl: m.url, token: m.token, email: m.to, newEmail: body.user?.new_email,
+    }), `auth-${request.headers.get('webhook-id')}-${i}`, m.type, true)));
+    return json(200, {});
+  } catch (e) {
+    const status = (e as { status?: number }).status;
+    console.error('hives email', status ?? 'failed');
+    // Supabase tries again only for 429 and 503, and only with a retry-after header. The key above stops doubles.
+    return status === 429 || status === 503 ? hookError(status, 'Please try again in a moment.', { 'retry-after': '2' }) : hookError(500, 'The email could not be sent. Please try again.');
+  }
+}
+
+type HivesUser = { id?: string; email?: string; created_at?: string; is_anonymous?: boolean; app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown> };
+export async function hivesWelcome(request: Request): Promise<Response> {
+  const authorization = request.headers.get('authorization') ?? '', apikey = request.headers.get('apikey') ?? '';
+  if (!/^Bearer [^.\s]+\.[^.\s]+\.[^.\s]+$/.test(authorization) || !apikey) return json(401, { ok: false, kind: 'server', message: 'Not signed in.' });
+  const call = (init: RequestInit = {}) => fetch(`${HIVES_BACKEND}/auth/v1/user`, { ...init, headers: { authorization, apikey, 'content-type': 'application/json' } });
+  try {
+    const res = await call();
+    const user = res.ok ? await res.json() as HivesUser : null;
+    if (!user?.id) return json(401, { ok: false, kind: 'server', message: 'Not signed in.' });
+    const answer = await runWelcome({
+      now: () => Date.now(),
+      async setMeta(_id, meta) { const r = await call({ method: 'PUT', body: JSON.stringify({ data: { fleet_welcomed: meta['fleet_welcomed'] ?? null } }) }); if (!r.ok) throw new Error(`mark ${r.status}`); },
+      send: (to, key) => { const t = TEMPLATES['welcome']!; return send(to, String(t.subject), React.createElement(t.component), key, 'welcome', false); },
+    }, { ...user, id: user.id, app_metadata: { fleet_welcomed: user.app_metadata?.['fleet_welcomed'] ?? user.user_metadata?.['fleet_welcomed'] } }, Boolean(process.env['LOVABLE_API_KEY']));
+    return json(200, answer);
+  } catch (e) { console.error('hives welcome', e instanceof Error ? e.message : 'failed'); return json(200, { ok: true, sent: false }); }
+}
+
+===== src/routes/api/public/supabase-email-hook.ts =====
+import { createFileRoute } from '@tanstack/react-router';
+
+/** Supabase Auth's "Send Email" hook for HivesDaily (src/lib/hives-mail-relay.server.ts). Used on the "HivesDaily Mail" Lovable project. */
+export const Route = createFileRoute('/api/public/supabase-email-hook')({
+  server: { handlers: {
+    GET: async () => Response.json({ ok: false, message: 'POST only.' }, { status: 405 }),
+    POST: async ({ request }) => (await import('@/lib/hives-mail-relay.server')).supabaseEmailHook(request),
+  } },
+});
+
+===== src/routes/api/public/hives-welcome.ts =====
+import { createFileRoute } from '@tanstack/react-router';
+
+/** The one HivesDaily welcome email, asked for by hivesdaily.com (src/lib/hives-mail-relay.server.ts). Used on the "HivesDaily Mail" Lovable project. */
+export const Route = createFileRoute('/api/public/hives-welcome')({
+  server: { handlers: {
+    GET: async () => Response.json({ ok: false, message: 'POST only.' }, { status: 405 }),
+    POST: async ({ request }) => (await import('@/lib/hives-mail-relay.server')).hivesWelcome(request),
+  } },
+});
+
+===== END =====

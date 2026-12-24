@@ -21,6 +21,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ApiPublicBackupCodeRouteImport } from './routes/api/public/backup-code'
 import { Route as ApiPublicDeleteAccountRouteImport } from './routes/api/public/delete-account'
+import { Route as ApiPublicHivesWelcomeRouteImport } from './routes/api/public/hives-welcome'
+import { Route as ApiPublicSupabaseEmailHookRouteImport } from './routes/api/public/supabase-email-hook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -85,6 +87,17 @@ const ApiPublicDeleteAccountRoute = ApiPublicDeleteAccountRouteImport.update({
   path: '/api/public/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHivesWelcomeRoute = ApiPublicHivesWelcomeRouteImport.update({
+  id: '/api/public/hives-welcome',
+  path: '/api/public/hives-welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSupabaseEmailHookRoute =
+  ApiPublicSupabaseEmailHookRouteImport.update({
+    id: '/api/public/supabase-email-hook',
+    path: '/api/public/supabase-email-hook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -115,6 +128,8 @@ export interface FileRoutesByFullPath {
   '/track': typeof TrackRoute
   '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
+  '/api/public/hives-welcome': typeof ApiPublicHivesWelcomeRoute
+  '/api/public/supabase-email-hook': typeof ApiPublicSupabaseEmailHookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -132,6 +147,8 @@ export interface FileRoutesByTo {
   '/track': typeof TrackRoute
   '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
+  '/api/public/hives-welcome': typeof ApiPublicHivesWelcomeRoute
+  '/api/public/supabase-email-hook': typeof ApiPublicSupabaseEmailHookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -150,6 +167,8 @@ export interface FileRoutesById {
   '/track': typeof TrackRoute
   '/api/public/backup-code': typeof ApiPublicBackupCodeRoute
   '/api/public/delete-account': typeof ApiPublicDeleteAccountRoute
+  '/api/public/hives-welcome': typeof ApiPublicHivesWelcomeRoute
+  '/api/public/supabase-email-hook': typeof ApiPublicSupabaseEmailHookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -169,6 +188,8 @@ export interface FileRouteTypes {
     | '/track'
     | '/api/public/backup-code'
     | '/api/public/delete-account'
+    | '/api/public/hives-welcome'
+    | '/api/public/supabase-email-hook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -186,6 +207,8 @@ export interface FileRouteTypes {
     | '/track'
     | '/api/public/backup-code'
     | '/api/public/delete-account'
+    | '/api/public/hives-welcome'
+    | '/api/public/supabase-email-hook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -203,6 +226,8 @@ export interface FileRouteTypes {
     | '/track'
     | '/api/public/backup-code'
     | '/api/public/delete-account'
+    | '/api/public/hives-welcome'
+    | '/api/public/supabase-email-hook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -221,6 +246,8 @@ export interface RootRouteChildren {
   TrackRoute: typeof TrackRoute
   ApiPublicBackupCodeRoute: typeof ApiPublicBackupCodeRoute
   ApiPublicDeleteAccountRoute: typeof ApiPublicDeleteAccountRoute
+  ApiPublicHivesWelcomeRoute: typeof ApiPublicHivesWelcomeRoute
+  ApiPublicSupabaseEmailHookRoute: typeof ApiPublicSupabaseEmailHookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -312,6 +339,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hives-welcome': {
+      id: '/api/public/hives-welcome'
+      path: '/api/public/hives-welcome'
+      fullPath: '/api/public/hives-welcome'
+      preLoaderRoute: typeof ApiPublicHivesWelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/supabase-email-hook': {
+      id: '/api/public/supabase-email-hook'
+      path: '/api/public/supabase-email-hook'
+      fullPath: '/api/public/supabase-email-hook'
+      preLoaderRoute: typeof ApiPublicSupabaseEmailHookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -349,6 +390,8 @@ const rootRouteChildren: RootRouteChildren = {
   TrackRoute: TrackRoute,
   ApiPublicBackupCodeRoute: ApiPublicBackupCodeRoute,
   ApiPublicDeleteAccountRoute: ApiPublicDeleteAccountRoute,
+  ApiPublicHivesWelcomeRoute: ApiPublicHivesWelcomeRoute,
+  ApiPublicSupabaseEmailHookRoute: ApiPublicSupabaseEmailHookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

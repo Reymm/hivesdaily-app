@@ -42,16 +42,12 @@ describe('sign in buttons: none that cannot finish', () => {
 });
 
 describe('ONE welcome email', () => {
-  it('the sign-up email is the welcome, and no other welcome template or sender exists', () => {
-    expect(EMAIL_SUBJECTS['signup']).toBe('Welcome to HivesDaily — your sign-in code');
-    const others = Object.entries(EMAIL_SUBJECTS).filter(([k, v]) => k !== 'signup' && /welcome/i.test(v));
-    expect(others).toEqual([]);
-    // Dec 24 (Matt): exactly one welcome per new account. An email sign up's welcome is its sign-up email (above); an
-    // account made with Google or Apple gets the one 'welcome' app email instead, decided only in src/lib/fleet-welcome.ts.
+  it('the sign-up email confirms; the one welcome is the app email, for every new account (Dec 24, as AERDaily)', () => {
+    expect(Object.values(EMAIL_SUBJECTS).filter(v => /welcome/i.test(v))).toEqual([]);
     expect(existsSync(join(ROOT, 'src/lib/email-templates/welcome.tsx'))).toBe(true);
     const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
     const src = walk(join(ROOT, 'src')).filter(f => /\.tsx?$/.test(f) && !f.includes(join('src', 'test')));
-    expect(src.filter(f => /sendWelcome|welcomeMail|fleet_welcomed/.test(readFileSync(f, 'utf8'))).map(f => f.slice(ROOT.length + 1))).toEqual(['src/lib/fleet-welcome.ts']);
+    expect(src.filter(f => /sendWelcome|welcomeMail|fleet_welcomed/.test(readFileSync(f, 'utf8'))).map(f => f.slice(ROOT.length + 1))).toEqual(['src/lib/fleet-welcome.ts', 'src/lib/hives-mail-relay.server.ts']);
   });
   it('the Supabase copies in docs/supabase-email-templates match the source templates exactly', async () => {
     const files: Record<string, string> = { signup: 'confirm-signup', invite: 'invite-user', magiclink: 'magic-link', email_change: 'change-email-address', recovery: 'reset-password', reauthentication: 'reauthentication' };

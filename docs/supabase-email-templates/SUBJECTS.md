@@ -4,7 +4,7 @@ Paste each file into the matching template in the HivesDaily Supabase project (A
 
 | Supabase template | Subject | File |
 |---|---|---|
-| confirm-signup | Welcome to HivesDaily — your sign-in code | confirm-signup.html |
+| confirm-signup | Confirm your HivesDaily email | confirm-signup.html |
 | invite-user | You are invited to HivesDaily | invite-user.html |
 | magic-link | Your HivesDaily sign-in code | magic-link.html |
 | change-email-address | Confirm your new HivesDaily email | change-email-address.html |

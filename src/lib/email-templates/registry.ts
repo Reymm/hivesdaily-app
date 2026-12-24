@@ -14,7 +14,7 @@ export const EMAIL_TEMPLATES: Record<string, React.ComponentType<Record<string, 
 };
 
 export const EMAIL_SUBJECTS: Record<string, string> = {
-  signup: 'Welcome to HivesDaily — your sign-in code',
+  signup: 'Confirm your HivesDaily email',
   magiclink: 'Your HivesDaily sign-in code',
   invite: 'You are invited to HivesDaily',
   recovery: 'Reset your HivesDaily password',
@@ -33,8 +33,8 @@ export interface TemplateEntry {
 }
 
 /**
- * HivesDaily's one app email, 'welcome', for an account made with Google or Apple. An email sign up's welcome is its
- * sign-up email (signup above), so every new account gets exactly one welcome (src/lib/fleet-welcome.ts).
+ * HivesDaily's one app email, 'welcome': once per new account (email, Google or Apple), after its first sign in; the
+ * sign-up email above only confirms the address (src/lib/fleet-welcome.ts).
  * Sent by src/lib/email-templates/send-email.ts; listed for Lovable by src/routes/lovable/email/transactional/preview.ts.
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {

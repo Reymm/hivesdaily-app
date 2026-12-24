@@ -631,8 +631,8 @@ export async function finishSignIn<S>(app: FleetBackupApp<S>, call = backupCodeC
     localStorage.setItem(`${app.key}-backup-code-set`, set.ok ? '1' : '');
   }
   await rememberAccount(app as FleetBackupApp<unknown>);
-  // The welcome, once per account, as in AERDaily. An email sign up's welcome is its sign-up email, so the server only
-  // sends this one to an account made with Google or Apple (src/lib/fleet-welcome.ts). Never waits, never throws.
+  // The welcome, once per account, as in AERDaily. The sign-up email only confirms the address, so every new
+  // account (email, Google or Apple) gets this one (src/lib/fleet-welcome.ts). Never waits, never throws.
   if (token) void app.origin().then(origin => welcomeCall(origin, token)).catch(() => null);
   return { ok: true, mode, added, same };
 }

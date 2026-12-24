@@ -1,47 +1,41 @@
-# HivesDaily: account emails (Lovable email only, Matt, 19 December 2026)
+# HivesDaily: account emails (24 December 2026)
 
-HivesDaily sends its account emails the same way as AERDaily and BroncDaily: through Lovable's email
-service, never through an outside mail provider. There is no mail key in the app and none on the website host.
+**Lovable's email only.** No other mail provider, mail key or mailer exists in this repo; a test checks every tracked file.
 
-## How it works
+HivesDaily's accounts and logs are in its own Supabase project (`hfuhzuwzogycjtwosbck`), and they stay there. HivesDaily
+has no Lovable project, and Lovable only sends email from a project with Lovable Cloud on. Cloud always comes with its own
+backend, so putting HivesDaily itself in Lovable would split or move its users. The safe route keeps them apart:
 
-1. The app asks the backend for the email: `signInWithOtp` (email code door) or `signUp` (email and password door),
-   `resetPasswordForEmail` for Forgot password.
-2. The backend hands the email to Lovable's email service, which calls this app's route
-   `src/routes/lovable/email/auth/webhook.ts` (`createAuthEmailHandler` from `@lovable.dev/email-js`).
-3. The route renders HivesDaily's branded template (`src/lib/email-templates/`) and Lovable sends it from
-   `Hives Daily <hello@hivesdaily.com>`, verified sender domain `notify.hivesdaily.com`.
+1. HivesDaily's Supabase makes the code and link, as today, then calls a signed **Send Email hook**.
+2. A small, mail-only Lovable project, "HivesDaily Mail", checks the signature and sends the branded email through Lovable
+   (`src/lib/hives-mail-relay.server.ts`). Its own backend stays empty: no users, no logs, no key to HivesDaily's data.
+3. After a first sign in, hivesdaily.com asks that project for the one welcome, with the person's own sign-in token.
 
-The route reads `LOVABLE_API_KEY` (and `LOVABLE_SEND_URL` if Lovable sets it) on the server only; Lovable provides them.
+| Email | When |
+|---|---|
+| Confirm your HivesDaily email (code and button) | a new address signs up |
+| Sign in, reset, change of address, invite, code | the account asks for it |
+| Welcome to HivesDaily, signed Matt | once per new account (email, Google or Apple), after its first sign in |
 
-## One email per new account
+Sender: `Hives Daily <hello@hivesdaily.com>`, sending domain `notify.hivesdaily.com`. Language: English.
 
-A new account gets exactly ONE email: the signup template ("Welcome to HivesDaily — your sign-in code"), which is the
-welcome and the way in together: the typed code first, the confirm button as the backup, then one gentle first step,
-signed Matt, Helping Groups. No separate welcome email is sent from anywhere.
+## What Matt does, in this order
 
-Other emails use the same look (`action-email.tsx`): sign in (magic link), reset password, change of email,
-confirm it is you, invite. Every template shows the code where the backend gives one ({{ .Token }}).
+1. Lovable: make a new project named HivesDaily Mail and paste `docs/lovable-email/LOVABLE-PROMPT.txt` as one message
+   (credit cap 8, written in it). Leave the secret empty for now.
+2. Lovable, Cloud, Emails: add the sending domain `notify.hivesdaily.com`. Its records go in at DNS exactly as Lovable
+   shows them. Wait for Verified. Then publish and copy the `https://....lovable.app` address.
+3. Supabase (HivesDaily project), Authentication, Hooks: add a Send Email hook, type HTTPS, address
+   `<that address>/api/public/supabase-email-hook`. Generate the secret, but **do not enable the hook yet**.
+4. Lovable: put that secret (`v1,whsec_...`) in as `HIVES_EMAIL_HOOK_SECRET`, and publish again.
+5. Supabase: enable the hook, then sign up with a new address at once. One confirm email must arrive. If not, **turn the
+   hook off**: Supabase goes straight back to sending as before. Nothing else changes.
+6. Website host (Cloudflare Pages): add `LOVABLE_MAIL_ORIGIN` with the same address, and redeploy. A new account then gets one
+   welcome after its first sign in, and none after the next.
+7. Supabase, Authentication, Rate Limits: check the emails-per-hour limit is high enough for real sign ups.
 
-Language: English. The backend sends one template to everyone, so it is in English (no mixed languages in one email).
+While the hook is on, HivesDaily's sign-in emails depend on that Lovable project staying published.
 
-## Until Lovable's email is set up for this project
-
-Until the sender domain is verified in Lovable, the backend's default sign-in email still goes out (unbranded), so
-sign in never breaks. Lovable setup steps for Matt are in the fleet REPORT.md (HivesDaily Round 10).
-
-## Preview
-
-`src/routes/lovable/email/auth/preview.ts` renders any template for Lovable's email preview (needs the Lovable key as the bearer).
-
-## 20 Dec 2026: branded emails without a Lovable project
-
-HivesDaily has no Lovable project, so Lovable's email service cannot call `/lovable/email/auth/webhook` for it. Until
-that changes, HivesDaily's own Supabase project sends the account emails. To make them the branded ones at no cost and
-with no other mail service, paste each file in `docs/supabase-email-templates/` into the matching template in the
-Supabase project (Authentication, Emails, Templates) with the subject in `SUBJECTS.md`. The sign-up template
-("Confirm signup") is the ONE welcome email; no other welcome is sent. Regenerate the files with
-`npx tsx scripts/export-supabase-email-templates.tsx`; a test fails if they fall out of step with the source.
-
-Supabase's built-in mail server only delivers to the project team's own addresses and at a low hourly limit. If the
-project has no custom mail server (Authentication, Emails, SMTP settings), real users will not receive their codes.
+`docs/supabase-email-templates/` holds the same emails as Supabase templates, for the time the hook is off. Regenerate with
+`npx tsx scripts/export-supabase-email-templates.tsx`. The Lovable prompt is written by `node scripts/lovable-email-prompt.mjs`.
+A test fails if either is out of step.

@@ -20,6 +20,15 @@ export const Route = createFileRoute('/api/public/backup-code')({
       const raw = await request.text();
       // The welcome email (once per account, Lovable's email only, src/lib/fleet-welcome.ts). It never touches the backup code.
       if ((() => { try { return (JSON.parse(raw) as { action?: string }).action === 'welcome'; } catch { return false; } })()) {
+        // HivesDaily's accounts are in its own Supabase, so the email leaves from the "HivesDaily Mail" Lovable project
+        // when its published address is set (docs/SIGN-IN-EMAIL.md). Only a lovable.app address is ever called.
+        const relay = (process.env['LOVABLE_MAIL_ORIGIN'] ?? '').trim().replace(/\/+$/, '');
+        const apikey = process.env['SUPABASE_PUBLISHABLE_KEY'] || import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'];
+        if (/^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(relay) && apikey) {
+          const sent = await fetch(`${relay}/api/public/hives-welcome`, { method: 'POST', headers: { authorization: request.headers.get('authorization') ?? '', apikey, 'content-type': 'application/json' }, body: '{}' })
+            .then(async r => ({ status: r.status, body: JSON.parse(await r.text()) as unknown })).catch(() => ({ status: 200, body: { ok: true, sent: false } }));
+          return reply(sent.status, sent.body);
+        }
         const { welcomeAction } = await import('@/lib/welcome-email.server');
         const r = await welcomeAction(request.headers.get('authorization'));
         return new Response(JSON.stringify(r.body), { status: r.status, headers });
